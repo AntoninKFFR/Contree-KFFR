@@ -1,6 +1,8 @@
-import { Children } from "react";
+import TrainingLayout from "../src/app/(connected)/training/_layout";
+import TrainingHub from "../src/app/(connected)/training/index";
+import TrainingExercise from "../src/app/(connected)/training/[axis]";
 import type { AuthChangeEvent, Session, SupabaseClient } from "@supabase/supabase-js";
-import { AppState, Dimensions, ScrollView, View, type AppStateStatus } from "react-native";
+import { AppState, Dimensions, type AppStateStatus } from "react-native";
 import * as Orientation from "expo-screen-orientation";
 import { act, cleanup, fireEvent, renderRouter, screen } from "expo-router/testing-library";
 import { router } from "expo-router";
@@ -12,13 +14,12 @@ import Home from "../src/app/(connected)/index";
 import Profile from "../src/app/(connected)/profile";
 import Multiplayer from "../src/app/(connected)/multiplayer";
 import Solo from "../src/app/(connected)/solo";
-import { Username } from "../src/components/ui";
 import { soloFixture, SESSION_ID, START_KEY } from "./solo-fixtures";
 import { soloStorageKey } from "../src/solo/controller";
 import multiplayerStates from "./multiplayer/states.json";
 import parityStates from "./parity/states.json";
-import { SoloSettingsPanel } from "../src/solo/settings-panel";
 import { clonePlayerPreferences, withGameSpeed, PLAYER_PREFERENCES_STORAGE_KEY } from "@/lib/preferences/playerPreferences";
+jest.mock("@react-native-async-storage/async-storage", () => ({ __esModule: true, default: { getItem: async (key: string) => mockSoloMemory.get(key) ?? null, setItem: async (key: string, value: string) => { mockSoloMemory.set(key, value); } } }));
 let mockSoloMemory = new Map<string, string>();
 let mockSoloWire = soloFixture();
 let mockSoloRequests = jest.fn();
@@ -45,7 +46,7 @@ jest.mock("react-native-reanimated/mock", () => {
 // the actual Expo UI and Reanimated web implementations; gameplay uses the real engine separately.
 jest.mock("@expo/ui", () => {
   const React = jest.requireActual("react"), Native = jest.requireActual("react-native");
-  const Picker = ({ children }: { children: React.ReactNode }) => React.createElement(Native.View, null, children);
+  const Picker = ({ children, ...props }: React.ComponentProps<typeof Native.View>) => React.createElement(Native.View, props, children);
   Picker.Item = function PickerItem({ label }: { label: string }) { return React.createElement(Native.Text, null, label); };
   return { Host: Native.View, Picker, Slider: Native.View, Switch: ({ label, ...props }: { label: string }) => React.createElement(Native.Switch, { ...props, accessibilityLabel: label }) };
 });
@@ -110,12 +111,12 @@ beforeEach(() => {
     return { remove: () => { listeners.delete(callback); removeListener(); } };
   });
 });
-afterEach(() => { rendered?.unmount(); cleanup(); jest.restoreAllMocks(); jest.useRealTimers(); });
-const routes = { _layout: RootLayout, login: Login, "(connected)/_layout": ConnectedLayout, "(connected)/index": Home, "(connected)/profile": Profile, "(connected)/solo": Solo, "(connected)/multiplayer": Multiplayer };
+afterEach(async () => { await rendered?.unmount(); await cleanup(); jest.restoreAllMocks(); jest.useRealTimers(); });
+const routes = { _layout: RootLayout, login: Login, "(connected)/_layout": ConnectedLayout, "(connected)/index": Home, "(connected)/profile": Profile, "(connected)/solo": Solo, "(connected)/multiplayer": Multiplayer, "(connected)/training/_layout": TrainingLayout, "(connected)/training/index": TrainingHub, "(connected)/training/[axis]": TrainingExercise };
 async function flush() { await act(async () => { await jest.advanceTimersByTimeAsync(50); }); }
-let rendered: ReturnType<typeof renderRouter>;
-async function open(url = "/") { rendered = renderRouter(routes, { initialUrl: url }); await flush(); return rendered; }
-async function openProfile() { fireEvent.press(screen.getByRole("link", { name: "Voir mon profil" })); await flush(); }
+let rendered: Awaited<ReturnType<typeof renderRouter>>;
+async function open(url = "/") { rendered = await renderRouter(routes, { initialUrl: url }); await flush(); return rendered; }
+async function openProfile() { await fireEvent.press(screen.getByRole("link", { name: "Voir mon profil" })); await flush(); }
 
 describe("native navigation with the shared account controller", () => {
   test.each(["success", "requiresSync", "conflict", "wrong-ack", "http-error", "background"])("native seat touch confirms the actual player or a visible refusal: %s", async (scenario) => {
@@ -145,27 +146,27 @@ describe("native navigation with the shared account controller", () => {
       } else { reads++; if (holdRead) await readGate; }
       return { ok: true, status: 200, text: async () => JSON.stringify({ data: wire }) };
     });
-    await open(); fireEvent.press(screen.getByRole("button", { name: "Multijoueur" })); await flush(); await flush();
-    fireEvent.press(screen.getByRole("button", { name: "Rouvrir la dernière table de cet appareil" })); await flush(); await flush();
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Multijoueur" })); await flush(); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Rouvrir la dernière table de cet appareil" })); await flush(); await flush();
     const seat = () => screen.getByTestId("lobby-seat-2");
     expect(seat()).toBeEnabled();
-    if (scenario === "requiresSync") { holdRead = true; act(() => status("CHANNEL_ERROR")); await flush(); }
-    fireEvent.press(seat()); fireEvent.press(seat()); await flush();
+    if (scenario === "requiresSync") { holdRead = true; await act(() => status("CHANNEL_ERROR")); await flush(); }
+    await fireEvent.press(seat()); await fireEvent.press(seat()); await flush();
     if (scenario === "requiresSync") {
       expect(screen.getByText("Actualisation…")).toBeVisible(); expect(screen.queryByText("Réservation…")).toBeNull(); expect(posts).toHaveLength(0);
       holdRead = false; releaseRead(); await flush();
     }
     expect(posts).toHaveLength(1); expect(screen.getByText("Réservation…")).toBeVisible();
     expect(wire.viewerSeatIndex).toBeNull();
-    if (scenario === "background") { act(() => lifecycle("background")); await flush(); expect(screen.queryByTestId("multiplayer-lobby")).toBeNull(); }
+    if (scenario === "background") { await act(() => lifecycle("background")); await flush(); expect(screen.queryByTestId("multiplayer-lobby")).toBeNull(); }
     releasePost(); await flush(); await flush();
-    if (scenario === "background") { act(() => lifecycle("active")); await flush(); await flush(); }
+    if (scenario === "background") { await act(() => lifecycle("active")); await flush(); await flush(); }
     if (["conflict", "wrong-ack", "http-error"].includes(scenario)) {
       expect(screen.getByRole("alert")).toBeVisible(); expect(wire.viewerSeatIndex).toBeNull(); expect(posts).toHaveLength(1);
       expect(screen.queryByText("Alice · Moi")).toBeNull();
       // A later background read must not silently dismiss the refusal.
-      act(() => status("SUBSCRIBED")); await flush(); await flush(); expect(screen.getByRole("alert")).toBeVisible(); expect(posts).toHaveLength(1);
-      postGate = Promise.resolve(); fireEvent.press(seat()); await flush(); await flush();
+      await act(() => status("SUBSCRIBED")); await flush(); await flush(); expect(screen.getByRole("alert")).toBeVisible(); expect(posts).toHaveLength(1);
+      postGate = Promise.resolve(); await fireEvent.press(seat()); await flush(); await flush();
       expect(posts).toHaveLength(2);
     }
     expect(wire.viewerSeatIndex).toBe(2);
@@ -195,13 +196,13 @@ describe("native navigation with the shared account controller", () => {
       }
       return { ok: true, text: async () => JSON.stringify({ data }) };
     });
-    await open(); fireEvent.press(screen.getByRole("button", { name: "Multijoueur" })); await flush(); await flush();
-    fireEvent.press(screen.getByRole("button", { name: "Invitations (1)" })); await flush();
-    fireEvent.press(screen.getByRole("button", { name: "Rejoindre Mon ami" })); await flush();
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Multijoueur" })); await flush(); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Invitations (1)" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Rejoindre Mon ami" })); await flush();
     expect(screen.getByTestId("multiplayer-lobby")).toBeVisible(); expect(accepted).toBe(0);
-    fireEvent.press(screen.getByRole("button", { name: "Place 3 : libre, s'asseoir" })); await flush(); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Place 3 : libre, s'asseoir" })); await flush(); await flush();
     expect(accepted).toBe(1);
-    act(() => f.emit("bob")); await flush(); expect(screen.queryByTestId("multiplayer-lobby")).toBeNull();
+    await act(() => f.emit("bob")); await flush(); expect(screen.queryByTestId("multiplayer-lobby")).toBeNull();
     expect(rendered.getPathname()).toBe("/");
   });
 
@@ -209,6 +210,8 @@ describe("native navigation with the shared account controller", () => {
     jest.useFakeTimers();
     const f = fixture();
     let wire = structuredClone(multiplayerStates["lobby-free"][0]);
+    let releaseReady!: () => void;
+    const readyResponse = new Promise<void>((resolve) => { releaseReady = resolve; });
     const callbacks: (() => void)[] = [];
     const on = jest.fn().mockReturnThis();
     const channel = { on, subscribe: jest.fn() };
@@ -220,22 +223,27 @@ describe("native navigation with the shared account controller", () => {
       if (String(url).includes("/api/social/")) return { ok: true, text: async () => JSON.stringify({ data: { invitations: [], counts: { receivedPending: 0, sentPending: 0 } } }) };
       const body = init?.body ? JSON.parse(init.body) : null;
       if (body?.intent?.type === "set-ready") {
+        await readyResponse;
         wire = { ...wire, room: { ...wire.room, state_version: wire.room.state_version + 1 }, players: wire.players.map((p) => p.seat_index === 0 ? { ...p, is_ready: body.intent.ready } : p) };
       }
       return { ok: true, text: async () => JSON.stringify({ data: wire }) };
     });
-    await open(); fireEvent.press(screen.getByRole("button", { name: "Multijoueur" })); await flush();
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Multijoueur" })); await flush();
     expect(screen.getByRole("button", { name: "Créer la table" })).toBeVisible();
-    fireEvent.press(screen.getByRole("button", { name: "Créer la table" })); await flush(); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Créer la table" })); await flush(); await flush();
     expect(screen.getByTestId("multiplayer-lobby")).toBeVisible(); expect(subscribe).toHaveBeenCalledTimes(1);
-    const ready = screen.getByRole("button", { name: "Prêt" }); fireEvent.press(ready); fireEvent.press(ready); await flush();
+    const ready = screen.getByRole("button", { name: "Prêt" });
+    await fireEvent.press(ready);
+    await fireEvent.press(ready);
+    await act(() => releaseReady());
+    await flush();
     expect(mockSoloRequests.mock.calls.filter(([, init]) => init?.body && JSON.parse(init.body).intent?.type === "set-ready")).toHaveLength(1);
-    const reads = mockSoloRequests.mock.calls.length; act(() => { callbacks[0](); callbacks[1](); }); await flush();
+    const reads = mockSoloRequests.mock.calls.length; await act(() => { callbacks[0](); callbacks[1](); }); await flush();
     expect(mockSoloRequests.mock.calls.length).toBe(reads + 1);
-    act(() => lifecycle("background")); await flush(); expect(screen.queryByTestId("multiplayer-lobby")).toBeNull();
-    act(() => lifecycle("active")); await flush(); await flush();
+    await act(() => lifecycle("background")); await flush(); expect(screen.queryByTestId("multiplayer-lobby")).toBeNull();
+    await act(() => lifecycle("active")); await flush(); await flush();
     expect(screen.getByTestId("multiplayer-lobby")).toBeVisible(); expect(removeChannel).toHaveBeenCalled();
-    fireEvent.press(screen.getByRole("button", { name: "Revenir aux salons" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Revenir aux salons" })); await flush();
     expect(screen.queryByTestId("multiplayer-lobby")).toBeNull();
     expect(removeChannel.mock.calls.length).toBe(subscribe.mock.calls.length);
   });
@@ -246,17 +254,17 @@ describe("native navigation with the shared account controller", () => {
     f.profile.mockResolvedValue({ data: { username }, error: null });
     await open(); await openProfile();
     const identityReads = f.client.auth.getUser.mock.calls.length;
-    const container = () => screen.UNSAFE_getByType(Username).findAllByType(View)[0];
+    const container = () => screen.getByTestId("username-container");
     const layout = (width: number) => fireEvent(container(), "layout", { nativeEvent: { layout: { width } } });
-    layout(350);
-    layout(140);
+    await layout(350);
+    await layout(140);
     const narrowMeasurement = screen.getByLabelText("Pseudo KFFR : " + username).props.onTextLayout;
-    act(() => narrowMeasurement({ nativeEvent: { lines: [{}, {}, {}] } }));
+    await act(() => narrowMeasurement({ nativeEvent: { lines: [{}, {}, {}] } }));
     expect(screen.getByRole("button", { name: "Voir mon pseudo" })).toBeVisible();
-    layout(350);
+    await layout(350);
     expect(screen.getByLabelText("Pseudo KFFR : " + username)).toBeVisible();
     expect(screen.queryByRole("button", { name: "Voir mon pseudo" })).toBeNull();
-    act(() => narrowMeasurement({ nativeEvent: { lines: [{}, {}, {}] } }));
+    await act(() => narrowMeasurement({ nativeEvent: { lines: [{}, {}, {}] } }));
     expect(screen.getByLabelText("Pseudo KFFR : " + username)).toBeVisible();
     expect(f.client.auth.getUser).toHaveBeenCalledTimes(identityReads);
   });
@@ -267,12 +275,12 @@ describe("native navigation with the shared account controller", () => {
     jest.spyOn(Orientation, "lockAsync").mockRejectedValue(new Error("iOS refuses orientation"));
     await open(); await openProfile();
     expect(Orientation.lockAsync).toHaveBeenCalledWith(Orientation.OrientationLock.LANDSCAPE);
-    act(() => Dimensions.set({ window: { width: 390, height: 844, scale: 1, fontScale: 1 } }));
+    await act(() => Dimensions.set({ window: { width: 390, height: 844, scale: 1, fontScale: 1 } }));
     await flush();
     expect(screen.getByTestId("rotation-notice")).toBeVisible();
     expect(screen.queryByLabelText("Pseudo KFFR : Alice KFFR")).toBeNull();
     expect(rendered.getPathname()).toBe("/profile");
-    act(() => Dimensions.set({ window: { width: 844, height: 390, scale: 1, fontScale: 1 } }));
+    await act(() => Dimensions.set({ window: { width: 844, height: 390, scale: 1, fontScale: 1 } }));
     await flush();
     expect(screen.getByLabelText("Pseudo KFFR : Alice KFFR")).toBeVisible();
     expect(f.client.auth.onAuthStateChange).toHaveBeenCalledTimes(1);
@@ -281,16 +289,16 @@ describe("native navigation with the shared account controller", () => {
   test("principal screens never scroll, while keyboard entry scrolls in its separate modal", async () => {
     const f = fixture();
     await open();
-    expect(screen.UNSAFE_queryAllByType(ScrollView)).toHaveLength(0);
+    expect(screen.container.queryAll((element) => /ScrollView$/.test(element.type))).toHaveLength(0);
     await openProfile();
-    expect(screen.UNSAFE_queryAllByType(ScrollView)).toHaveLength(0);
-    act(() => f.emit(null)); await flush();
-    expect(screen.UNSAFE_queryAllByType(ScrollView)).toHaveLength(0);
-    fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
+    expect(screen.container.queryAll((element) => /ScrollView$/.test(element.type))).toHaveLength(0);
+    await act(() => f.emit(null)); await flush();
+    expect(screen.container.queryAll((element) => /ScrollView$/.test(element.type))).toHaveLength(0);
+    await fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
     expect(screen.getByTestId("secondary-scroll")).toBeVisible();
-    fireEvent.changeText(screen.getByLabelText("Mot de passe"), "test-only");
-    fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
-    fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
+    await fireEvent.changeText(screen.getByLabelText("Mot de passe"), "test-only");
+    await fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
     await flush();
     expect(screen.getByLabelText("Mot de passe").props.value).toBe("");
   });
@@ -300,9 +308,9 @@ describe("native navigation with the shared account controller", () => {
     const username = "Un très long pseudo KFFR sans troncature";
     f.profile.mockResolvedValue({ data: { username }, error: null });
     await open(); await openProfile();
-    fireEvent.press(screen.getByRole("button", { name: "Voir mon pseudo" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Voir mon pseudo" }));
     expect(screen.getByLabelText("Pseudo KFFR : " + username)).toBeVisible();
-    act(() => f.emit(null)); await flush();
+    await act(() => f.emit(null)); await flush();
     expect(screen.queryByText(username)).toBeNull();
     expect(rendered.getPathname()).toBe("/login");
   });
@@ -311,10 +319,10 @@ describe("native navigation with the shared account controller", () => {
     await open("/profile");
     expect(rendered.getPathname()).toBe("/login");
     expect(screen.queryByText("Mon profil")).toBeNull();
-    fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
-    fireEvent.changeText(screen.getByLabelText("Adresse email"), "alice@example.test");
-    fireEvent.changeText(screen.getByLabelText("Mot de passe"), "test-only-password");
-    fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
+    await fireEvent.changeText(screen.getByLabelText("Adresse email"), "alice@example.test");
+    await fireEvent.changeText(screen.getByLabelText("Mot de passe"), "test-only-password");
+    await fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
     await flush();
     expect(f.client.auth.signInWithPassword).toHaveBeenCalledWith({ email: "alice@example.test", password: "test-only-password" });
     expect(rendered.getPathname()).toBe("/");
@@ -322,7 +330,7 @@ describe("native navigation with the shared account controller", () => {
     expect(screen.getByLabelText("Pseudo KFFR : Alice KFFR")).toBeVisible();
   });
 
-  test("restores the account, disables future modes, navigates back without new auth listeners", async () => {
+  test("restores the account, enables training, navigates back without new auth listeners", async () => {
     const f = fixture();
     const app = await open();
     expect(screen.queryByLabelText("Onglet Accueil")).toBeNull();
@@ -332,29 +340,24 @@ describe("native navigation with the shared account controller", () => {
     expect(screen.queryByText("La contrée")).toBeNull();
     expect(screen.getByRole("button", { name: "Solo" })).toBeEnabled();
     expect(mockSoloRequests).not.toHaveBeenCalled();
-    for (const title of ["Entraînement"]) {
-      const mode = screen.getByRole("button", { name: title + ". Bientôt disponible sur iPhone." });
-      expect(mode).toBeDisabled();
-      fireEvent.press(mode);
-      expect(rendered.getPathname()).toBe("/");
-    }
-    fireEvent.press(screen.getByRole("link", { name: "Voir mon profil" }));
+    expect(screen.getByRole("button", { name: "Entraînement" })).toBeEnabled();
+    await fireEvent.press(screen.getByRole("link", { name: "Voir mon profil" }));
     await flush();
     expect(rendered.getPathname()).toBe("/profile");
     expect(screen.queryByTestId("game-navigation")).toBeNull();
-    fireEvent.press(screen.getByRole("link", { name: "Retour à l’accueil" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Retour à l’accueil" }));
     await flush();
     expect(rendered.getPathname()).toBe("/");
     await openProfile();
     expect(screen.queryByLabelText("Onglet Accueil")).toBeNull();
     expect(screen.queryByLabelText("Onglet Profil")).toBeNull();
-    fireEvent.press(screen.getByRole("link", { name: "Retour à l’accueil" }));
+    await fireEvent.press(screen.getByRole("link", { name: "Retour à l’accueil" }));
     await flush();
     expect(rendered.getPathname()).toBe("/");
     expect(f.client.auth.onAuthStateChange).toHaveBeenCalledTimes(1);
     expect(AppState.addEventListener).toHaveBeenCalledTimes(2);
     expect(f.unsubscribe).not.toHaveBeenCalled();
-    app.unmount();
+    await app.unmount();
     expect(f.unsubscribe).toHaveBeenCalledTimes(1);
     expect(removeListener).toHaveBeenCalledTimes(2);
   });
@@ -363,20 +366,20 @@ describe("native navigation with the shared account controller", () => {
     const f = fixture();
     await open();
     await openProfile();
-    act(() => lifecycle("background"));
+    await act(() => lifecycle("background"));
     expect(screen.queryByText("Alice KFFR")).toBeNull();
     expect(rendered.getPathname()).toBe("/profile");
-    act(() => f.emit("alice", "TOKEN_REFRESHED"));
+    await act(() => f.emit("alice", "TOKEN_REFRESHED"));
     await flush();
     expect(screen.queryByText("Alice KFFR")).toBeNull();
     expect(rendered.getPathname()).toBe("/profile");
     f.getUser.mockRejectedValueOnce(new Error("offline"));
-    act(() => lifecycle("active"));
+    await act(() => lifecycle("active"));
     await flush();
     expect(screen.getByText("Session à vérifier")).toBeVisible();
     expect(screen.queryByText("Alice KFFR")).toBeNull();
     expect(rendered.getPathname()).toBe("/profile");
-    fireEvent.press(screen.getByRole("button", { name: "Réessayer" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Réessayer" }));
     await flush();
     expect(screen.getByLabelText("Pseudo KFFR : Alice KFFR")).toBeVisible();
     expect(rendered.getPathname()).toBe("/profile");
@@ -388,7 +391,7 @@ describe("native navigation with the shared account controller", () => {
     const f = fixture();
     await open(); await openProfile();
     const before = f.getUser.mock.calls.length;
-    act(() => f.emit("alice", "TOKEN_REFRESHED"));
+    await act(() => f.emit("alice", "TOKEN_REFRESHED"));
     expect(screen.queryByText("Alice KFFR")).toBeNull();
     await flush();
     expect(rendered.getPathname()).toBe("/profile");
@@ -399,14 +402,14 @@ describe("native navigation with the shared account controller", () => {
   test("expired session removes private history and blocks later profile navigation", async () => {
     const f = fixture();
     await open(); await openProfile();
-    act(() => f.emit(null));
+    await act(() => f.emit(null));
     await flush();
     expect(rendered.getPathname()).toBe("/login");
     expect(screen.queryByText("Alice KFFR")).toBeNull();
-    act(() => router.push("/profile"));
+    await act(() => router.push("/profile"));
     await flush();
     expect(rendered.getPathname()).toBe("/login");
-    act(() => f.emit("bob")); await flush();
+    await act(() => f.emit("bob")); await flush();
     await openProfile();
     expect(screen.getByLabelText("Pseudo KFFR : Bob KFFR")).toBeVisible();
     expect(screen.queryByText("Alice KFFR")).toBeNull();
@@ -415,7 +418,7 @@ describe("native navigation with the shared account controller", () => {
   test("direct account changes reset the tab navigator and never display the old pseudo", async () => {
     const f = fixture();
     await open(); await openProfile();
-    act(() => f.emit("bob"));
+    await act(() => f.emit("bob"));
     expect(screen.queryByText("Alice KFFR")).toBeNull();
     await flush();
     expect(rendered.getPathname()).toBe("/");
@@ -428,16 +431,16 @@ describe("native navigation with the shared account controller", () => {
     const f = fixture();
     await open(); await openProfile();
     f.signOut.mockResolvedValueOnce({ error: new Error("offline") });
-    fireEvent.press(screen.getByRole("button", { name: "Se déconnecter" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Se déconnecter" }));
     await flush();
     expect(screen.queryByText("Alice KFFR")).toBeNull();
     expect(screen.getByText("Déconnexion à terminer")).toBeVisible();
     expect(rendered.getPathname()).toBe("/login");
-    fireEvent.press(screen.getByRole("button", { name: "Déconnecter cet appareil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Déconnecter cet appareil" }));
     await flush();
     expect(screen.getByRole("button", { name: "Se connecter" })).toBeVisible();
     expect(f.signOut).toHaveBeenLastCalledWith({ scope: "local" });
-    act(() => router.push("/profile")); await flush();
+    await act(() => router.push("/profile")); await flush();
     expect(rendered.getPathname()).toBe("/login");
   });
 
@@ -448,7 +451,7 @@ describe("native navigation with the shared account controller", () => {
     expect(screen.getByText("Pseudo indisponible")).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("Impossible de charger ton pseudo. Réessaie.");
     f.profile.mockResolvedValue({ data: { username: "Alice KFFR" }, error: null });
-    fireEvent.press(screen.getByRole("button", { name: "Actualiser le profil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Actualiser le profil" }));
     await flush();
     expect(rendered.getPathname()).toBe("/profile");
     expect(screen.getByLabelText("Pseudo KFFR : Alice KFFR")).toBeVisible();
@@ -467,10 +470,10 @@ describe("native navigation with the shared account controller", () => {
     await open(); await openProfile();
     let finish!: (result: { data: { username: string }; error: null }) => void;
     f.profile.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
-    fireEvent.press(screen.getByRole("button", { name: "Actualiser le profil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Actualiser le profil" }));
     await flush();
     expect(screen.queryByText("Alice KFFR")).toBeNull();
-    fireEvent.press(screen.getByRole("button", { name: "Déconnecter cet appareil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Déconnecter cet appareil" }));
     await flush();
     await act(async () => { finish({ data: { username: "STALE PRIVATE PROFILE" }, error: null }); });
     await flush();
@@ -481,34 +484,34 @@ describe("native navigation with the shared account controller", () => {
 
   test("Solo enters without creation, explicitly starts, bids, plays, returns and resumes without a POST", async () => {
     fixture(); await open();
-    fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
     expect(rendered.getPathname()).toBe("/solo"); expect(mockSoloRequests).not.toHaveBeenCalled();
-    fireEvent.press(screen.getByRole("button", { name: "Nouvelle partie" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Nouvelle partie" })); await flush();
     expect(mockSoloRequests).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("solo-card-table")).toBeVisible();
     expect(screen.getByLabelText(/Hugo, Nord, partenaire/)).toBeVisible();
     expect(screen.getByLabelText(/Léa, Est, adversaire/)).toBeVisible();
     expect(screen.getByLabelText(/Emma, Ouest, adversaire/)).toBeVisible();
     expect(JSON.parse(mockSoloRequests.mock.calls[0][1].body).startKey).toBe(START_KEY);
-    fireEvent.press(screen.getByRole("button", { name: "Valeur 100" }));
-    fireEvent.press(screen.getByRole("button", { name: "Annoncer" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Valeur 100" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Annoncer" })); await flush();
     expect(JSON.parse(mockSoloRequests.mock.calls[1][1].body).intent).toMatchObject({ type: "bid", playerId: 0, value: 100 });
     const playable = screen.getAllByRole("button", { name: /^Jouer / }).find((button) => !button.props.accessibilityState.disabled)!;
-    fireEvent.press(playable); await flush();
+    await fireEvent.press(playable); await flush();
     expect(mockSoloWire.state.hand).toHaveLength(7);
     expect(screen.getByTestId("solo-play-0")).toBeVisible();
-    fireEvent.press(screen.getByRole("button", { name: "Menu Partie" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Menu Partie" }));
     // A raw whitespace child renders on web but causes an actual iOS native
     // "Text strings must be rendered within a <Text>" error in the menu.
-    for (const scroll of screen.UNSAFE_getAllByType(ScrollView)) {
-      expect(Children.toArray(scroll.props.children).filter((child) => typeof child === "string")).toEqual([]);
+    for (const scroll of screen.getAllByTestId("secondary-scroll")) {
+      expect(scroll.children.filter((child) => typeof child === "string")).toEqual([]);
     }
-    fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
     expect(mockSoloRequests.mock.calls[2][0]).toContain(SESSION_ID);
-    fireEvent.press(screen.getByRole("button", { name: "Quitter la table et revenir à l’accueil" }));
-    fireEvent.press(screen.getByRole("button", { name: "Revenir à l’accueil" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Quitter la table et revenir à l’accueil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Revenir à l’accueil" })); await flush();
     const before = mockSoloRequests.mock.calls.length;
-    fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
     expect(screen.getByTestId("solo-card-table")).toBeVisible();
     expect(mockSoloRequests.mock.calls.slice(before).every((call) => call[1].method === "GET")).toBe(true);
     expect(screen.queryByTestId("game-navigation")).toBeNull();
@@ -516,12 +519,12 @@ describe("native navigation with the shared account controller", () => {
 
   test("Solo data disappears on account change and does not create for the replacement account", async () => {
     const f = fixture(); await open();
-    fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
-    fireEvent.press(screen.getByRole("button", { name: "Nouvelle partie" })); await flush();
-    act(() => f.emit("bob")); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Nouvelle partie" })); await flush();
+    await act(() => f.emit("bob")); await flush();
     expect(rendered.getPathname()).toBe("/"); expect(screen.queryByTestId("solo-screen")).toBeNull();
     const before = mockSoloRequests.mock.calls.length;
-    fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
     expect(screen.getByRole("button", { name: "Nouvelle partie" })).toBeVisible();
     expect(mockSoloRequests.mock.calls.length).toBe(before);
   });
@@ -537,23 +540,23 @@ describe("native navigation with the shared account controller", () => {
       }
       return { ok: true, text: async () => JSON.stringify({ data: mockSoloWire }) };
     });
-    await open(); fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
     expect(screen.getByLabelText(/Léa, Est, adversaire, à son tour/)).toBeVisible();
     expect(mockSoloRequests.mock.calls.filter((call) => call[1].method === "POST")).toHaveLength(1);
     await act(async () => { await jest.advanceTimersByTimeAsync(600); });
     expect(screen.getByLabelText(/Léa, Est, adversaire, à son tour/)).toBeVisible();
     expect(mockSoloRequests.mock.calls.filter((call) => call[1].method === "POST")).toHaveLength(1);
-    fireEvent.press(screen.getByRole("button", { name: "Menu Partie" }));
-    fireEvent.press(screen.getByRole("button", { name: "Paramètres" }));
-    const settings = screen.UNSAFE_getByType(SoloSettingsPanel).props;
-    act(() => settings.onChange({ ...settings.preferences, visual: { ...settings.preferences.visual, tableTheme: "midnight-blue" } }));
-    fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Menu Partie" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Paramètres" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Affichage" }));
+    await fireEvent(screen.getByTestId("Tapis de jeu"), "valueChange", "midnight-blue");
+    await fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
     // An unrelated visual preference must not restart the 1200ms bot delay.
     await act(async () => { await jest.advanceTimersByTimeAsync(600); }); await flush();
     expect(mockSoloWire.state.currentPlayerId).toBe(2);
     expect(screen.getByLabelText(/Hugo, Nord, partenaire, à son tour/)).toBeVisible();
-    fireEvent.press(screen.getByRole("button", { name: "Quitter la table et revenir à l’accueil" }));
-    fireEvent.press(screen.getByRole("button", { name: "Revenir à l’accueil" })); await flush();
+    await fireEvent.press(screen.getByRole("button", { name: "Quitter la table et revenir à l’accueil" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Revenir à l’accueil" })); await flush();
     const count = mockSoloRequests.mock.calls.length;
     await act(async () => { await jest.advanceTimersByTimeAsync(5000); });
     expect(mockSoloRequests.mock.calls.length).toBe(count);
@@ -579,7 +582,7 @@ describe("native navigation with the shared account controller", () => {
       }
       return { ok: true, text: async () => JSON.stringify({ data: mockSoloWire }) };
     });
-    await open(); fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
     const period = process.env.SOLO_BOT_BASELINE ? preferences.gameplay.botDelayMs + httpMs : Math.max(preferences.gameplay.botDelayMs, httpMs);
     for (let turn = 1; turn <= 3; turn++) {
       await act(async () => { await jest.advanceTimersByTimeAsync(period); }); await flush();
@@ -602,7 +605,7 @@ describe("native navigation with the shared account controller", () => {
       }
       return { ok: true, text: async () => JSON.stringify({ data: mockSoloWire }) };
     });
-    await open(); fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
     expect(screen.queryByTestId("solo-play-0")).toBeNull();
     expect(screen.getByLabelText(/Léa, Est, adversaire, à son tour/)).toBeVisible();
     await act(async () => { await jest.advanceTimersByTimeAsync(1200); }); await flush();
@@ -627,12 +630,12 @@ describe("native navigation with the shared account controller", () => {
       }
       return { ok: true, text: async () => JSON.stringify({ data: mockSoloWire }) };
     });
-    await open(); fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
     const play = () => fireEvent.press(screen.getAllByRole("button", { name: /^Jouer / }).find((b) => !b.props.accessibilityState.disabled)!);
-    play(); await flush();
+    await play(); await flush();
     expect(screen.getAllByTestId("solo-trick-area")).toHaveLength(2); // Completed + empty current layer.
     await act(async () => { await jest.advanceTimersByTimeAsync(500); });
-    play(); await flush();
+    await play(); await flush();
     expect(posts).toBe(2);
     await act(async () => { await jest.advanceTimersByTimeAsync(1350); });
     // 1900ms since the first acknowledgement; the configured slow dwell is 1800.
@@ -645,15 +648,40 @@ describe("native navigation with the shared account controller", () => {
   test("Solo hides its hand in background and reloads the saved game after account verification without advancing it", async () => {
     fixture(); mockSoloWire = soloFixture("playing");
     mockSoloMemory.set(soloStorageKey("alice"), JSON.stringify({ sessionId: SESSION_ID, startKey: null }));
-    await open(); fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Solo" })); await flush();
     expect(screen.getAllByRole("button", { name: /^Jouer / })).toHaveLength(8);
-    act(() => lifecycle("background")); await flush();
+    await act(() => lifecycle("background")); await flush();
     expect(screen.queryAllByRole("button", { name: /^Jouer / })).toHaveLength(0);
-    act(() => lifecycle("active")); await flush();
+    await act(() => lifecycle("active")); await flush();
     expect(rendered.getPathname()).toBe("/solo");
     expect(screen.getByTestId("solo-card-table")).toBeVisible();
     expect(mockSoloRequests.mock.calls.length).toBeGreaterThanOrEqual(2);
     expect(mockSoloRequests.mock.calls.every((call) => call[1].method === "GET")).toBe(true);
     expect(screen.getAllByRole("button", { name: /^Jouer / })).toHaveLength(8);
+  });
+});
+
+
+describe("native training navigation and persistence", () => {
+  test("opens every catalogue mode and completes a ten-question native series once", async () => {
+    fixture();
+    jest.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, status: 200, text: async () => JSON.stringify({ data: {} }) } as Response);
+    await open(); await fireEvent.press(screen.getByRole("button", { name: "Entraînement" })); await flush();
+    expect(rendered.getPathname()).toBe("/training");
+    expect(screen.getAllByRole("button", { name: /^Commencer / })).toHaveLength(17);
+    expect(screen.queryByTestId("game-navigation")).toBeNull();
+    expect(screen.getByRole("button", { name: "Commencer Survie" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "Commencer Valeur d’un pli" })); await flush();
+    for (let i = 0; i < 10; i++) {
+      await fireEvent.press(screen.getByRole("button", { name: "0" }));
+      await fireEvent.press(screen.getByRole("button", { name: "Valider" }));
+      await fireEvent.press(screen.getByRole("button", { name: i === 9 ? "Voir le résultat" : "Exercice suivant" })); await flush();
+    }
+    expect(screen.getByText(/Résultat : .* \/ 10/)).toBeVisible();
+    const raw = mockSoloMemory.get("coinche:ios-training-progress:v1:alice");
+    expect(JSON.parse(raw!).progress.axes["trick-value"].levels[1].completedSeries).toBe(1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    await act(async () => { router.replace("/training"); }); await flush();
+    expect(screen.getByTestId("training-catalogue")).toBeVisible();
   });
 });

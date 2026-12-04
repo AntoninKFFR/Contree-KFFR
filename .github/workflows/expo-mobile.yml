@@ -62,7 +62,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
-      - name: Install locked Expo SDK 57 dependencies
+      - name: Install locked Expo SDK 58 dependencies
         run: npm ci
       - run: npm run typecheck
       - run: npm run lint
@@ -88,7 +88,9 @@ jobs:
           assert plist.get('UILaunchStoryboardName'), 'Native launch screen required'
           scenes = plist['UIApplicationSceneManifest']
           assert scenes['UIApplicationSupportsMultipleScenes'] is False
-          assert scenes['UISceneConfigurations']['UIWindowSceneSessionRoleApplication'][0]['UISceneDelegateClassName'] == 'EXExpoAppSceneDelegate'
+          assert scenes['UISceneConfigurations']['UIWindowSceneSessionRoleApplication'][0]['UISceneDelegateClassName'] == '$(PRODUCT_MODULE_NAME).SceneDelegate'
+          scene_delegate = files[0].with_name('SceneDelegate.swift').read_text()
+          assert 'class SceneDelegate: ExpoAppSceneDelegate' in scene_delegate, 'Expo scene delegate missing'
           delegate = files[0].with_name('AppDelegate.swift').read_text()
           assert 'ExpoReactNativeFactoryProvider' in delegate, 'Scene factory provider missing'
           assert 'factory.startReactNative(' not in delegate, 'Legacy startup must move to the scene delegate'
@@ -121,8 +123,9 @@ jobs:
             apps/mobile/geometry-results
             apps/mobile/geometry-report
             apps/mobile/docs/parity-150/captures
+            apps/mobile/docs/training-153/captures
           if-no-files-found: warn
-      - name: Check Expo Go SDK 57 package compatibility
+      - name: Check Expo Go SDK 58 package compatibility
         run: npx expo install --check
       - name: Run Expo Doctor
         run: npx expo-doctor

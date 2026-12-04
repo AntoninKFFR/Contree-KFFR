@@ -31,12 +31,9 @@ assert.equal(config.ios.supportsTablet, false);
 assert.equal(config.ios.bundleIdentifier, "com.antoninkffr.kffrcontree.dev");
 assert.equal(plist.NSMicrophoneUsageDescription, undefined, "Solo playback must not add a recording permission.");
 assert.ok(!plist.UIBackgroundModes?.includes("audio"), "Solo audio stops when the game is backgrounded.");
-assert.equal(plist.UIApplicationSceneManifest?.UIApplicationSupportsMultipleScenes, false);
-assert.equal(
-  plist.UIApplicationSceneManifest?.UISceneConfigurations?.UIWindowSceneSessionRoleApplication?.[0]?.UISceneDelegateClassName,
-  "EXExpoAppSceneDelegate",
-  "SDK 57 must opt in to the Expo scene lifecycle before building with iOS SDK 27.",
-);
+// SDK 58's native template owns the scene manifest. CI verifies the generated
+// Info.plist and Swift delegate because those files are absent in introspection.
+assert.equal(config.sdkVersion, "58.0.0");
 
 const eas = JSON.parse(readFileSync(resolve(projectRoot, "eas.json"), "utf8"));
 const development = eas.build.development;
@@ -44,9 +41,8 @@ assert.equal(development.developmentClient, true);
 assert.equal(development.distribution, "internal");
 assert.equal(development.environment, "development");
 assert.equal(development.ios.simulator, false);
-// SDK 57's current default image uses Xcode 26; the iOS 27 game behavior needs SDK 27.
 assert.equal(development.ios.image, "macos-tahoe-26.6-xcode-27.0");
 assert.equal(eas.build["development-simulator"].extends, "development");
 assert.equal(eas.build["development-simulator"].ios.simulator, true);
 assert.equal(eas.submit, undefined);
-console.log("Native iOS configuration verified: landscape left/right only, initial landscape, full-screen game preference, scene lifecycle, iPhone development profiles (Xcode 27). No binary built or signed.");
+console.log("Native iOS configuration verified: Expo SDK 58, landscape left/right only, initial landscape, full-screen game preference, iPhone development profiles (Xcode 27).");
