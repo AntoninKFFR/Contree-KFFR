@@ -1,4 +1,9 @@
-# KFFR Contrée — iPhone natif / Expo SDK 57
+# KFFR Contrée — iPhone natif
+
+Sur `feat/153-ios-training`, la reprise du 4 décembre utilise Expo SDK 58 pour
+l’Expo Go actuel de l’App Store. Les notes SDK 57 ci-dessous décrivent le socle
+Solo et Multijoueur validé en octobre. Pour tester la PR #154, suis le
+[guide iPhone Entraînement](docs/training-153/IPHONE.md).
 
 La dernière version de [l’accueil minimal — PR #147](docs/home-minimal-147/README.md)
 présente le logo et les trois modes, avec un lien Profil et sans barre inférieure, ni sur l’accueil ni sur le profil.

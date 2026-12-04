@@ -92,7 +92,7 @@ export function Username({ username }: { username: string | null }) {
   // A portrait measurement must not keep a fitting name in the modal after rotation.
   const tooManyLines = overflow?.username === username && overflow.width === width && overflow.fontScale === fontScale;
   const needsDialog = Array.from(username).length > 22 || largeText || wideWord || tooManyLines;
-  return <View style={{ alignSelf: "stretch" }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+  return <View testID="username-container" style={{ alignSelf: "stretch" }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
     {!needsDialog ? <Text accessibilityLabel={"Pseudo KFFR : " + username} style={styles.heading}
       onTextLayout={(event) => { if (event.nativeEvent.lines.length > 2) setOverflow({ username, width, fontScale }); }}>{username}</Text> : <>
     <Button label={largeText ? "Mon pseudo" : "Voir mon pseudo"} accessibilityLabel="Voir mon pseudo" secondary onPress={() => setExpanded(true)} />

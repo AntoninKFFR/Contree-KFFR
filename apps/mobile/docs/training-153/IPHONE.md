@@ -4,11 +4,23 @@ La PR reste DRAFT jusqu’à cette validation physique. Les captures du dossier 
 
 ## Ouvrir la branche dans Expo Go
 
-Worktree : C:\Users\Antonin\.codex\worktrees\ios-training\Contree-KFFR, branche feat/153-ios-training. Depuis apps/mobile : npm run tunnel. Le serveur doit afficher « Using Expo Go », SDK 57 et ce chemin. Un serveur Metro provenant d’une autre branche ne suffit pas.
+Dans le worktree `C:\Users\Antonin\.codex\worktrees\ios-training\Contree-KFFR`, ouvre la branche `feat/153-ios-training`. Lance `npm run tunnel` depuis `apps/mobile`. Le serveur affiche « Using Expo Go » et le manifeste annonce le SDK 58.
 
-EXPO-GO.json contient l’URL et l’heure de la dernière vérification. Scanne expo-go-qr.png avec l’appareil photo de l’iPhone puis ouvre dans Expo Go compatible SDK 57. Le tunnel exige que ce PC reste allumé et que Metro reste ouvert ; l’URL doit être revérifiée après un redémarrage. Une URL de développement n’est pas un déploiement.
+Utilise le QR affiché par le serveur actuel. Scanne-le avec l’appareil photo de l’iPhone, puis ouvre le lien dans Expo Go compatible SDK 58. Connecte Expo Go au même compte Expo que le CLI. Laisse le PC et Metro actifs pendant le test. Après un redémarrage, utilise le QR du nouveau tunnel.
+
+Les fichiers `EXPO-GO.json` et `expo-go-qr.png` de ce dossier documentent le tunnel SDK 57 du 22 octobre. Pour la reprise, utilise le QR et le SHA fournis avec le rapport du 4 décembre.
 
 Connecte ton compte existant puis passe en paysage. Les records vérifiés se lisent sur le compte ; les déblocages locaux du navigateur ne sont pas importés sur le téléphone. Les clés locales sont isolées par identité.
+
+## Premier passage sur iPhone 15
+
+1. Connecte ton compte KFFR, vérifie les accès Solo, Multijoueur et Entraînement, puis ouvre le catalogue.
+2. Termine les dix questions de « Valeur d’un pli » et vérifie les cartes, les corrections et le score.
+3. Essaie un exercice de mémorisation. Observe les cartes, sélectionne ta réponse et lis la correction.
+4. Ouvre « Faire son annonce ». Vérifie la main, les contrôles et les explications après ta réponse.
+5. Ferme Expo Go, rouvre le projet et retrouve le record local. Un score d’au moins 8/10 débloque le niveau suivant de « Valeur d’un pli ».
+6. Avec un autre compte KFFR existant sur le web, crée un Duo et partage le code. Vérifie que la correction apparaît après les deux réponses, puis essaie la reprise après un passage en arrière-plan.
+7. Reviens à l’accueil, ouvre Solo puis Multijoueur, et vérifie la navigation et la lisibilité de la table en paysage.
 
 ## Parcours à valider
 
