@@ -90,7 +90,9 @@ function knownCardsForCurrentPlayer(state: GameState): Card[] {
 }
 
 function publicRemainingCardCount(state: GameState, playerId: PlayerId): number {
-  if (playerId === inactivePlayerId(state)) return state.hands[playerId].length;
+  // The inactive partner of a Générale never plays a card. Their full quota
+  // is public, including in a Bot Review replay without the original hand.
+  if (playerId === inactivePlayerId(state)) return 8;
   const alreadyPlayedCurrentTrick = state.currentTrick.cards.some(
     (played) => played.playerId === playerId,
   );
@@ -104,10 +106,10 @@ function createPlausibleState(state: GameState, random: () => number): GameState
   let cursor = 0;
 
   const hands: GameState["hands"] = {
-    0: [...state.hands[0]],
-    1: [...state.hands[1]],
-    2: [...state.hands[2]],
-    3: [...state.hands[3]],
+    0: [],
+    1: [],
+    2: [],
+    3: [],
   };
 
   for (const playerId of PLAYERS) {

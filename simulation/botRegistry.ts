@@ -7,7 +7,8 @@ import { chooseHumanDoctrineV2Bid, type HumanDoctrineV2Options } from "@/bots/st
 import { chooseHumanDoctrineV3Bid } from "@/bots/strategy/humanDoctrineV3";
 import { chooseHumanDoctrineV31Bid } from "@/bots/strategy/humanDoctrineV31";
 import { chooseAdvancedRulesBid } from "@/bots/strategy/advancedRulesBidding";
-import { chooseAdvancedRulesCard } from "@/bots/strategy/advancedRulesCard";
+import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate } from "@/bots/strategy/advancedRulesCard";
+import type { TrumpLeadTrace } from "@/bots/strategy/controlledTrumpLead";
 import { chooseV31RulesBaselineBid, chooseV31RulesBaselineCard } from "@/bots/simpleBot";
 import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
 import { chooseMonteCarloCardToPlay, chooseMonteCarloV2CardToPlay } from "@/bots/strategy/monteCarloCardStrategy";
@@ -71,6 +72,7 @@ export type CardEngine =
   | { kind: "monte-carlo-v2" }
   | { kind: "monte-carlo-v3"; options?: MonteCarloV3Options }
   | { kind: "advanced-rules" }
+  | { kind: "advanced-rules-trump-candidate" }
   | { kind: "official-rules-baseline" }
   | { kind: "legacy" };
 
@@ -210,6 +212,14 @@ export const ADVANCED_RULES_V4_STRATEGY: BotStrategyDefinition = {
   card: { kind: "advanced-rules" },
 };
 
+export const ADVANCED_RULES_TRUMP_CANDIDATE: BotStrategyDefinition = {
+  ...ADVANCED_RULES_V4_STRATEGY,
+  id: "advanced_rules_v4_trump_candidate",
+  label: "V4.1 avec purge d’atout contrôlée",
+  status: "experimental",
+  card: { kind: "advanced-rules-trump-candidate" },
+};
+
 export const OFFICIAL_RULES_BASELINE_STRATEGY: BotStrategyDefinition = {
   id: "official_rules_baseline",
   label: "Baseline historique V3.1 + rules dispatch",
@@ -224,6 +234,7 @@ export const ACTIVE_BOT_STRATEGIES: BotStrategyDefinition[] = [
   HUMAN_DOCTRINE_V3_STRATEGY,
   HUMAN_DOCTRINE_V3_1_STRATEGY,
   ADVANCED_RULES_V4_STRATEGY,
+  ADVANCED_RULES_TRUMP_CANDIDATE,
   ADVANCED_RULES_STRATEGY,
   OFFICIAL_RULES_BASELINE_STRATEGY,
 ];
@@ -310,10 +321,11 @@ export function chooseStrategyCard(state: GameState, strategy: BotStrategyDefini
 export function chooseStrategyCardWithTrace(
   state: GameState,
   strategy: BotStrategyDefinition,
-): { card: Card; trace?: BotDecisionTraceV3 } {
+): { card: Card; trace?: BotDecisionTraceV3; trumpLead?: TrumpLeadTrace } {
   switch (strategy.card.kind) {
     case "official-rules-baseline": return { card: chooseV31RulesBaselineCard(state) };
     case "advanced-rules": return { card: chooseAdvancedRulesCard(state) };
+    case "advanced-rules-trump-candidate": return chooseAdvancedRulesTrumpCandidate(state);
     case "legacy": return { card: chooseLegacyCard(state) };
     case "monte-carlo-v1": return { card: chooseMonteCarloCardToPlay(state) };
     case "monte-carlo-v2": return { card: chooseMonteCarloV2CardToPlay(state) };

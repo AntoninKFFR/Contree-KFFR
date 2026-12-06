@@ -4,6 +4,7 @@ import type { HumanDoctrineV2Trace } from "@/bots/strategy/humanDoctrineV2";
 import type { HumanDoctrineV3Trace } from "@/bots/strategy/humanDoctrineV3";
 import type { HumanDoctrineV31Trace } from "@/bots/strategy/humanDoctrineV31";
 import type { AdvancedRulesBidTrace } from "@/bots/strategy/advancedRulesBidding";
+import type { TrumpLeadTrace } from "@/bots/strategy/controlledTrumpLead";
 import { cardId, createDeck } from "@/engine/cards";
 import { getCurrentContract, playableCardsForCurrentPlayer } from "@/engine/game";
 import { normalizeGameSettings, resolveGameRules } from "@/engine/rulesets/resolve";
@@ -75,6 +76,7 @@ export type BotReviewScenarioV1 = {
     source: "legacy-heuristic" | "human-doctrine-v2-communication" | "auction-doctrine-v3-conversation" | "monte-carlo-v1" | "advanced-rules-v4";
     knowledge?: BotReviewKnowledgeV1;
     bidding?: HumanDoctrineV2Trace | HumanDoctrineV3Trace | HumanDoctrineV31Trace | AdvancedRulesBidTrace;
+    trumpLead?: TrumpLeadTrace;
   };
   humanComment?: string;
 };
@@ -132,6 +134,7 @@ type CaptureOptions = {
   chosenBid?: BotReviewBidDecision;
   botProfile?: string;
   biddingTrace?: HumanDoctrineV2Trace | HumanDoctrineV3Trace | HumanDoctrineV31Trace | AdvancedRulesBidTrace;
+  trumpLead?: TrumpLeadTrace;
   capturedAt?: string;
 };
 
@@ -283,6 +286,9 @@ export function captureBotReviewScenario(
   if (isCardDecision && options.biddingTrace) {
     throw new Error("Bot review: une trace d'enchere ne peut pas accompagner une decision carte.");
   }
+  if (!isCardDecision && options.trumpLead) {
+    throw new Error("Bot review: une trace de purge exige une décision carte.");
+  }
   const playerId = state.currentPlayerId;
   const trickNumber = state.completedTricks.length + 1;
   const isV3Bidding = Boolean(
@@ -296,7 +302,7 @@ export function captureBotReviewScenario(
     && options.biddingTrace.doctrineVersion === "3.1",
   );
   const botProfile = options.botProfile ?? OFFICIAL_BOT_PROFILE_ID;
-  const isAdvancedV4 = botProfile === "advanced_rules_v4";
+  const isAdvancedV4 = botProfile === "advanced_rules_v4" || botProfile === "advanced_rules_v4_trump_candidate";
   return {
     version: 1,
     decisionId: `r${state.roundNumber}-t${trickNumber}-p${playerId}-d${options.decisionNumber}`,
@@ -345,6 +351,7 @@ export function captureBotReviewScenario(
             : "legacy-heuristic",
       knowledge: reviewKnowledge(state),
       bidding: options.biddingTrace,
+      ...(options.trumpLead ? { trumpLead: { ...options.trumpLead } } : {}),
     },
   };
 }

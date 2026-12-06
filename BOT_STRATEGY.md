@@ -35,3 +35,5 @@ L'utilité interne Monte Carlo suit le contrat : réussite et marge en points po
 La prédiction des annonces du partenaire reste volontairement absente : sa main est cachée. L'évaluateur Capot peut manquer une occasion fondée sur des cartes du partenaire. Les mondes Monte Carlo sont échantillonnés et leurs continuations restent heuristiques ; un excellent coup tactique peut échapper à cette approximation. V4 est le profil produit ; l'identifiant suffixé `_experimental` reste disponible uniquement pour reproduire les mesures antérieures à la promotion.
 
 Le harness `npm run benchmark:advanced-rules -- --pairs=2` joue des seeds appariées avec inversion des camps. Les sept configurations, fréquences de contrats, annonces, Coinches, entames atout défensives et temps de décision sont décrits dans `reports/bot-advanced-rules.md`. Les tests ciblés sont dans `tests/advancedRulesBot.test.ts`.
+
+L’option `--trump` compare le profil officiel V4 à une variante expérimentale de purge d’atout, avec les mêmes enchères V4.1. Les scénarios reproductibles, traces Bot Review et mesures figurent dans [l’audit de la purge d’atout](reports/bot-v4-trump-audit.md).

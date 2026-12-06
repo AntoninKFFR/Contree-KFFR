@@ -1,17 +1,22 @@
 import { detectAnnouncements } from "@/engine/announcements";
 import { playableCardsForCurrentPlayer } from "@/engine/game";
 import { resolveContractMode } from "@/engine/contractMode";
-import { playerTeam } from "@/engine/rules";
+import { getTrickWinner, playerTeam } from "@/engine/rules";
+import { playersRequiredForTrick } from "@/engine/activePlayers";
 import { cloneRulesetSnapshot, CONTREE_KFFR_RULESET, freezeRulesetSnapshot } from "@/engine/rulesets/presets";
 import type { GameRulesetSnapshot } from "@/engine/rulesets/types";
 import type { CardAnnouncement, GameState, TeamId } from "@/engine/types";
-import { ADVANCED_RULES_STRATEGY, OFFICIAL_RULES_BASELINE_STRATEGY, type BotStrategyDefinition } from "@/simulation/botRegistry";
+import { ADVANCED_RULES_STRATEGY, ADVANCED_RULES_TRUMP_CANDIDATE, ADVANCED_RULES_V4_STRATEGY, OFFICIAL_RULES_BASELINE_STRATEGY, type BotStrategyDefinition } from "@/simulation/botRegistry";
 import { playTournamentGame, type TournamentGame } from "@/simulation/tournament";
 
 type Variant = { name: string; rules: GameRulesetSnapshot };
 type MutableRuleset = { -readonly [K in keyof GameRulesetSnapshot]: GameRulesetSnapshot[K] };
 type Kind = "suit" | "no-trump" | "all-trump" | "capot" | "generale";
 type ModeCount = { requested: number; succeeded: number };
+type Lead = {
+  strategy: string; round: number; defense: boolean; voluntaryTrump: boolean; attackTrump: boolean;
+  firstTrick: boolean; heldTrick: boolean; enemyTrumpsDrawn: number;
+};
 type StrategyMetrics = {
   games: number; wins: number; totalScore: number; totalDifferential: number; rounds: number; contracts: Record<Kind, ModeCount>;
   contractValueTotal: number; failedContractShortfallTotal: number; failedContracts: number;
@@ -19,6 +24,8 @@ type StrategyMetrics = {
   coinches: Record<Kind, number>; successfulCoinches: Record<Kind, number>; surcoinches: Record<Kind, number>;
   announcementPoints: number; takerAnnouncements: Record<CardAnnouncement["type"], ModeCount>;
   attackTrumpLeads: number; voluntaryDefenseTrumpLeads: number; defensiveSetAfterTrumpLead: number;
+  voluntaryAttackTrumpLeads: number; productiveAttackTrumpLeads: number; opposingTrumpsDrawn: number;
+  openingLeads: number; openingTricksWon: number;
   bidMs: number[]; cardMs: number[]; cpuMs: number;
 };
 
@@ -72,6 +79,8 @@ function emptyMetrics(): StrategyMetrics {
     takerAnnouncements: { tierce: { requested: 0, succeeded: 0 }, fifty: { requested: 0, succeeded: 0 },
       hundred: { requested: 0, succeeded: 0 }, square: { requested: 0, succeeded: 0 } },
     attackTrumpLeads: 0, voluntaryDefenseTrumpLeads: 0, defensiveSetAfterTrumpLead: 0,
+    voluntaryAttackTrumpLeads: 0, productiveAttackTrumpLeads: 0, opposingTrumpsDrawn: 0,
+    openingLeads: 0, openingTricksWon: 0,
     bidMs: [], cardMs: [], cpuMs: 0,
   };
 }
@@ -109,6 +118,10 @@ function finalize(metrics: StrategyMetrics) {
     takerAnnouncements: metrics.takerAnnouncements, attackTrumpLeads: metrics.attackTrumpLeads,
     voluntaryDefenseTrumpLeads: metrics.voluntaryDefenseTrumpLeads,
     defensiveSetAfterTrumpLead: metrics.defensiveSetAfterTrumpLead,
+    voluntaryAttackTrumpLeads: metrics.voluntaryAttackTrumpLeads,
+    productiveAttackTrumpLeads: metrics.productiveAttackTrumpLeads,
+    opposingTrumpsDrawn: metrics.opposingTrumpsDrawn,
+    openingTricksWon: metrics.openingTricksWon, openingLeads: metrics.openingLeads,
     bidMs: { mean: rounded(mean(metrics.bidMs)), p95: rounded(percentile(metrics.bidMs, 0.95)), p99: rounded(percentile(metrics.bidMs, 0.99)) },
     cardMs: { mean: rounded(mean(metrics.cardMs)), p95: rounded(percentile(metrics.cardMs, 0.95)), p99: rounded(percentile(metrics.cardMs, 0.99)) },
     cpuMsPerGame: rounded(metrics.cpuMs / metrics.games),
@@ -119,7 +132,7 @@ function recordGame(
   game: TournamentGame,
   teamStrategies: Record<TeamId, BotStrategyDefinition>,
   metrics: Record<string, StrategyMetrics>,
-  leads: Array<{ strategy: string; round: number; defense: boolean; voluntaryTrump: boolean; attackTrump: boolean }>,
+  leads: Lead[],
   takerTypes: Map<number, CardAnnouncement["type"][]>,
 ) {
   for (const team of [0, 1] as TeamId[]) {
@@ -166,6 +179,15 @@ function recordGame(
   for (const lead of leads) {
     const stats = metrics[lead.strategy];
     if (lead.attackTrump) stats.attackTrumpLeads += 1;
+    if (lead.attackTrump && lead.voluntaryTrump) {
+      stats.voluntaryAttackTrumpLeads += 1;
+      if (lead.enemyTrumpsDrawn > 0) stats.productiveAttackTrumpLeads += 1;
+      stats.opposingTrumpsDrawn += lead.enemyTrumpsDrawn;
+    }
+    if (lead.firstTrick) {
+      stats.openingLeads += 1;
+      if (lead.heldTrick) stats.openingTricksWon += 1;
+    }
     if (lead.defense && lead.voluntaryTrump) {
       stats.voluntaryDefenseTrumpLeads += 1;
       const round = game.rounds[lead.round - 1];
@@ -181,6 +203,9 @@ function recordGame(
 }
 
 const pairs = parsePairs();
+const compareTrump = process.argv.includes("--trump");
+const reference = compareTrump ? ADVANCED_RULES_V4_STRATEGY : OFFICIAL_RULES_BASELINE_STRATEGY;
+const candidate = compareTrump ? ADVANCED_RULES_TRUMP_CANDIDATE : ADVANCED_RULES_STRATEGY;
 const variantFilter = process.argv.find((arg) => arg.startsWith("--variant="))?.slice(10);
 if (variantFilter && !variants.some((entry) => entry.name === variantFilter)) {
   throw new Error(`Unknown variant: ${variantFilter}.`);
@@ -189,17 +214,17 @@ const result: Record<string, unknown> = {};
 for (const [variantIndex, entry] of variants.entries()) {
   if (variantFilter && entry.name !== variantFilter) continue;
   const metrics = {
-    [OFFICIAL_RULES_BASELINE_STRATEGY.id]: emptyMetrics(),
-    [ADVANCED_RULES_STRATEGY.id]: emptyMetrics(),
+    [reference.id]: emptyMetrics(),
+    [candidate.id]: emptyMetrics(),
   };
   const seedBase = 20260917 + variantIndex * 1000;
   for (let pair = 0; pair < pairs; pair += 1) {
     const seed = seedBase + pair;
     for (const teamStrategies of [
-      { 0: OFFICIAL_RULES_BASELINE_STRATEGY, 1: ADVANCED_RULES_STRATEGY },
-      { 0: ADVANCED_RULES_STRATEGY, 1: OFFICIAL_RULES_BASELINE_STRATEGY },
+      { 0: reference, 1: candidate },
+      { 0: candidate, 1: reference },
     ] as Array<Record<TeamId, BotStrategyDefinition>>) {
-      const leads: Parameters<typeof recordGame>[3] = [];
+      const leads: Lead[] = [];
       const takerTypes = new Map<number, CardAnnouncement["type"][]>();
       const game = playTournamentGame({
         seed, teamStrategies, settings: { ruleset: entry.rules },
@@ -210,11 +235,26 @@ for (const [variantIndex, entry] of variants.entries()) {
               state.hands[state.contract.playerId], state.contract.playerId, mode, entry.rules.announcements,
             ).map((announcement) => announcement.type));
           }
-          if (state.currentTrick.cards.length !== 0 || !state.contract || !state.trump) return;
-          const defense = state.contract.teamId !== playerTeam(state.currentPlayerId);
-          const trump = card.suit === state.trump;
-          const voluntaryTrump = trump && playableCardsForCurrentPlayer(state).some((legal) => legal.suit !== state.trump);
-          leads.push({ strategy: strategy.id, round: state.roundNumber, defense, voluntaryTrump, attackTrump: !defense && trump });
+          const contract = state.contract;
+          const mode = contract && resolveContractMode(contract);
+          if (!contract || !mode) return;
+          const trick = state.currentTrick;
+          const team = playerTeam(state.currentPlayerId);
+          const defense = contract.teamId !== team;
+          const trump = mode.kind === "suit" && card.suit === mode.suit;
+          if (trick.cards.length === 0) {
+            const voluntaryTrump = trump && playableCardsForCurrentPlayer(state).some(legal => legal.suit !== card.suit);
+            leads.push({ strategy: strategy.id, round: state.roundNumber, defense, voluntaryTrump,
+              attackTrump: !defense && trump, firstTrick: state.completedTricks.length === 0,
+              heldTrick: false, enemyTrumpsDrawn: 0 });
+            return;
+          }
+          const lead = leads.at(-1)!;
+          if (lead.attackTrump && defense && trump) lead.enemyTrumpsDrawn += 1;
+          if (trick.cards.length + 1 === playersRequiredForTrick(state)) {
+            const winner = getTrickWinner({ ...trick, cards: [...trick.cards, { playerId: state.currentPlayerId, card }] }, mode);
+            lead.heldTrick = playerTeam(winner) === playerTeam(trick.leaderId);
+          }
         },
       });
       recordGame(game, teamStrategies, metrics, leads, takerTypes);
@@ -223,8 +263,10 @@ for (const [variantIndex, entry] of variants.entries()) {
   }
   result[entry.name] = {
     seedBase, pairedSeeds: pairs, games: pairs * 2,
-    official: finalize(metrics[OFFICIAL_RULES_BASELINE_STRATEGY.id]),
-    candidate: finalize(metrics[ADVANCED_RULES_STRATEGY.id]),
+    official: finalize(metrics[reference.id]),
+    candidate: finalize(metrics[candidate.id]),
   };
 }
-console.log(JSON.stringify({ generatedAt: new Date().toISOString(), reference: "historical V3.1 + pre-V4 special dispatch", candidate: ADVANCED_RULES_STRATEGY.id, variants: result }, null, 2));
+console.log(JSON.stringify({ generatedAt: new Date().toISOString(),
+  reference: compareTrump ? reference.id : "historical V3.1 + pre-V4 special dispatch",
+  candidate: candidate.id, variants: result }, null, 2));

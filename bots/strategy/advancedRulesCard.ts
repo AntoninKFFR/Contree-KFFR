@@ -4,6 +4,7 @@ import { playableCardsForCurrentPlayer } from "@/engine/game";
 import { resolveContractMode } from "@/engine/contractMode";
 import { cardPoints, cardStrength, playerTeam } from "@/engine/rules";
 import type { Card, GameState, Suit } from "@/engine/types";
+import { assessControlledTrumpLead, type TrumpLeadTrace } from "@/bots/strategy/controlledTrumpLead";
 
 function sameCard(a: Card, b: Card | null): boolean {
   return Boolean(b && a.rank === b.rank && a.suit === b.suit);
@@ -94,4 +95,9 @@ export function chooseAdvancedRulesCard(state: GameState): Card {
   const alternatives = playableCardsForCurrentPlayer(state).filter((card) => card.suit !== mode.suit);
   if (alternatives.length === 0 || justifiedDefensiveTrumpLead(state, mode.suit, chosen)) return chosen;
   return bestDefensiveAlternative(state, alternatives, mode.suit);
+}
+
+export function chooseAdvancedRulesTrumpCandidate(state: GameState): { card: Card; trumpLead?: TrumpLeadTrace } {
+  const lead = assessControlledTrumpLead(state);
+  return { card: lead?.card ?? chooseAdvancedRulesCard(state), trumpLead: lead?.trace };
 }
