@@ -66,7 +66,7 @@ export function BiddingPanel({
   );
   const [value, setValue] = useState<BidValue | "">(availableValues[0] ?? "");
   const [modeValue, setModeValue] = useState<BidModeValue>("hearts");
-  const [pendingConfirmation, setPendingConfirmation] = useState<{ message: string; action: () => void } | null>(null);
+  const [pendingConfirmation, setPendingConfirmation] = useState<{ message: string; action: () => void; context: string } | null>(null);
   const confirmationTriggerRef = useRef<HTMLButtonElement | null>(null);
   const initializedTurnKeyRef = useRef<string | null>(null);
   const contractMode: ContractMode = modeValue === "no-trump" || modeValue === "all-trump"
@@ -82,6 +82,9 @@ export function BiddingPanel({
   const exerciseTapHeight = exerciseMode ? "min-h-11" : "";
   const choiceHeight = exerciseMode ? "min-h-11" : "min-h-9";
   const turnKey = biddingTurnKey(canBid, playerId, bids.length);
+
+  const confirmationContext = JSON.stringify([bids, currentContract, playerId, canBid, canCoinche, canSurcoinche, biddingRules]);
+  const activeConfirmation = pendingConfirmation?.context === confirmationContext ? pendingConfirmation : null;
 
   useEffect(() => {
     if (!turnKey || playerId === undefined) {
@@ -112,12 +115,16 @@ export function BiddingPanel({
 
   useEffect(() => {
     if (!pendingConfirmation) return;
+    if (!activeConfirmation) {
+      dismissConfirmation();
+      return;
+    }
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") dismissConfirmation();
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [dismissConfirmation, pendingConfirmation]);
+  }, [activeConfirmation, dismissConfirmation, pendingConfirmation]);
 
   function handleBid() {
     if (!canMakeBid || value === "") return;
@@ -128,7 +135,7 @@ export function BiddingPanel({
     if (exerciseMode) { action(); return; }
     if (!enabled) { action(); return; }
     confirmationTriggerRef.current = trigger;
-    setPendingConfirmation({ message, action });
+    setPendingConfirmation({ message, action, context: confirmationContext });
   }
 
   return (
@@ -140,14 +147,18 @@ export function BiddingPanel({
         <div><p className="coinche-ui-kicker text-[9px] font-bold uppercase tracking-[0.18em]">Enchères</p><h2 className="text-sm font-black">{exerciseMode ? "Quelle annonce fais-tu ?" : canBid ? "À toi de parler" : "Les autres joueurs annoncent…"}</h2></div>
         {currentContract ? <p title={formatContractLabel(currentContract)} className="coinche-bidding-chip rounded-full px-2.5 py-1 text-[10px] font-semibold">{formatContractLabel(currentContract)}</p> : null}
       </div>
-      {pendingConfirmation ? <div aria-label="Confirmation d'enchère" aria-live="assertive" className="coinche-bidding-confirmation mb-2 rounded-xl p-3 shadow-sm" role="alertdialog"><p className="text-sm font-bold">{pendingConfirmation.message}</p><div className="mt-2 flex gap-2"><button autoFocus className="coinche-bidding-primary rounded-lg px-4 py-2 text-xs font-bold" onClick={() => dismissConfirmation(pendingConfirmation.action)} type="button">Confirmer</button><button className="coinche-bidding-secondary rounded-lg px-4 py-2 text-xs font-bold" onClick={() => dismissConfirmation()} type="button">Annuler</button></div></div> : null}
+      {activeConfirmation ? <div aria-label="Confirmation d'enchère" aria-live="assertive" className="coinche-bidding-confirmation mb-2 rounded-xl p-3 shadow-sm" role="alertdialog"><p className="text-sm font-bold">{activeConfirmation.message}</p><div className="mt-2 flex gap-2"><button autoFocus className="coinche-bidding-primary rounded-lg px-4 py-2 text-xs font-bold" onClick={() => dismissConfirmation(activeConfirmation.action)} type="button">Confirmer</button><button className="coinche-bidding-secondary rounded-lg px-4 py-2 text-xs font-bold" onClick={() => dismissConfirmation()} type="button">Annuler</button></div></div> : null}
 
       {canBid && availableValues.length === 0 ? (
         <p
           className="coinche-bidding-empty coinche-bidding-chip mb-2 rounded-lg px-2.5 py-1.5 text-xs"
         >
           {currentContract?.status === "coinched"
-            ? "Contrat contré: tu peux seulement passer ou surcontrer."
+            ? canSurcoinche
+              ? "Contrat contré : tu peux passer ou surcontrer."
+              : biddingRules?.allowSurcoinche === false
+                ? "Contrat contré : les règles de la table interdisent de surcontrer. Tu peux seulement passer."
+                : "Contrat contré : seule l’équipe du preneur peut surcontrer. Tu peux seulement passer."
             : currentContract?.kind === "generale"
               ? "Une Générale est déjà annoncée. Tu peux seulement passer ou contrer."
               : currentContract?.kind === "capot"
@@ -156,7 +167,7 @@ export function BiddingPanel({
         </p>
       ) : null}
 
-      <div inert={pendingConfirmation ? true : undefined} className={`coinche-bidding-layout grid gap-2 ${compact ? "grid-cols-[minmax(0,1fr)_auto]" : "lg:grid-cols-[1.15fr_1fr_1.35fr]"}`}>
+      <div inert={activeConfirmation ? true : undefined} className={`coinche-bidding-layout grid gap-2 ${compact ? "grid-cols-[minmax(0,1fr)_auto]" : "lg:grid-cols-[1.15fr_1fr_1.35fr]"}`}>
         <fieldset><legend className="sr-only">Valeur</legend><div className="coinche-bidding-values grid grid-cols-5 gap-1 pb-0.5">{availableValues.map((bidValue) => <button aria-label={`Valeur ${bidValue}`} aria-pressed={value === bidValue} className={`coinche-bidding-choice ${choiceHeight} min-w-11 rounded-lg px-2 text-xs font-black transition`} disabled={!canMakeBid} key={bidValue} onClick={() => setValue(bidValue)} type="button">{bidValue}</button>)}
           <button className={`coinche-bidding-capot ${choiceHeight} min-w-11 rounded-lg px-2 text-xs font-bold`} disabled={!canMakeCapot} onClick={(event) => confirmed(bidConfirmationMessage("capot", currentContract, contractMode), shouldConfirmBidAction("capot", preferences), () => onCapot(contractMode), event.currentTarget)} type="button">Capot</button>
         </div></fieldset>
