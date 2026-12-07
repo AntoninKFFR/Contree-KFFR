@@ -101,6 +101,13 @@ export function chooseAdvancedRulesCard(state: GameState): Card {
   return chooseCard(state);
 }
 
+export type V4CardMode = "v4" | "constrained" | "constrained-with-purge";
+
+export function chooseV4CardMode(state: GameState, mode: V4CardMode): Card {
+  if (mode === "v4") return chooseAdvancedRulesCard(state);
+  return chooseExperimentalCard(state, mode === "constrained-with-purge", true).card;
+}
+
 export type ExperimentalCardDecision = { card: Card; trumpLead?: TrumpLeadTrace; monteCarlo?: ConstrainedMonteCarloTrace };
 
 export function chooseAdvancedRulesTrumpCandidate(state: GameState): ExperimentalCardDecision {

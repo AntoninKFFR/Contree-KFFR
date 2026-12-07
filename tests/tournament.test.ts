@@ -6,9 +6,19 @@ import { getLegalCards } from "@/engine/rules";
 import type { GameState, PlayerId, RoundResult } from "@/engine/types";
 import { chooseStrategyBid, chooseStrategyCard, composeStrategy, findBotStrategy } from "@/simulation/botRegistry";
 import { FFB_RECALIBRATION_STRATEGIES } from "@/simulation/ffbRecalibration";
+import { pairedBootstrap95 } from "@/simulation/pairedBenchmark";
 import { CANONICAL_SCORING_MODE, CANONICAL_TARGET_SCORE, formatTournament, playTournamentGame, runPairedMatchup, runRoundRobin, summarizeTournamentGames, type TournamentGame } from "@/simulation/tournament";
 
 describe("tournament harness", () => {
+  it("keeps the two seat inversions together when estimating benchmark uncertainty", () => {
+    const first = { seed: 1, candidateTeam: 0 as const, won: true, differential: 40, score: { 0: 1040, 1: 1000 } };
+    const second = { ...first, seed: 2, differential: 70 };
+    const invert = (game: typeof first) => ({ ...game, candidateTeam: 1 as const, won: false, differential: -game.differential });
+    expect(pairedBootstrap95([first, second, invert(first), invert(second)], 156)).toEqual({
+      candidateWinRate: [0.5, 0.5], candidateDifferential: [0, 0],
+    });
+    expect(() => pairedBootstrap95([first, second], 156)).toThrow(/one game per camp/);
+  });
   function permuteHiddenHands(state: GameState): GameState {
     const opponents = ([0, 1, 2, 3] as PlayerId[]).filter((player) => player !== state.currentPlayerId);
     return {

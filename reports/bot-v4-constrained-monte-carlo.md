@@ -1,5 +1,7 @@
 # Phase 2 de l’issue #156 — simulations Monte Carlo contraintes
 
+La [phase 3](bot-v4-phase3.md) mesure les règles étendues séparément et introduit des tirages guidés par les annonces.
+
 Cette phase prolonge [l’audit du jeu de la carte](bot-v4-trump-audit.md). Le profil officiel, la doctrine d’enchères et les règles qui attribuent les points sont ceux de V4. Les deux nouveaux profils de simulation partagent les mêmes enchères V4.1.
 
 | Bras | Jeu de la carte |

@@ -24,6 +24,7 @@ type MonteCarloOptions = {
 
 export type ConstrainedMonteCarloTrace = {
   candidates: number;
+  targetWorlds: number;
   attemptedWorlds: number;
   validWorlds: number;
   rejectedWorlds: number;
@@ -776,7 +777,8 @@ function chooseWithConstrainedWorlds(
   const deals = prepareConstrainedDeal(state, useAuctionPrior ? (player, card) =>
     playerWeightForCard(state, player, card) * (card.suit === state.trump && announcedTrump.has(player) ? 1.15 : 1)
     : undefined);
-  const trace: ConstrainedMonteCarloTrace = { candidates: candidates.length, attemptedWorlds: 0, validWorlds: 0, rejectedWorlds: 0 };
+  const trace: ConstrainedMonteCarloTrace = { candidates: candidates.length, targetWorlds: samples,
+    attemptedWorlds: 0, validWorlds: 0, rejectedWorlds: 0 };
   if (!deals.hasAssignments) {
     report({ ...trace, fallback: "no-feasible-assignment" });
     return heuristic;

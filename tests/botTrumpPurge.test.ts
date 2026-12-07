@@ -132,6 +132,15 @@ describe("controlled trump leads, experimental V4.1 card play", () => {
     }
   });
 
+  it.each([
+    [102, "heuristic", "8-clubs", "J-hearts"],
+    [878, "random", "9-spades", "K-hearts"],
+  ] as const)("isolates the effect of purge on constrained decisions for seed %s", (seed, policy, c, d) => {
+    const state = replay(seed, 4, policy);
+    expect(cardId(chooseExperimentalCard(state, false, true).card)).toBe(c);
+    expect(cardId(chooseExperimentalCard(state, true, true).card)).toBe(d);
+  });
+
   it("reproduces a master trump lead overruled by Monte Carlo V1", () => {
     const state = replay(302, 4, "random");
     const heuristic = chooseProfileCardToPlay(state, getBotProfile("main"));

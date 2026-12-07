@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { botReviewScenarioToGameState, captureBotReviewScenario, serializeBotReviewScenario } from "@/bots/botReview";
 import { getBotProfile } from "@/bots/profiles";
+import { activePlayersForRound } from "@/engine/activePlayers";
 import { chooseExperimentalCard } from "@/bots/strategy/advancedRulesCard";
 import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
 import { prepareConstrainedDeal } from "@/bots/strategy/constrainedDeal";
@@ -41,6 +42,14 @@ function publicPosition(cards: Card[], ruleset?: GameState["settings"]["ruleset"
 
 function owners(state: GameState, card: Card) {
   return prepareConstrainedDeal(state).possibleOwners.get(cardId(card)) ?? [];
+}
+
+function installHand(state: GameState, seat: PlayerId, hand: Card[], keepUnknown: Card["rank"][] = []) {
+  const pool = createDeck().filter(card => !hand.some(known => cardId(known) === cardId(card)));
+  pool.sort((a, b) => Number(keepUnknown.includes(a.rank)) - Number(keepUnknown.includes(b.rank)));
+  const hands = { ...state.hands, [seat]: hand };
+  for (const id of seats) if (id !== seat) hands[id] = pool.splice(0, 8);
+  return { ...state, hands };
 }
 
 describe("certain facts from the rules actually in force", () => {
@@ -93,6 +102,70 @@ describe("certain facts from the rules actually in force", () => {
 });
 
 describe("constrained worlds and explicit fallbacks", () => {
+  it("uses a masked six-card cent as disjunctive evidence before distribution", () => {
+    let state = round(23, hearts, rulesetWithAnnouncements);
+    state = installHand(state, 0, [c("7", "clubs"), c("8", "clubs"), c("9", "clubs"), c("10", "clubs"),
+      c("J", "clubs"), c("Q", "clubs"), c("K", "hearts"), c("Q", "hearts")]);
+    state = playCard(state, 0, c("7", "clubs"));
+    const observed = publicAnnouncements(state.announcements!);
+    expect(observed.declarations).toEqual([{ playerId: 0, teamId: 0, type: "hundred", value: 100 }]);
+    const deals = prepareConstrainedDeal(state);
+    expect(deals.validate(state.hands)).not.toBeNull();
+    const worlds = Array.from({ length: 32 }, (_, i) => deals.sample(createSeededRandom(1000 + i))).filter(w => w !== null);
+    expect(worlds.length).toBeGreaterThan(20);
+    expect(worlds.every(w => publicAnnouncements(w.announcements!).declarations[0].value === 100)).toBe(true);
+    expect(new Set(worlds.map(w => w.announcements!.declarations[0].highestRank)).size).toBeGreaterThan(1);
+  });
+
+  it("keeps a masked 100-point square ambiguous across ranks", () => {
+    let state = round(23, hearts, rulesetWithAnnouncements);
+    state = installHand(state, 0, [c("Q", "clubs"), c("Q", "diamonds"), c("Q", "hearts"), c("Q", "spades"),
+      c("7", "clubs"), c("9", "diamonds"), c("A", "hearts"), c("8", "spades")], ["K"]);
+    state = playCard(state, 0, c("7", "clubs"));
+    const deals = prepareConstrainedDeal(state);
+    const worlds = Array.from({ length: 32 }, (_, i) => deals.sample(createSeededRandom(2000 + i))).filter(w => w !== null);
+    expect(publicAnnouncements(state.announcements!).declarations).toEqual([
+      { playerId: 0, teamId: 0, type: "square", value: 100 },
+    ]);
+    expect(worlds.length).toBeGreaterThan(20);
+    const ranks = new Set(worlds.map(w => w.announcements!.declarations[0].squareRank));
+    expect(ranks).toEqual(new Set(["Q", "K"]));
+  });
+
+  it("uses absence of an automatic Belote to exclude the other honor only when the rule applies", () => {
+    const state = publicPosition([c("K", "hearts")]);
+    state.belote = { declaration: null, pointsByTeam: { 0: 0, 1: 0 } };
+    expect(owners(state, c("Q", "hearts"))).not.toContain(0);
+    expect(owners({ ...state, settings: { ...state.settings,
+      ruleset: createTestRuleset({ belote: { enabled: false } }) } }, c("Q", "hearts"))).toContain(0);
+    for (const allowInAllTrump of [false, true]) {
+      const allTrump = publicPosition([c("K", "hearts")], createTestRuleset({
+        bidding: { allowAllTrump: true }, belote: { allowInAllTrump },
+      }), { kind: "all-trump" });
+      allTrump.belote = state.belote;
+      expect(owners(allTrump, c("Q", "hearts")).includes(0)).toBe(!allowInAllTrump);
+    }
+  });
+
+  it("settles announcements after the three active seats and keeps the inactive hand intact in Générale", () => {
+    const rules = createTestRuleset({ bidding: { allowGenerale: true }, announcements: {
+      enabled: true, tierce: true, fifty: true, hundred: true, squares: true,
+    } });
+    let state = createInitialGame(createSeededRandom(23), { ruleset: rules });
+    state = installHand(state, 2, [c("7", "clubs"), c("8", "clubs"), c("9", "clubs"), c("10", "clubs"),
+      c("J", "clubs"), c("Q", "clubs"), c("K", "hearts"), c("Q", "hearts")]);
+    state = makeBid(state, 0, { action: "generale", contractMode: hearts });
+    while (state.phase === "bidding") state = makeBid(state, state.currentPlayerId, { action: "pass" });
+    expect(state.announcements?.declaredPlayerIds).toEqual([2]);
+    expect(activePlayersForRound(state)).toEqual([0, 1, 3]);
+    for (let turn = 0; turn < 3; turn++) {
+      state = playCard(state, state.currentPlayerId, playableCardsForCurrentPlayer(state)[0]);
+    }
+    expect(state.completedTricks[0].cards).toHaveLength(3);
+    expect(state.announcements?.declaredPlayerIds).toHaveLength(4);
+    expect(state.hands[2]).toHaveLength(8);
+    expect(prepareConstrainedDeal(state).validate(state.hands)).not.toBeNull();
+  });
   it("keeps all 32 cards accounted for and uses identical worlds after a secret permutation", () => {
     const state = publicPosition([c("A", "clubs"), c("7", "diamonds")]);
     const deals = prepareConstrainedDeal(state);

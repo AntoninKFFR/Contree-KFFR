@@ -148,6 +148,7 @@ export function playTournamentGame({
   onBidDecision,
   seatStrategies,
   settings,
+  openingDeal,
 }: {
   seed: number;
   teamStrategies: Record<TeamId, BotStrategyDefinition>;
@@ -158,9 +159,11 @@ export function playTournamentGame({
   onBidDecision?: (state: GameState, strategy: BotStrategyDefinition, decision: StrategyBid) => void;
   seatStrategies?: Partial<Record<PlayerId, BotStrategyDefinition>>;
   settings?: Partial<GameSettings>;
+  openingDeal?: (state: GameState) => GameState;
 }): TournamentGame {
   const random = createSeededRandom(seed);
   let state = createInitialGame(random, { scoringMode: CANONICAL_SCORING_MODE, targetScore, ...settings });
+  if (openingDeal) state = openingDeal(state);
   const rounds: TournamentRound[] = [];
   const timings: DecisionTiming[] = [];
   while (state.phase !== "game-over" && rounds.length < maxRounds) {

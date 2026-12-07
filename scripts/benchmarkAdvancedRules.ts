@@ -1,5 +1,5 @@
 import { auditLegacyWorlds } from "@/bots/strategy/monteCarloCardStrategy";
-import { playableCardsForCurrentPlayer } from "@/engine/game";
+import { makeBid, playableCardsForCurrentPlayer } from "@/engine/game";
 import { resolveContractMode } from "@/engine/contractMode";
 import { getTrickWinner, playerTeam } from "@/engine/rules";
 import { playersRequiredForTrick } from "@/engine/activePlayers";
@@ -10,8 +10,9 @@ import { ADVANCED_RULES_STRATEGY, ADVANCED_RULES_TRUMP_CANDIDATE, ADVANCED_RULES
   ADVANCED_RULES_CONSTRAINED, ADVANCED_RULES_CONSTRAINED_TRUMP, OFFICIAL_RULES_BASELINE_STRATEGY,
   type BotStrategyDefinition } from "@/simulation/botRegistry";
 import { playTournamentGame, type TournamentGame } from "@/simulation/tournament";
+import { pairedBootstrap95, type PairedGameResult } from "@/simulation/pairedBenchmark";
 
-type Variant = { name: string; rules: GameRulesetSnapshot };
+type Variant = { name: string; rules: GameRulesetSnapshot; opening?: "capot" | "generale" };
 type MutableRuleset = { -readonly [K in keyof GameRulesetSnapshot]: GameRulesetSnapshot[K] };
 type Kind = "suit" | "no-trump" | "all-trump" | "capot" | "generale";
 type ModeCount = { requested: number; succeeded: number };
@@ -23,12 +24,14 @@ type StrategyMetrics = {
   games: number; wins: number; totalScore: number; totalDifferential: number; rounds: number; contracts: Record<Kind, ModeCount>;
   contractValueTotal: number; failedContractShortfallTotal: number; failedContracts: number;
   defenseRounds: number; defensiveSets: number;
-  coinches: Record<Kind, number>; successfulCoinches: Record<Kind, number>; surcoinches: Record<Kind, number>;
+  coinches: Record<Kind, number>; successfulCoinches: Record<Kind, number>;
+  surcoinches: Record<Kind, number>; successfulSurcoinches: Record<Kind, number>;
   announcementPoints: number; takerAnnouncements: Record<CardAnnouncement["type"], ModeCount>;
   attackTrumpLeads: number; voluntaryDefenseTrumpLeads: number; defensiveSetAfterTrumpLead: number;
   voluntaryAttackTrumpLeads: number; productiveAttackTrumpLeads: number; opposingTrumpsDrawn: number;
   openingLeads: number; openingTricksWon: number;
   simulation: { decisions: number; validWorlds: number; rejectedWorlds: number;
+    targetWorlds: number; partial: number; belowHalf: number; worldsPerDecision: Record<number, number>;
     noAssignment: number; budgetFallback: number; legacyValid: number; legacyInvalid: number };
   stoppedOnSideMaster: number;
   bidMs: number[]; cardMs: number[]; cpuMs: number;
@@ -65,6 +68,8 @@ const variants: Variant[] = [
     rules.contractSuccess = { ...rules.contractSuccess, announcementsCount: true };
     rules.belote = { ...rules.belote, allowInAllTrump: true };
   }),
+  { ...variant("capot", () => {}), opening: "capot" },
+  { ...variant("generale-stress", rules => { rules.bidding = { ...rules.bidding, allowGenerale: true }; }), opening: "generale" },
 ];
 
 function emptyModeCount(): Record<Kind, ModeCount> {
@@ -80,13 +85,15 @@ function emptyMetrics(): StrategyMetrics {
     coinches: { suit: 0, "no-trump": 0, "all-trump": 0, capot: 0, generale: 0 },
     successfulCoinches: { suit: 0, "no-trump": 0, "all-trump": 0, capot: 0, generale: 0 },
     surcoinches: { suit: 0, "no-trump": 0, "all-trump": 0, capot: 0, generale: 0 },
+    successfulSurcoinches: { suit: 0, "no-trump": 0, "all-trump": 0, capot: 0, generale: 0 },
     announcementPoints: 0,
     takerAnnouncements: { tierce: { requested: 0, succeeded: 0 }, fifty: { requested: 0, succeeded: 0 },
       hundred: { requested: 0, succeeded: 0 }, square: { requested: 0, succeeded: 0 } },
     attackTrumpLeads: 0, voluntaryDefenseTrumpLeads: 0, defensiveSetAfterTrumpLead: 0,
     voluntaryAttackTrumpLeads: 0, productiveAttackTrumpLeads: 0, opposingTrumpsDrawn: 0,
     openingLeads: 0, openingTricksWon: 0,
-    simulation: { decisions: 0, validWorlds: 0, rejectedWorlds: 0, noAssignment: 0, budgetFallback: 0, legacyValid: 0, legacyInvalid: 0 },
+    simulation: { decisions: 0, validWorlds: 0, rejectedWorlds: 0, targetWorlds: 0, partial: 0, belowHalf: 0,
+      worldsPerDecision: {}, noAssignment: 0, budgetFallback: 0, legacyValid: 0, legacyInvalid: 0 },
     stoppedOnSideMaster: 0,
     bidMs: [], cardMs: [], cpuMs: 0,
   };
@@ -121,7 +128,7 @@ function finalize(metrics: StrategyMetrics) {
     defensiveSets: metrics.defensiveSets,
     defensiveSetRate: rounded(metrics.defensiveSets / Math.max(1, metrics.defenseRounds)),
     successfulCoinches: metrics.successfulCoinches,
-    surcoinches: metrics.surcoinches, announcementPoints: metrics.announcementPoints,
+    surcoinches: metrics.surcoinches, successfulSurcoinches: metrics.successfulSurcoinches, announcementPoints: metrics.announcementPoints,
     takerAnnouncements: metrics.takerAnnouncements, attackTrumpLeads: metrics.attackTrumpLeads,
     voluntaryDefenseTrumpLeads: metrics.voluntaryDefenseTrumpLeads,
     defensiveSetAfterTrumpLead: metrics.defensiveSetAfterTrumpLead,
@@ -129,7 +136,11 @@ function finalize(metrics: StrategyMetrics) {
     productiveAttackTrumpLeads: metrics.productiveAttackTrumpLeads,
     opposingTrumpsDrawn: metrics.opposingTrumpsDrawn,
     openingTricksWon: metrics.openingTricksWon, openingLeads: metrics.openingLeads,
-    simulation: metrics.simulation, stoppedOnSideMaster: metrics.stoppedOnSideMaster,
+    simulation: { ...metrics.simulation,
+      meanValidWorlds: rounded(metrics.simulation.validWorlds / Math.max(1, metrics.simulation.decisions)),
+      rejectionRate: metrics.simulation.rejectedWorlds / Math.max(1, metrics.simulation.rejectedWorlds + metrics.simulation.validWorlds),
+      fallbackRate: (metrics.simulation.noAssignment + metrics.simulation.budgetFallback) / Math.max(1, metrics.simulation.decisions),
+    }, stoppedOnSideMaster: metrics.stoppedOnSideMaster,
     bidMs: { mean: rounded(mean(metrics.bidMs)), p95: rounded(percentile(metrics.bidMs, 0.95)), p99: rounded(percentile(metrics.bidMs, 0.99)) },
     cardMs: { mean: rounded(mean(metrics.cardMs)), p95: rounded(percentile(metrics.cardMs, 0.95)), p99: rounded(percentile(metrics.cardMs, 0.99)) },
     cpuMsPerGame: rounded(metrics.cpuMs / metrics.games),
@@ -173,7 +184,10 @@ function recordGame(
       defender.coinches[kind] += 1;
       if (!round.result.contractSucceeded) defender.successfulCoinches[kind] += 1;
     }
-    if (contract.status === "surcoinched") taker.surcoinches[kind] += 1;
+    if (contract.status === "surcoinched") {
+      taker.surcoinches[kind] += 1;
+      if (round.result.contractSucceeded) taker.successfulSurcoinches[kind] += 1;
+    }
     for (const type of new Set(takerTypes.get(index + 1) ?? [])) {
       taker.takerAnnouncements[type].requested += 1;
       if (round.result.contractSucceeded) taker.takerAnnouncements[type].succeeded += 1;
@@ -228,12 +242,14 @@ if (variantFilter && !variants.some((entry) => entry.name === variantFilter)) {
 }
 const result: Record<string, unknown> = {};
 for (const [variantIndex, entry] of variants.entries()) {
-  if (variantFilter && entry.name !== variantFilter) continue;
+  if (variantFilter ? entry.name !== variantFilter : entry.opening) continue;
   const metrics = {
     [reference.id]: emptyMetrics(),
     [candidate.id]: emptyMetrics(),
   };
   const seedBase = Number(startSeed ?? 20260917) + variantIndex * 1000;
+  const gamesDetail: PairedGameResult[] = [];
+  const opening = entry.opening;
   for (let pair = 0; pair < pairs; pair += 1) {
     const seed = seedBase + pair;
     for (const teamStrategies of [
@@ -244,6 +260,11 @@ for (const [variantIndex, entry] of variants.entries()) {
       const takerTypes = new Map<number, CardAnnouncement["type"][]>();
       const game = playTournamentGame({
         seed, teamStrategies, settings: { ruleset: entry.rules },
+        openingDeal: opening && (state => {
+          let next = makeBid(state, state.currentPlayerId, { action: opening, trump: "hearts" });
+          while (next.phase === "bidding") next = makeBid(next, next.currentPlayerId, { action: "pass" });
+          return next;
+        }),
         onCardDecision: (state, strategy, card, _elapsed, _trace, decision) => {
           if (state.completedTricks.length <= 1 && state.contract && state.announcements) {
             const taker = state.contract.playerId;
@@ -257,6 +278,10 @@ for (const [variantIndex, entry] of variants.entries()) {
             stats.simulation.decisions++;
             stats.simulation.validWorlds += mc.validWorlds;
             stats.simulation.rejectedWorlds += mc.rejectedWorlds;
+            stats.simulation.targetWorlds += mc.targetWorlds;
+            stats.simulation.worldsPerDecision[mc.validWorlds] = (stats.simulation.worldsPerDecision[mc.validWorlds] ?? 0) + 1;
+            if (mc.validWorlds > 0 && mc.validWorlds < mc.targetWorlds) stats.simulation.partial++;
+            if (mc.validWorlds > 0 && mc.validWorlds * 2 < mc.targetWorlds) stats.simulation.belowHalf++;
             if (mc.fallback === "no-feasible-assignment") stats.simulation.noAssignment++;
             if (mc.fallback === "no-valid-world-in-budget") stats.simulation.budgetFallback++;
           }
@@ -288,12 +313,16 @@ for (const [variantIndex, entry] of variants.entries()) {
           }
         },
       });
+      const candidateTeam = teamStrategies[0].id === candidate.id ? 0 : 1;
+      gamesDetail.push({ seed, candidateTeam, won: game.winnerTeam === candidateTeam,
+        differential: game.totalScore[candidateTeam] - game.totalScore[candidateTeam === 0 ? 1 : 0], score: game.totalScore });
       recordGame(game, teamStrategies, metrics, leads, takerTypes);
     }
     console.error(`${entry.name}: ${pair + 1}/${pairs} paired seeds`);
   }
   result[entry.name] = {
-    seedBase, pairedSeeds: pairs, games: pairs * 2,
+    seedBase, pairedSeeds: pairs, games: pairs * 2, opening: opening ?? null, gamesDetail,
+    pairedBootstrap95: pairedBootstrap95(gamesDetail, seedBase ^ 0x156),
     official: finalize(metrics[reference.id]),
     candidate: finalize(metrics[candidate.id]),
   };

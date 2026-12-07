@@ -1,18 +1,19 @@
 import { detectAnnouncements, resolveAnnouncements } from "@/engine/announcements";
 import { playBeloteCard } from "@/engine/belote";
-import { PLAYER_IDS } from "@/engine/activePlayers";
+import { activePlayersForRound, inactivePlayerId, PLAYER_IDS } from "@/engine/activePlayers";
 import { cardId, createDeck } from "@/engine/cards";
 import { resolveContractMode } from "@/engine/contractMode";
 import { isLegalCard } from "@/engine/rules";
 import { resolveGameRules } from "@/engine/rulesets/resolve";
-import type { Card, CardAnnouncement, GameState, PlayerId, Rank, Trick } from "@/engine/types";
+import type { Card, CardAnnouncement, GameState, PlayerId, Trick } from "@/engine/types";
 import { publicAnnouncements } from "@/engine/views";
+import { announcementWitnesses } from "@/bots/strategy/announcementWitnesses";
 
 type Hands = GameState["hands"];
 type HistoryEntry = { trick: Trick; card: Card; player: PlayerId; laterCards: Card[] };
 type World = Pick<GameState, "hands" | "announcements" | "belote">;
 type Slot = { card: Card; seats: PlayerId[] };
-const sequence: Rank[] = ["7", "8", "9", "10", "J", "Q", "K", "A"];
+const GUIDED_CACHE_LIMIT = 16;
 
 function historyOf(state: GameState): { entries: HistoryEntry[]; played: Hands } {
   const entries: HistoryEntry[] = [];
@@ -33,13 +34,6 @@ function announcementKey(announcement: CardAnnouncement): string {
     announcement.highestRank, announcement.squareRank].join(":");
 }
 
-function revealedRanks(announcement: CardAnnouncement): Rank[] {
-  if (!announcement.suit || !announcement.highestRank) return [];
-  const high = sequence.indexOf(announcement.highestRank);
-  const length = announcement.type === "tierce" ? 3 : announcement.type === "fifty" ? 4 : 5;
-  return sequence.slice(Math.max(0, high - length + 1), high + 1);
-}
-
 function beloteKey(belote: GameState["belote"]): string {
   if (!belote?.declaration) return "";
   const declarations = belote.declarations ?? [belote.declaration];
@@ -58,6 +52,8 @@ export function prepareConstrainedDeal(
   if (!resolvedMode) throw new Error("Constrained deals require a contract mode.");
   const mode = resolvedMode;
   const rules = resolveGameRules(state.settings);
+  const active = activePlayersForRound(state);
+  const inactive = inactivePlayerId(state);
   const { entries, played } = historyOf(state);
   const deck = createDeck();
   const known = new Set([...own, ...PLAYER_IDS.flatMap(id => played[id])].map(cardId));
@@ -67,39 +63,52 @@ export function prepareConstrainedDeal(
   const expectedAnnouncements = publicInfo?.declarations.map(announcementKey).sort().join("|");
   const expectedBelote = beloteKey(state.belote);
   const mandatoryOwner = new Map<string, PlayerId>();
+  const observedOwner = new Map([
+    ...own.map(card => [cardId(card), actor] as const),
+    ...PLAYER_IDS.flatMap(id => played[id].map(card => [cardId(card), id] as const)),
+  ]);
   let contradictory = quotas.some(n => n < 0) || own.length + played[actor].length !== 8
-    || known.size !== own.length + entries.length || quotas.reduce((a, b) => a + b, 0) !== unknown.length;
+    || known.size !== own.length + entries.length || quotas.reduce((a, b) => a + b, 0) !== unknown.length
+    || !active.includes(actor) || (inactive !== null && played[inactive].length > 0);
 
-  function requireCard(card: Card, seat: PlayerId) {
-    const key = cardId(card);
+  function requireCard(key: string, seat: PlayerId) {
     const previous = mandatoryOwner.get(key);
     if (previous !== undefined && previous !== seat) contradictory = true;
     mandatoryOwner.set(key, seat);
-    if (known.has(key) && !played[seat].some(c => cardId(c) === key)
-      && !(seat === actor && own.some(c => cardId(c) === key))) contradictory = true;
+    if (known.has(key) && observedOwner.get(key) !== seat) contradictory = true;
   }
 
-  for (const declaration of publicInfo?.declarations ?? []) {
-    const squareRank = declaration.squareRank ?? (declaration.type === "square"
-      ? declaration.value === 200 ? "J" : declaration.value === 150 ? "9" : undefined
-      : undefined);
-    if (squareRank) {
-      for (const card of deck.filter(c => c.rank === squareRank)) requireCard(card, declaration.playerId);
-    } else if (declaration.suit) {
-      for (const rank of revealedRanks(declaration)) requireCard({ suit: declaration.suit, rank }, declaration.playerId);
-    }
+  const evidence = (publicInfo?.declarations ?? []).map(declaration => ({
+    seat: declaration.playerId, options: announcementWitnesses(declaration),
+  }));
+  for (const { seat, options } of evidence) {
+    if (options.length === 1) for (const key of options[0]) requireCard(key, seat);
   }
   const belotes = state.belote?.declarations ?? (state.belote?.declaration ? [state.belote.declaration] : []);
+  const beloteSeen = new Set<string>();
   for (const declaration of belotes) {
     const suit = declaration.suit ?? (mode.kind === "suit" ? mode.suit : undefined);
     if (!suit) continue;
-    for (const rank of ["K", "Q"] as const) requireCard({ suit, rank }, declaration.playerId);
+    beloteSeen.add(`${declaration.playerId}:${suit}`);
+    for (const rank of ["K", "Q"] as const) requireCard(cardId({ suit, rank }), declaration.playerId);
   }
 
   const slots: Slot[] = unknown.map(card => ({
     card,
     seats: PLAYER_IDS.filter(id => quotas[id] > 0 && (mandatoryOwner.get(cardId(card)) ?? id) === id),
   }));
+  const byKey = new Map(slots.map(slot => [cardId(slot.card), slot]));
+  if (state.belote && rules.belote.enabled) {
+    for (const { card, player } of entries) {
+      const eligibleSuit = mode.kind === "suit" ? mode.suit === card.suit
+        : mode.kind === "all-trump" && rules.belote.allowInAllTrump;
+      if (!eligibleSuit || (card.rank !== "K" && card.rank !== "Q") || beloteSeen.has(`${player}:${card.suit}`)) continue;
+      const other = cardId({ suit: card.suit, rank: card.rank === "K" ? "Q" : "K" });
+      if (observedOwner.get(other) === player) contradictory = true;
+      const slot = byKey.get(other);
+      if (slot) slot.seats = slot.seats.filter(id => id !== player);
+    }
+  }
   // With obligatory following, adding cards cannot legalize an illegal observed play.
   // With optional following, adding the led suit can change the rule branch. In that case
   // we defer all exclusions from play to full replay, rather than eliminating valid worlds.
@@ -116,27 +125,63 @@ export function prepareConstrainedDeal(
     }
   }
   slots.sort((a, b) => a.seats.length - b.seats.length);
+  // An unknown declaration denotes a disjunction. Keep all compatible witnesses.
+  const domains = evidence.filter(item => item.options.length > 1).map(({ seat, options }) => ({
+    seat,
+    options: options.filter(option => option.every(key => {
+      const knownSeat = observedOwner.get(key);
+      return knownSeat === undefined ? byKey.get(key)?.seats.includes(seat) : knownSeat === seat;
+    })).map(option => ({
+      cards: option,
+      extra: option.filter(key => !known.has(key)),
+    })),
+  })).sort((a, b) => a.options.length - b.options.length);
   const slotWeights = slots.map(slot => PLAYER_IDS.map(id => weight(id, slot.card)));
 
-  // Dynamic programming counts possible continuations by seat quota. This samples
-  // without a greedy escape hatch and without rejection on the quota constraints.
-  const memo = new Map<number, number>();
-  function completions(index: number, left: number[]): number {
-    if (index === slots.length) return 1;
-    const key = left[0] + left[1] * 9 + left[2] * 81 + left[3] * 729;
-    const cached = memo.get(key);
-    if (cached !== undefined) return cached;
-    let total = 0;
-    for (const id of slots[index].seats) {
-      if (!left[id]) continue;
-      left[id]--;
-      total += slotWeights[index][id] * completions(index + 1, left);
-      left[id]++;
+  function createCounter(pins: Map<string, PlayerId>) {
+    const seats = slots.map(slot => {
+      const seat = pins.get(cardId(slot.card));
+      return seat === undefined ? slot.seats : [seat];
+    });
+    const memo = new Map<number, number>();
+    function completions(index: number, left: number[]): number {
+      if (index === slots.length) return 1;
+      const key = left[0] + left[1] * 9 + left[2] * 81 + left[3] * 729;
+      const cached = memo.get(key);
+      if (cached !== undefined) return cached;
+      let total = 0;
+      for (const id of seats[index]) {
+        if (!left[id]) continue;
+        left[id]--;
+        total += slotWeights[index][id] * completions(index + 1, left);
+        left[id]++;
+      }
+      memo.set(key, total);
+      return total;
     }
-    memo.set(key, total);
-    return total;
+    return { seats, completions, total: completions(0, [...quotas]) };
   }
-  const total = contradictory ? 0 : completions(0, [...quotas]);
+  const base = contradictory ? null : createCounter(new Map());
+  const guided = new Map<string, ReturnType<typeof createCounter>>();
+  function guidedCounter(random: () => number) {
+    if (!domains.length) return base;
+    const pins = new Map<string, PlayerId>();
+    const reserved = new Set(evidence.filter(item => item.options.length === 1).flatMap(item => item.options[0]));
+    for (const { seat, options } of domains) {
+      const compatible = options.filter(option => option.cards.every(key => !reserved.has(key)));
+      const witness = compatible[Math.floor(random() * compatible.length)];
+      if (!witness) return null;
+      for (const key of witness.cards) reserved.add(key);
+      for (const key of witness.extra) pins.set(key, seat);
+    }
+    const signature = [...pins].sort(([a], [b]) => a.localeCompare(b)).map(([key, seat]) => `${key}:${seat}`).join("|");
+    const cached = guided.get(signature);
+    if (cached) return cached;
+    const counter = createCounter(pins);
+    if (guided.size === GUIDED_CACHE_LIMIT) guided.delete(guided.keys().next().value!);
+    guided.set(signature, counter);
+    return counter;
+  }
 
   function validate(hands: Hands): World | null {
     if (contradictory || PLAYER_IDS.some(id => hands[id].length + played[id].length !== 8)) return null;
@@ -158,7 +203,8 @@ export function prepareConstrainedDeal(
       const reconstructed = declared.flatMap(id => detectAnnouncements(
         [...played[id], ...hands[id]], id, mode, rules.announcements,
       ));
-      announcements = declared.length === PLAYER_IDS.length
+      const settled = active.every(id => declared.includes(id)) && (inactive === null || declared.includes(inactive));
+      announcements = settled
         ? resolveAnnouncements(reconstructed, declared, mode)
         : { ...publicInfo, declarations: reconstructed };
       if (announcements.winningTeam !== publicInfo.winningTeam
@@ -168,17 +214,19 @@ export function prepareConstrainedDeal(
   }
 
   function sample(random: () => number): World | null {
-    if (!total) return null;
+    if (!hasAssignments) return null;
+    const counter = guidedCounter(random);
+    if (!counter?.total) return null;
     const hands: Hands = { 0: [], 1: [], 2: [], 3: [] };
     hands[actor] = [...own];
     const left = [...quotas];
     for (const [index, slot] of slots.entries()) {
-      let draw = random() * completions(index, left);
+      let draw = random() * counter.completions(index, left);
       let chosen: PlayerId | undefined;
-      for (const id of slot.seats) {
+      for (const id of counter.seats[index]) {
         if (!left[id]) continue;
         left[id]--;
-        const mass = slotWeights[index][id] * completions(index + 1, left);
+        const mass = slotWeights[index][id] * counter.completions(index + 1, left);
         left[id]++;
         if (!mass) continue;
         chosen = id;
@@ -193,6 +241,7 @@ export function prepareConstrainedDeal(
   }
 
   // These are pre-search domains: absence is certain, presence is only eligible.
+  const hasAssignments = Boolean(base?.total) && domains.every(domain => domain.options.length > 0);
   return { possibleOwners: new Map(slots.map(slot => [cardId(slot.card), slot.seats])),
-    hasAssignments: total > 0, sample, validate };
+    hasAssignments, sample, validate };
 }
