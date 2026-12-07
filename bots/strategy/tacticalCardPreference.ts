@@ -1,3 +1,4 @@
+import type { PartnerLeadPlan } from "./partnerLeadPlan";
 import { nextActivePlayer } from "@/engine/activePlayers";
 import { cardId, createDeck, sameCard } from "@/engine/cards";
 import { isTrumpSuit, resolveContractMode } from "@/engine/contractMode";
@@ -9,7 +10,7 @@ import { getMasterCardsStillOutBySuit, getPlayedCards, inferVoidSuitsByPlayer } 
 export type TacticalPreference = {
   card: Card;
   reason: "save-points" | "cheap-cut" | "secure-partner" | "provisional-partner" | "take-control";
-};
+} | PartnerLeadPlan;
 
 /** Conservative initiative and point preferences using only public plays and the acting hand. */
 export function tacticalCardPreference(state: GameState): TacticalPreference | undefined {

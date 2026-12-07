@@ -18,12 +18,15 @@ const MONTE_CARLO_V2_TOTAL_BUDGET = 96;
 const MAX_CANDIDATES = 4;
 const MAX_V2_CANDIDATES = 5;
 
+export type RolloutLead = (state: GameState) => Card | undefined;
+
 type MonteCarloOptions = {
   totalBudget?: number;
   constrained?: (trace: ConstrainedMonteCarloTrace) => void;
   explain?: boolean;
   tactic?: TacticalPreference;
   prudent?: boolean;
+  rolloutLead?: RolloutLead;
 };
 
 export type CandidateScore = {
@@ -42,6 +45,7 @@ export type ConstrainedMonteCarloTrace = {
   rejectedWorlds: number;
   fallback?: "no-feasible-assignment" | "no-valid-world-in-budget";
   scores?: CandidateScore[];
+  plannedRolloutLeads?: number;
   selection?: {
     reason: "simulated-best" | "tactical-near-tie" | "few-worlds";
     simulatedBest: Card;
@@ -68,6 +72,10 @@ export function chooseTacticalScore(
   const tolerance = Math.max(4, Math.min(12, 1.96 * pairedStandardError));
   return { reason: gap <= tolerance ? "tactical-near-tie" : "simulated-best",
     simulatedBest, preferred, gap, tolerance, pairedStandardError };
+}
+
+function tacticalFallback(tactic: TacticalPreference | undefined, heuristic: Card): Card {
+  return tactic && !("evidence" in tactic && tactic.evidence === "probable") ? tactic.card : heuristic;
 }
 
 function includeTacticalCandidate(candidates: Card[], tactic?: TacticalPreference): Card[] {
@@ -675,13 +683,14 @@ function shouldUseMonteCarloV2(state: GameState, playableCards: Card[]): boolean
   );
 }
 
-function rolloutRound(state: GameState): GameState {
+function rolloutRound(state: GameState, lead?: RolloutLead): GameState {
   let nextState = state;
   const rolloutProfile = getBotProfile("main");
   let guard = 0;
 
   while (nextState.phase === "playing" && guard < 40) {
-    const card = chooseProfileCardToPlay(nextState, rolloutProfile);
+    const card = (nextState.currentTrick.cards.length === 0 ? lead?.(nextState) : undefined)
+      ?? chooseProfileCardToPlay(nextState, rolloutProfile);
     nextState = playCard(nextState, nextState.currentPlayerId, card);
     guard += 1;
   }
@@ -808,7 +817,7 @@ function scoreCandidateV2(
 
 function chooseWithConstrainedWorlds(
   state: GameState, candidates: Card[], heuristic: Card, samples: number, seed: number,
-  utility: (state: GameState, team: TeamId) => number, rollout: (state: GameState) => GameState,
+  utility: (state: GameState, team: TeamId) => number, rollout: (state: GameState, lead?: RolloutLead) => GameState,
   options: MonteCarloOptions & Required<Pick<MonteCarloOptions, "constrained">>, useAuctionPrior: boolean,
 ): Card {
   const report = options.constrained;
@@ -826,8 +835,14 @@ function chooseWithConstrainedWorlds(
     attemptedWorlds: 0, validWorlds: 0, rejectedWorlds: 0 };
   if (!deals.hasAssignments) {
     report({ ...trace, fallback: "no-feasible-assignment" });
-    return options.tactic?.card ?? heuristic;
+    return tacticalFallback(options.tactic, heuristic);
   }
+  let plannedRolloutLeads = 0;
+  const plannedLead = options.rolloutLead && ((next: GameState) => {
+    const lead = options.rolloutLead?.(next);
+    if (lead) plannedRolloutLeads++;
+    return lead;
+  });
   const scores = candidates.map(() => 0);
   const paired = options.tactic ? candidates.map((): number[] => []) : [];
   const details = options.explain ? candidates.map(card => ({
@@ -845,7 +860,7 @@ function chooseWithConstrainedWorlds(
     trace.validWorlds++;
     const plausible = { ...state, ...world };
     for (const [index, card] of candidates.entries()) {
-      const end = rollout(playCard(plausible, plausible.currentPlayerId, card));
+      const end = rollout(playCard(plausible, plausible.currentPlayerId, card), plannedLead);
       const score = utility(end, team);
       scores[index] += score;
       paired[index]?.push(score);
@@ -861,15 +876,16 @@ function chooseWithConstrainedWorlds(
   }
   if (!trace.validWorlds) {
     report({ ...trace, fallback: "no-valid-world-in-budget" });
-    return options.tactic?.card ?? heuristic;
+    return tacticalFallback(options.tactic, heuristic);
   }
   if (details) trace.scores = details.map((detail, i) => ({
     ...detail, utility: scores[i] / trace.validWorlds, trickDifferential: detail.trickDifferential / trace.validWorlds,
   }));
+  if (plannedLead) trace.plannedRolloutLeads = plannedRolloutLeads;
   const best = scores.indexOf(Math.max(...scores));
   if (options.prudent) trace.selection = chooseTacticalScore(candidates, paired, best, options.tactic, trace.validWorlds, samples);
   report(trace);
-  if (trace.selection?.reason === "few-worlds") return options.tactic?.card ?? heuristic;
+  if (trace.selection?.reason === "few-worlds") return tacticalFallback(options.tactic, heuristic);
   if (trace.selection?.reason === "tactical-near-tie") return options.tactic!.card;
   return candidates[best];
 }
@@ -900,7 +916,7 @@ export function chooseMonteCarloCardToPlay(
   const playableCards = playableCardsForCurrentPlayer(state);
 
   if (!shouldUseMonteCarlo(state, playableCards)) {
-    return options.tactic?.card ?? heuristicCard;
+    return tacticalFallback(options.tactic, heuristicCard);
   }
 
   const candidates = includeTacticalCandidate(monteCarloCandidates(state, heuristicCard), options.tactic);
@@ -946,14 +962,15 @@ export function chooseMonteCarloV2CardToPlay(
     .sort((first, second) => second.score - first.score)[0].card;
 }
 
-function advancedRollout(state: GameState): GameState {
+function advancedRollout(state: GameState, lead?: RolloutLead): GameState {
   let next = state;
   let guard = 0;
   while (next.phase === "playing" && guard < 40) {
     const mode = resolveContractMode(next);
-    const card = mode?.kind === "no-trump" || mode?.kind === "all-trump"
-      ? chooseAdvancedModeCard(next)
-      : chooseProfileCardToPlay(next, getBotProfile("main"));
+    const card = (next.currentTrick.cards.length === 0 ? lead?.(next) : undefined)
+      ?? (mode?.kind === "no-trump" || mode?.kind === "all-trump"
+        ? chooseAdvancedModeCard(next)
+        : chooseProfileCardToPlay(next, getBotProfile("main")));
     next = playCard(next, next.currentPlayerId, card);
     guard += 1;
   }
@@ -988,7 +1005,7 @@ export function chooseAdvancedMonteCarloCardToPlay(
     ? chooseProfileCardToPlay(state, getBotProfile("main"))
     : chooseAdvancedModeCard(state);
   if (legal.length <= 1 || (state.completedTricks.length < 3 && mode.kind === "suit"
-    && state.contract?.kind !== "capot" && state.contract?.kind !== "generale")) return options.tactic?.card ?? heuristic;
+    && state.contract?.kind !== "capot" && state.contract?.kind !== "generale")) return tacticalFallback(options.tactic, heuristic);
   const byPoints = [...legal].sort((a, b) => cardPoints(a, mode) - cardPoints(b, mode));
   const candidates = includeTacticalCandidate(uniqueCards([
     heuristic,

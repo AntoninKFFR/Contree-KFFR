@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { botReviewScenarioToGameState, type BotReviewBundleV2, type BotReviewScenarioV1 } from "@/bots/botReview";
 import { getBotProfile } from "@/bots/profiles";
-import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard, chooseTacticalCard } from "@/bots/strategy/advancedRulesCard";
+import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard, chooseTacticalCard, choosePartnerPlanCard } from "@/bots/strategy/advancedRulesCard";
 import { auditLegacyWorlds } from "@/bots/strategy/monteCarloCardStrategy";
 import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
 import { chooseAdvancedModeCard } from "@/bots/strategy/advancedModeCard";
@@ -28,5 +28,7 @@ console.log(JSON.stringify({
   constrainedOnly: chooseExperimentalCard(state, false, true, true),
   constrainedAndPurge: chooseExperimentalCard(state, true, true, true),
   tactical: chooseTacticalCard(state, true),
+  partnerPlan: choosePartnerPlanCard(state, false, true),
+  partnerRollout: choosePartnerPlanCard(state, true, true),
   legacySample: auditLegacyWorlds(state, 16),
 }, null, 2));
