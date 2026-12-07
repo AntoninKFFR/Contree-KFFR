@@ -1,5 +1,5 @@
 import "server-only";
-import { localTacticalPlaytest, releaseLocalBotReview } from "./localBotPlaytest";
+import { chooseRuntimeBotCard, localTacticalPlaytest, releaseLocalBotReview } from "./localBotPlaytest";
 import type { BotReviewScenarioV1 } from "@/bots/botReview";
 import { OFFICIAL_BOT_PROFILE_ID } from "@/bots/profiles";
 import { createInitialGame } from "@/engine/game";
@@ -424,7 +424,8 @@ export async function tickRoom(
     if (nowMs >= readyAt) {
       let review: BotReviewScenarioV1 | undefined;
       const capture = localTacticalPlaytest() ? (scenario: BotReviewScenarioV1) => { review = scenario; } : undefined;
-      const nextState = applySingleBotTurn(currentState, current.players, capture);
+      const nextState = applySingleBotTurn(currentState, current.players,
+        capture ? (state) => chooseRuntimeBotCard(state, capture) : undefined);
       try {
         await commit(current.room, nextState, nextState.phase === "game-over" ? "finished" : "playing",
           null, current.players, undefined, undefined, undefined, null, review);
