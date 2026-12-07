@@ -1,5 +1,6 @@
 import "server-only";
-import { chooseBotBid, chooseBotCard } from "@/bots/simpleBot";
+import { chooseBotBid } from "@/bots/simpleBot";
+import { chooseRuntimeBotCard, type LocalReviewCapture } from "./localBotPlaytest";
 import { applyGameAction, type GameAction } from "@/engine/actions";
 import type { GameState, Card, ContractMode, BidValue } from "@/engine/types";
 import type { SoloIntent } from "@/lib/solo/sessionTypes";
@@ -54,7 +55,7 @@ export function parseSoloIntent(value: unknown): SoloIntent {
 
 // Only stored server state reaches this function. The browser supplies one intent,
 // never a score, winner, seed, bot decision, rules replacement or terminal state.
-export function advanceSoloState(state: GameState, intent: SoloIntent): GameState {
+export function advanceSoloState(state: GameState, intent: SoloIntent, capture?: LocalReviewCapture): GameState {
   if (state.phase === "game-over") return state;
   try {
     if (intent.type === "start-next-round") {
@@ -65,7 +66,7 @@ export function advanceSoloState(state: GameState, intent: SoloIntent): GameStat
     if (intent.type === "advance-bot") {
       if (state.currentPlayerId === 0) throw new SoloError("human_solo_turn");
       if (state.phase === "playing") return applyGameAction(state, {
-        type: "play-card", playerId: state.currentPlayerId, card: chooseBotCard(state),
+        type: "play-card", playerId: state.currentPlayerId, card: chooseRuntimeBotCard(state, capture),
       });
       const bid = chooseBotBid(state);
       return applyGameAction(state, { ...bid, type: bid.action, playerId: state.currentPlayerId } as GameAction);

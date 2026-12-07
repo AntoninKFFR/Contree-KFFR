@@ -1,4 +1,5 @@
 import { chooseBotBid, chooseBotCard } from "@/bots/simpleBot";
+import { chooseRuntimeBotCard, type LocalReviewCapture } from "./localBotPlaytest";
 import { applyGameAction, type GameAction } from "@/engine/actions";
 import { endGameByForfeit } from "@/engine/game";
 import { playerTeam } from "@/engine/rules";
@@ -218,7 +219,7 @@ export function forfeitRoom(input: {
   };
 }
 
-export function applySingleBotTurn(state: GameState, players: RoomPlayerRow[]): GameState {
+export function applySingleBotTurn(state: GameState, players: RoomPlayerRow[], capture?: LocalReviewCapture): GameState {
   if (state.phase !== "bidding" && state.phase !== "playing") return state;
   const seat = currentSeat(state, players);
   if (!seat || (seat.kind !== "bot" && !seat.bot_takeover)) return state;
@@ -236,7 +237,7 @@ export function applySingleBotTurn(state: GameState, players: RoomPlayerRow[]): 
   return applyGameAction(state, {
     type: "play-card",
     playerId: state.currentPlayerId,
-    card: chooseBotCard(state),
+    card: chooseRuntimeBotCard(state, capture),
   });
 }
 
