@@ -7,7 +7,8 @@ import { chooseHumanDoctrineV2Bid, type HumanDoctrineV2Options } from "@/bots/st
 import { chooseHumanDoctrineV3Bid } from "@/bots/strategy/humanDoctrineV3";
 import { chooseHumanDoctrineV31Bid } from "@/bots/strategy/humanDoctrineV31";
 import { chooseAdvancedRulesBid } from "@/bots/strategy/advancedRulesBidding";
-import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard, type ExperimentalCardDecision } from "@/bots/strategy/advancedRulesCard";
+import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard, chooseTacticalCard,
+  type ExperimentalCardDecision } from "@/bots/strategy/advancedRulesCard";
 import { chooseV31RulesBaselineBid, chooseV31RulesBaselineCard } from "@/bots/simpleBot";
 import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
 import { chooseMonteCarloCardToPlay, chooseMonteCarloV2CardToPlay } from "@/bots/strategy/monteCarloCardStrategy";
@@ -73,6 +74,7 @@ export type CardEngine =
   | { kind: "advanced-rules" }
   | { kind: "advanced-rules-trump-candidate" }
   | { kind: "advanced-rules-constrained"; purge: boolean }
+  | { kind: "advanced-rules-tactical" }
   | { kind: "official-rules-baseline" }
   | { kind: "legacy" };
 
@@ -235,6 +237,13 @@ export const ADVANCED_RULES_CONSTRAINED_TRUMP: BotStrategyDefinition = {
   card: { kind: "advanced-rules-constrained", purge: true },
 };
 
+export const ADVANCED_RULES_TACTICAL: BotStrategyDefinition = {
+  ...ADVANCED_RULES_CONSTRAINED_TRUMP,
+  id: "advanced_rules_v4_tactical",
+  label: "V4.1 avec départage tactique",
+  card: { kind: "advanced-rules-tactical" },
+};
+
 export const OFFICIAL_RULES_BASELINE_STRATEGY: BotStrategyDefinition = {
   id: "official_rules_baseline",
   label: "Baseline historique V3.1 + rules dispatch",
@@ -252,6 +261,7 @@ export const ACTIVE_BOT_STRATEGIES: BotStrategyDefinition[] = [
   ADVANCED_RULES_TRUMP_CANDIDATE,
   ADVANCED_RULES_CONSTRAINED,
   ADVANCED_RULES_CONSTRAINED_TRUMP,
+  ADVANCED_RULES_TACTICAL,
   ADVANCED_RULES_STRATEGY,
   OFFICIAL_RULES_BASELINE_STRATEGY,
 ];
@@ -344,6 +354,7 @@ export function chooseStrategyCardWithTrace(
     case "advanced-rules": return { card: chooseAdvancedRulesCard(state) };
     case "advanced-rules-trump-candidate": return chooseAdvancedRulesTrumpCandidate(state);
     case "advanced-rules-constrained": return chooseExperimentalCard(state, strategy.card.purge, true);
+    case "advanced-rules-tactical": return chooseTacticalCard(state);
     case "legacy": return { card: chooseLegacyCard(state) };
     case "monte-carlo-v1": return { card: chooseMonteCarloCardToPlay(state) };
     case "monte-carlo-v2": return { card: chooseMonteCarloV2CardToPlay(state) };

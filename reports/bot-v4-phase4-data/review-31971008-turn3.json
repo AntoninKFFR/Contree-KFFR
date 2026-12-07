@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "decisionId": "r1-t1-p1-d3",
+  "capturedAt": "2026-12-07T12:38:11.687Z",
+  "botProfile": "advanced_rules_v4_tactical",
+  "playerId": 1,
+  "phase": "playing",
+  "roundNumber": 1,
+  "trickNumber": 1,
+  "startingPlayerId": 2,
+  "settings": {
+    "scoringMode": "ffb",
+    "targetScore": 1000,
+    "ruleset": {
+      "id": "contree-kffr",
+      "version": 1,
+      "game": {
+        "targetScore": 1000
+      },
+      "bidding": {
+        "minBid": 80,
+        "maxBid": 160,
+        "bidStep": 10,
+        "allowCapot": true,
+        "allowGenerale": false,
+        "generaleAllowNoTrump": false,
+        "generaleAllowAllTrump": false,
+        "allowCoinche": true,
+        "allowSurcoinche": true,
+        "allowNoTrump": false,
+        "allowAllTrump": false
+      },
+      "cardPlay": {
+        "mustFollowSuit": true,
+        "mustTrumpWhenVoid": true,
+        "mustOvertrump": true,
+        "mustRaiseAtTrump": true,
+        "allowDiscardWhenPartnerWinning": true,
+        "allowDiscardWhenCannotOvertrump": true
+      },
+      "announcements": {
+        "enabled": false,
+        "tierce": false,
+        "fifty": false,
+        "hundred": false,
+        "squares": false
+      },
+      "belote": {
+        "enabled": true,
+        "points": 20,
+        "countsForContractSuccess": true,
+        "countsForContractFailure": true,
+        "allowInAllTrump": false
+      },
+      "contractSuccess": {
+        "mustReachBid": true,
+        "mustBeatDefense": true,
+        "announcementsCount": false
+      },
+      "trickScoring": {
+        "lastTrickBonus": 10,
+        "capotLastTrickBonus": 100
+      },
+      "scoring": {
+        "mode": "ffb",
+        "roundToTen": true,
+        "announcementsLostOnFailure": true,
+        "announcementsLostOnCapot": true,
+        "failureBasePoints": 160,
+        "capotBasePoints": 250,
+        "generaleBasePoints": 500,
+        "coincheMultiplier": 2,
+        "surcoincheMultiplier": 4,
+        "doubleAllPointsOnCoinche": false
+      }
+    }
+  },
+  "ownHand": [
+    {
+      "suit": "hearts",
+      "rank": "10"
+    },
+    {
+      "suit": "hearts",
+      "rank": "K"
+    },
+    {
+      "suit": "hearts",
+      "rank": "Q"
+    },
+    {
+      "suit": "hearts",
+      "rank": "8"
+    },
+    {
+      "suit": "spades",
+      "rank": "A"
+    },
+    {
+      "suit": "spades",
+      "rank": "J"
+    },
+    {
+      "suit": "clubs",
+      "rank": "9"
+    },
+    {
+      "suit": "clubs",
+      "rank": "8"
+    }
+  ],
+  "trump": "hearts",
+  "contractMode": {
+    "kind": "suit",
+    "suit": "hearts"
+  },
+  "contract": {
+    "kind": "points",
+    "playerId": 2,
+    "teamId": 0,
+    "value": 100,
+    "trump": "hearts",
+    "contractMode": {
+      "kind": "suit",
+      "suit": "hearts"
+    },
+    "status": "normal"
+  },
+  "announcements": {
+    "declarations": [],
+    "declaredPlayerIds": [],
+    "winningTeam": null,
+    "pointsByTeam": {
+      "0": 0,
+      "1": 0
+    }
+  },
+  "belote": {
+    "declaration": null,
+    "pointsByTeam": {
+      "0": 0,
+      "1": 0
+    }
+  },
+  "bids": [
+    {
+      "playerId": 2,
+      "action": "bid",
+      "value": 100,
+      "trump": "hearts"
+    },
+    {
+      "playerId": 3,
+      "action": "pass"
+    },
+    {
+      "playerId": 0,
+      "action": "pass"
+    },
+    {
+      "playerId": 1,
+      "action": "pass"
+    }
+  ],
+  "currentTrick": {
+    "leaderId": 2,
+    "cards": [
+      {
+        "playerId": 2,
+        "card": {
+          "suit": "diamonds",
+          "rank": "K"
+        }
+      },
+      {
+        "playerId": 3,
+        "card": {
+          "suit": "diamonds",
+          "rank": "Q"
+        }
+      },
+      {
+        "playerId": 0,
+        "card": {
+          "suit": "diamonds",
+          "rank": "9"
+        }
+      }
+    ]
+  },
+  "completedTricks": [],
+  "totalScore": {
+    "0": 0,
+    "1": 0
+  },
+  "trickPoints": {
+    "0": 0,
+    "1": 0
+  },
+  "roundScore": {
+    "0": 0,
+    "1": 0
+  },
+  "legalCards": [
+    {
+      "suit": "hearts",
+      "rank": "10"
+    },
+    {
+      "suit": "hearts",
+      "rank": "K"
+    },
+    {
+      "suit": "hearts",
+      "rank": "Q"
+    },
+    {
+      "suit": "hearts",
+      "rank": "8"
+    }
+  ],
+  "chosenCard": {
+    "suit": "hearts",
+    "rank": "8"
+  },
+  "chosenBid": null,
+  "inactivePlayerId": null,
+  "tricksWonByPlayer": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3": 0
+  },
+  "decisionEngine": "advanced_rules_v4",
+  "elapsedMs": 0,
+  "trace": {
+    "source": "advanced-rules-v4",
+    "knowledge": {
+      "voidSuitsByPlayer": {
+        "0": [],
+        "1": [],
+        "2": [],
+        "3": []
+      },
+      "playedTrumps": [],
+      "masterCardsBySuit": {
+        "clubs": {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        "diamonds": {
+          "suit": "diamonds",
+          "rank": "A"
+        },
+        "hearts": {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        "spades": {
+          "suit": "spades",
+          "rank": "A"
+        }
+      },
+      "cutRiskBySuit": {
+        "clubs": {
+          "level": "low",
+          "knownVoidOpponents": [],
+          "knownVoidPartner": false
+        },
+        "diamonds": {
+          "level": "low",
+          "knownVoidOpponents": [],
+          "knownVoidPartner": false
+        },
+        "hearts": {
+          "level": "none",
+          "knownVoidOpponents": [],
+          "knownVoidPartner": false
+        },
+        "spades": {
+          "level": "low",
+          "knownVoidOpponents": [],
+          "knownVoidPartner": false
+        }
+      }
+    },
+    "monteCarlo": {
+      "candidates": 2,
+      "targetWorlds": 40,
+      "attemptedWorlds": 40,
+      "validWorlds": 40,
+      "rejectedWorlds": 0,
+      "scores": [
+        {
+          "card": {
+            "suit": "hearts",
+            "rank": "8"
+          },
+          "utility": 183.75,
+          "trickDifferential": 21.8,
+          "nextTricksWon": 33,
+          "contractWins": 31
+        },
+        {
+          "card": {
+            "suit": "hearts",
+            "rank": "10"
+          },
+          "utility": 187.5,
+          "trickDifferential": 28.1,
+          "nextTricksWon": 33,
+          "contractWins": 31
+        }
+      ],
+      "selection": {
+        "reason": "tactical-near-tie",
+        "simulatedBest": {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        "preferred": {
+          "card": {
+            "suit": "hearts",
+            "rank": "8"
+          },
+          "reason": "cheap-cut"
+        },
+        "gap": 3.75,
+        "tolerance": 12,
+        "pairedStandardError": 15.045603753511932
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ import { chooseAdvancedModeCard } from "@/bots/strategy/advancedModeCard";
 import { buildTrickKnowledge, type TrickKnowledge } from "@/bots/strategy/trickKnowledge";
 import { inactivePlayerId } from "@/engine/activePlayers";
 import { prepareConstrainedDeal } from "@/bots/strategy/constrainedDeal";
+import type { TacticalPreference } from "@/bots/strategy/tacticalCardPreference";
 
 const PLAYERS: PlayerId[] = [0, 1, 2, 3];
 const MONTE_CARLO_TOTAL_BUDGET = 80;
@@ -20,6 +21,17 @@ const MAX_V2_CANDIDATES = 5;
 type MonteCarloOptions = {
   totalBudget?: number;
   constrained?: (trace: ConstrainedMonteCarloTrace) => void;
+  explain?: boolean;
+  tactic?: TacticalPreference;
+  prudent?: boolean;
+};
+
+export type CandidateScore = {
+  card: Card;
+  utility: number;
+  trickDifferential: number;
+  nextTricksWon: number;
+  contractWins: number;
 };
 
 export type ConstrainedMonteCarloTrace = {
@@ -29,7 +41,39 @@ export type ConstrainedMonteCarloTrace = {
   validWorlds: number;
   rejectedWorlds: number;
   fallback?: "no-feasible-assignment" | "no-valid-world-in-budget";
+  scores?: CandidateScore[];
+  selection?: {
+    reason: "simulated-best" | "tactical-near-tie" | "few-worlds";
+    simulatedBest: Card;
+    preferred?: TacticalPreference;
+    gap?: number;
+    tolerance?: number;
+    pairedStandardError?: number;
+  };
 };
+
+export function chooseTacticalScore(
+  candidates: Card[], values: number[][], best: number, preferred: TacticalPreference | undefined,
+  valid: number, target: number,
+): NonNullable<ConstrainedMonteCarloTrace["selection"]> {
+  const simulatedBest = candidates[best];
+  const minimum = Math.min(target, Math.max(4, Math.ceil(target / 4)));
+  if (valid < minimum) return { reason: "few-worlds", simulatedBest, preferred };
+  const preferredIndex = preferred ? candidates.findIndex(card => sameCard(card, preferred.card)) : -1;
+  if (preferredIndex < 0 || preferredIndex === best) return { reason: "simulated-best", simulatedBest, preferred };
+  const differences = values[best].map((score, i) => score - values[preferredIndex][i]);
+  const gap = differences.reduce((sum, score) => sum + score, 0) / valid;
+  const pairedStandardError = Math.sqrt(differences.reduce((sum, score) => sum + (score - gap) ** 2, 0)
+    / (valid * Math.max(1, valid - 1)));
+  const tolerance = Math.max(4, Math.min(12, 1.96 * pairedStandardError));
+  return { reason: gap <= tolerance ? "tactical-near-tie" : "simulated-best",
+    simulatedBest, preferred, gap, tolerance, pairedStandardError };
+}
+
+function includeTacticalCandidate(candidates: Card[], tactic?: TacticalPreference): Card[] {
+  if (!tactic || candidates.some(card => sameCard(card, tactic.card))) return candidates;
+  return [...candidates.slice(0, MAX_CANDIDATES - 1), tactic.card];
+}
 
 function cardKey(card: Card): string {
   return `${card.rank}-${card.suit}`;
@@ -765,8 +809,9 @@ function scoreCandidateV2(
 function chooseWithConstrainedWorlds(
   state: GameState, candidates: Card[], heuristic: Card, samples: number, seed: number,
   utility: (state: GameState, team: TeamId) => number, rollout: (state: GameState) => GameState,
-  report: NonNullable<MonteCarloOptions["constrained"]>, useAuctionPrior: boolean,
+  options: MonteCarloOptions & Required<Pick<MonteCarloOptions, "constrained">>, useAuctionPrior: boolean,
 ): Card {
+  const report = options.constrained;
   const team = playerTeam(state.currentPlayerId);
   const announcedTrump = new Set<PlayerId>();
   if (useAuctionPrior) for (const bid of state.bids) {
@@ -781,9 +826,13 @@ function chooseWithConstrainedWorlds(
     attemptedWorlds: 0, validWorlds: 0, rejectedWorlds: 0 };
   if (!deals.hasAssignments) {
     report({ ...trace, fallback: "no-feasible-assignment" });
-    return heuristic;
+    return options.tactic?.card ?? heuristic;
   }
   const scores = candidates.map(() => 0);
+  const paired = options.tactic ? candidates.map((): number[] => []) : [];
+  const details = options.explain ? candidates.map(card => ({
+    card, utility: 0, trickDifferential: 0, nextTricksWon: 0, contractWins: 0,
+  })) : undefined;
   // The number of rollouts remains capped by the original V4 budget. A rejected
   // world is cheap, but sampling attempts are also bounded separately.
   for (let i = 0; i < samples * 2 && trace.validWorlds < samples; i++) {
@@ -796,15 +845,33 @@ function chooseWithConstrainedWorlds(
     trace.validWorlds++;
     const plausible = { ...state, ...world };
     for (const [index, card] of candidates.entries()) {
-      scores[index] += utility(rollout(playCard(plausible, plausible.currentPlayerId, card)), team);
+      const end = rollout(playCard(plausible, plausible.currentPlayerId, card));
+      const score = utility(end, team);
+      scores[index] += score;
+      paired[index]?.push(score);
+      const detail = details?.[index];
+      if (detail && end.result?.kind === "played") {
+        const other = team === 0 ? 1 : 0;
+        detail.trickDifferential += end.result.trickPointsByTeam[team] - end.result.trickPointsByTeam[other];
+        const next = end.completedTricks[state.completedTricks.length + 1];
+        if (next && playerTeam(next.winnerId) === team) detail.nextTricksWon++;
+        if (end.result.contractSucceeded === (end.result.contract.teamId === team)) detail.contractWins++;
+      }
     }
   }
   if (!trace.validWorlds) {
     report({ ...trace, fallback: "no-valid-world-in-budget" });
-    return heuristic;
+    return options.tactic?.card ?? heuristic;
   }
+  if (details) trace.scores = details.map((detail, i) => ({
+    ...detail, utility: scores[i] / trace.validWorlds, trickDifferential: detail.trickDifferential / trace.validWorlds,
+  }));
+  const best = scores.indexOf(Math.max(...scores));
+  if (options.prudent) trace.selection = chooseTacticalScore(candidates, paired, best, options.tactic, trace.validWorlds, samples);
   report(trace);
-  return candidates[scores.indexOf(Math.max(...scores))];
+  if (trace.selection?.reason === "few-worlds") return options.tactic?.card ?? heuristic;
+  if (trace.selection?.reason === "tactical-near-tie") return options.tactic!.card;
+  return candidates[best];
 }
 
 /** Diagnostic only. Check the distributions that the unmodified V4 samplers would accept. */
@@ -833,17 +900,17 @@ export function chooseMonteCarloCardToPlay(
   const playableCards = playableCardsForCurrentPlayer(state);
 
   if (!shouldUseMonteCarlo(state, playableCards)) {
-    return heuristicCard;
+    return options.tactic?.card ?? heuristicCard;
   }
 
-  const candidates = monteCarloCandidates(state, heuristicCard);
+  const candidates = includeTacticalCandidate(monteCarloCandidates(state, heuristicCard), options.tactic);
   const samplesPerCandidate = Math.max(
     1,
     Math.floor((options.totalBudget ?? MONTE_CARLO_TOTAL_BUDGET) / candidates.length),
   );
   const baseSeed = hashVisibleState(state);
   if (options.constrained) return chooseWithConstrainedWorlds(state, candidates, heuristicCard, samplesPerCandidate,
-    baseSeed, teamScore, rolloutRound, options.constrained, false);
+    baseSeed, teamScore, rolloutRound, { ...options, constrained: options.constrained }, false);
 
   return candidates
     .map((candidate) => ({
@@ -921,19 +988,19 @@ export function chooseAdvancedMonteCarloCardToPlay(
     ? chooseProfileCardToPlay(state, getBotProfile("main"))
     : chooseAdvancedModeCard(state);
   if (legal.length <= 1 || (state.completedTricks.length < 3 && mode.kind === "suit"
-    && state.contract?.kind !== "capot" && state.contract?.kind !== "generale")) return heuristic;
+    && state.contract?.kind !== "capot" && state.contract?.kind !== "generale")) return options.tactic?.card ?? heuristic;
   const byPoints = [...legal].sort((a, b) => cardPoints(a, mode) - cardPoints(b, mode));
-  const candidates = uniqueCards([
+  const candidates = includeTacticalCandidate(uniqueCards([
     heuristic,
     byPoints[0], byPoints.at(-1)!,
     ...legal.filter((card) => card.rank === (mode.kind === "no-trump" ? "A" : "J")).slice(0, 1),
-  ]).slice(0, MAX_CANDIDATES);
+  ]).slice(0, MAX_CANDIDATES), options.tactic);
   const samples = Math.max(1, Math.floor((options.totalBudget ?? 40) / candidates.length));
   const seed = hashVisibleState(state);
   const team = playerTeam(state.currentPlayerId);
   const chosen = options.constrained
     ? chooseWithConstrainedWorlds(state, candidates, heuristic, samples, seed, advancedUtility,
-      advancedRollout, options.constrained, true)
+      advancedRollout, { ...options, constrained: options.constrained }, true)
     : candidates.map((card) => {
     let score = 0;
     let completed = 0;

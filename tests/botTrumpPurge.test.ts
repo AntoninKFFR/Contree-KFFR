@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { botReviewScenarioToGameState, captureBotReviewScenario, serializeBotReviewScenario } from "@/bots/botReview";
 import { getBotProfile } from "@/bots/profiles";
-import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard } from "@/bots/strategy/advancedRulesCard";
+import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard, chooseTacticalCard } from "@/bots/strategy/advancedRulesCard";
 import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
 import { assessControlledTrumpLead } from "@/bots/strategy/controlledTrumpLead";
 import { cardId, createDeck } from "@/engine/cards";
@@ -123,8 +123,9 @@ describe("controlled trump leads, experimental V4.1 card play", () => {
   ])("plays a side master instead of drawing again after seed $seed", ({ seed, completed, outsideTrumps, cash }) => {
     const state = replay(seed, completed, "random");
     expect(chooseAdvancedRulesCard(state).suit).toBe("hearts");
-    for (const constrained of [false, true]) {
-      const decision = chooseExperimentalCard(state, true, constrained);
+    const decisions = [chooseExperimentalCard(state, true, false), chooseExperimentalCard(state, true, true),
+      chooseTacticalCard(state)];
+    for (const decision of decisions) {
       expect(decision.trumpLead).toMatchObject({ opposingTrumpsMax: 0, outsideTrumps });
       expect(cardId(decision.card)).toBe(cash);
       const played = playCard(state, state.currentPlayerId, decision.card).currentTrick.cards[0];

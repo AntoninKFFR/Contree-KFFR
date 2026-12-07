@@ -5,6 +5,7 @@ import { resolveContractMode } from "@/engine/contractMode";
 import { cardPoints, cardStrength, playerTeam } from "@/engine/rules";
 import type { Card, GameState, Suit } from "@/engine/types";
 import { assessControlledTrumpLead, type TrumpLeadTrace } from "@/bots/strategy/controlledTrumpLead";
+import { tacticalCardPreference, type TacticalPreference } from "@/bots/strategy/tacticalCardPreference";
 
 function sameCard(a: Card, b: Card | null): boolean {
   return Boolean(b && a.rank === b.rank && a.suit === b.suit);
@@ -60,7 +61,10 @@ export function avoidLeadingUnderSafeOwnAce(state: GameState, chosen: Card): Car
 }
 
 /** Experimental card choice, preserving the proven V1 path for ordinary suit contracts. */
-function chooseCard(state: GameState, constrained?: (trace: ConstrainedMonteCarloTrace) => void): Card {
+function chooseCard(
+  state: GameState, constrained?: (trace: ConstrainedMonteCarloTrace) => void,
+  explain = false, prudent = false, tactic?: TacticalPreference,
+): Card {
   const mode = resolveContractMode(state);
   if (state.phase !== "playing" || !mode) throw new Error("Playing contract required.");
   const contract = state.contract;
@@ -84,9 +88,10 @@ function chooseCard(state: GameState, constrained?: (trace: ConstrainedMonteCarl
   }
   const objectiveIsSpecial = contract?.kind === "capot" || contract?.kind === "generale"
     || contract?.status === "coinched" || contract?.status === "surcoinched";
+  const options = { constrained, explain, prudent, tactic };
   const chosen = mode.kind !== "suit" || objectiveIsSpecial
-    ? chooseAdvancedMonteCarloCardToPlay(state, { constrained })
-    : chooseMonteCarloCardToPlay(state, { constrained });
+    ? chooseAdvancedMonteCarloCardToPlay(state, options)
+    : chooseMonteCarloCardToPlay(state, options);
   const attackingLead = avoidLeadingUnderSafeOwnAce(state, chosen);
   if (!sameCard(attackingLead, chosen)) return attackingLead;
   if (mode.kind !== "suit" || !contract || state.currentTrick.cards.length !== 0
@@ -108,18 +113,32 @@ export function chooseV4CardMode(state: GameState, mode: V4CardMode): Card {
   return chooseExperimentalCard(state, mode === "constrained-with-purge", true).card;
 }
 
-export type ExperimentalCardDecision = { card: Card; trumpLead?: TrumpLeadTrace; monteCarlo?: ConstrainedMonteCarloTrace };
+export type ExperimentalCardDecision = {
+  card: Card; trumpLead?: TrumpLeadTrace; monteCarlo?: ConstrainedMonteCarloTrace;
+  tactic?: TacticalPreference;
+};
 
 export function chooseAdvancedRulesTrumpCandidate(state: GameState): ExperimentalCardDecision {
   return chooseExperimentalCard(state, true, false);
 }
 
-export function chooseExperimentalCard(state: GameState, purge: boolean, constrained: boolean): ExperimentalCardDecision {
+export function chooseExperimentalCard(state: GameState, purge: boolean, constrained: boolean, explain = false): ExperimentalCardDecision {
+  return chooseExperimentalPolicy(state, purge, constrained, explain, false);
+}
+
+export function chooseTacticalCard(state: GameState, explain = false): ExperimentalCardDecision {
+  return chooseExperimentalPolicy(state, true, true, explain, true);
+}
+
+function chooseExperimentalPolicy(
+  state: GameState, purge: boolean, constrained: boolean, explain: boolean, prudent: boolean,
+): ExperimentalCardDecision {
   const lead = purge ? assessControlledTrumpLead(state) : null;
   if (lead?.card) return { card: lead.card, trumpLead: lead.trace };
   let monteCarlo: ConstrainedMonteCarloTrace | undefined;
-  const card = chooseCard(state, constrained ? trace => { monteCarlo = trace; } : undefined);
-  const decision = { card, trumpLead: lead?.trace, ...(monteCarlo ? { monteCarlo } : {}) };
+  const tactic = prudent ? tacticalCardPreference(state) : undefined;
+  const card = chooseCard(state, constrained ? trace => { monteCarlo = trace; } : undefined, explain, prudent, tactic);
+  const decision = { card, trumpLead: lead?.trace, ...(monteCarlo ? { monteCarlo } : {}), ...(tactic ? { tactic } : {}) };
   if (lead?.trace.reason === "no-opposing-trump" && card.suit === state.trump && state.trump) {
     const sideMaster = sideMasterAfterPurge(state, state.trump);
     if (sideMaster) return { ...decision, card: sideMaster, trumpLead: { ...lead.trace, stoppedOnSideMaster: true } };
