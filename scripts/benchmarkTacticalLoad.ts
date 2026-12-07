@@ -4,7 +4,7 @@ import { createInitialGame, makeBid, playCard, playableCardsForCurrentPlayer } f
 import { createSeededRandom } from "@/engine/random";
 import type { GameState } from "@/engine/types";
 
-const seedBase = 42220001;
+const seedBase = 42310001;
 const positions: GameState[] = [];
 for (let seed = seedBase; seed < seedBase + 12; seed++) {
   let state = createInitialGame(createSeededRandom(seed));

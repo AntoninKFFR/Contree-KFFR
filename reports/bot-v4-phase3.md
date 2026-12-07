@@ -116,3 +116,5 @@ Priorité tactique. Lorsqu’un adversaire tient déjà le pli au dernier siège
 ## Retour à V4
 
 `OFFICIAL_V4_CARD_MODE` dans `bots/simpleBot.ts` vaut `"v4"`. Le sélecteur commun sait également jouer `"constrained"` ou `"constrained-with-purge"`. Une décision ultérieure du propriétaire peut modifier cette seule valeur et valider le même parcours côté serveur. Un retour à `"v4"` rétablit le choix de carte officiel sans renommer le profil ni changer les enchères. Les tests comparent les trois chemins sur les mêmes positions et vérifient celui que le bot officiel exécute aujourd’hui.
+
+La [phase 4](bot-v4-phase4.md) reprend les positions tactiques ci-dessus et mesure un départage expérimental.
