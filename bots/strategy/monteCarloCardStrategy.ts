@@ -9,6 +9,7 @@ import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
 import { chooseAdvancedModeCard } from "@/bots/strategy/advancedModeCard";
 import { buildTrickKnowledge, type TrickKnowledge } from "@/bots/strategy/trickKnowledge";
 import { inactivePlayerId } from "@/engine/activePlayers";
+import { prepareConstrainedDeal } from "@/bots/strategy/constrainedDeal";
 
 const PLAYERS: PlayerId[] = [0, 1, 2, 3];
 const MONTE_CARLO_TOTAL_BUDGET = 80;
@@ -18,6 +19,15 @@ const MAX_V2_CANDIDATES = 5;
 
 type MonteCarloOptions = {
   totalBudget?: number;
+  constrained?: (trace: ConstrainedMonteCarloTrace) => void;
+};
+
+export type ConstrainedMonteCarloTrace = {
+  candidates: number;
+  attemptedWorlds: number;
+  validWorlds: number;
+  rejectedWorlds: number;
+  fallback?: "no-feasible-assignment" | "no-valid-world-in-budget";
 };
 
 function cardKey(card: Card): string {
@@ -751,6 +761,68 @@ function scoreCandidateV2(
   return completedSamples === 0 ? Number.NEGATIVE_INFINITY : totalScore / completedSamples;
 }
 
+function chooseWithConstrainedWorlds(
+  state: GameState, candidates: Card[], heuristic: Card, samples: number, seed: number,
+  utility: (state: GameState, team: TeamId) => number, rollout: (state: GameState) => GameState,
+  report: NonNullable<MonteCarloOptions["constrained"]>, useAuctionPrior: boolean,
+): Card {
+  const team = playerTeam(state.currentPlayerId);
+  const announcedTrump = new Set<PlayerId>();
+  if (useAuctionPrior) for (const bid of state.bids) {
+    if (bid.action !== "bid" && bid.action !== "capot" && bid.action !== "generale") continue;
+    const announced = resolveContractMode(bid);
+    if (announced?.kind === "suit" && announced.suit === state.trump) announcedTrump.add(bid.playerId);
+  }
+  const deals = prepareConstrainedDeal(state, useAuctionPrior ? (player, card) =>
+    playerWeightForCard(state, player, card) * (card.suit === state.trump && announcedTrump.has(player) ? 1.15 : 1)
+    : undefined);
+  const trace: ConstrainedMonteCarloTrace = { candidates: candidates.length, attemptedWorlds: 0, validWorlds: 0, rejectedWorlds: 0 };
+  if (!deals.hasAssignments) {
+    report({ ...trace, fallback: "no-feasible-assignment" });
+    return heuristic;
+  }
+  const scores = candidates.map(() => 0);
+  // The number of rollouts remains capped by the original V4 budget. A rejected
+  // world is cheap, but sampling attempts are also bounded separately.
+  for (let i = 0; i < samples * 2 && trace.validWorlds < samples; i++) {
+    trace.attemptedWorlds++;
+    const world = deals.sample(createSeededRandom(seed + i));
+    if (!world) {
+      trace.rejectedWorlds++;
+      continue;
+    }
+    trace.validWorlds++;
+    const plausible = { ...state, ...world };
+    for (const [index, card] of candidates.entries()) {
+      scores[index] += utility(rollout(playCard(plausible, plausible.currentPlayerId, card)), team);
+    }
+  }
+  if (!trace.validWorlds) {
+    report({ ...trace, fallback: "no-valid-world-in-budget" });
+    return heuristic;
+  }
+  report(trace);
+  return candidates[scores.indexOf(Math.max(...scores))];
+}
+
+/** Diagnostic only. Check the distributions that the unmodified V4 samplers would accept. */
+export function auditLegacyWorlds(state: GameState, worlds: number): { valid: number; invalid: number } {
+  const deals = prepareConstrainedDeal(state);
+  const mode = resolveContractMode(state);
+  const advanced = mode?.kind !== "suit" || state.contract?.kind === "capot" || state.contract?.kind === "generale"
+    || state.contract?.status === "coinched" || state.contract?.status === "surcoinched";
+  const seed = hashVisibleState(state);
+  let valid = 0;
+  let invalid = 0;
+  for (let i = 0; i < worlds; i++) {
+    const make = advanced ? createPlausibleStateV2 : createPlausibleState;
+    const world = make(state, createSeededRandom(seed + i));
+    if (world && deals.validate(world.hands)) valid++;
+    else invalid++;
+  }
+  return { valid, invalid };
+}
+
 export function chooseMonteCarloCardToPlay(
   state: GameState,
   options: MonteCarloOptions = {},
@@ -768,6 +840,8 @@ export function chooseMonteCarloCardToPlay(
     Math.floor((options.totalBudget ?? MONTE_CARLO_TOTAL_BUDGET) / candidates.length),
   );
   const baseSeed = hashVisibleState(state);
+  if (options.constrained) return chooseWithConstrainedWorlds(state, candidates, heuristicCard, samplesPerCandidate,
+    baseSeed, teamScore, rolloutRound, options.constrained, false);
 
   return candidates
     .map((candidate) => ({
@@ -855,7 +929,10 @@ export function chooseAdvancedMonteCarloCardToPlay(
   const samples = Math.max(1, Math.floor((options.totalBudget ?? 40) / candidates.length));
   const seed = hashVisibleState(state);
   const team = playerTeam(state.currentPlayerId);
-  const chosen = candidates.map((card) => {
+  const chosen = options.constrained
+    ? chooseWithConstrainedWorlds(state, candidates, heuristic, samples, seed, advancedUtility,
+      advancedRollout, options.constrained, true)
+    : candidates.map((card) => {
     let score = 0;
     let completed = 0;
     for (let sample = 0; sample < samples; sample += 1) {

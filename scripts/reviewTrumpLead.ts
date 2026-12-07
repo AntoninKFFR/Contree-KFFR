@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { botReviewScenarioToGameState, type BotReviewBundleV2, type BotReviewScenarioV1 } from "@/bots/botReview";
 import { getBotProfile } from "@/bots/profiles";
-import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate } from "@/bots/strategy/advancedRulesCard";
+import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard } from "@/bots/strategy/advancedRulesCard";
+import { auditLegacyWorlds } from "@/bots/strategy/monteCarloCardStrategy";
 import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
+import { chooseAdvancedModeCard } from "@/bots/strategy/advancedModeCard";
+import { resolveContractMode } from "@/engine/contractMode";
 
 const [, , file, decisionId] = process.argv;
 if (!file) throw new Error("Usage: reviewTrumpLead.ts <Bot Review JSON> [decisionId]");
@@ -17,8 +20,12 @@ const candidate = chooseAdvancedRulesTrumpCandidate(state);
 console.log(JSON.stringify({
   decisionId: scenario.decisionId,
   capturedCard: scenario.chosenCard,
-  heuristic: chooseProfileCardToPlay(state, getBotProfile("main")),
+  heuristic: resolveContractMode(state)?.kind === "suit"
+    ? chooseProfileCardToPlay(state, getBotProfile("main")) : chooseAdvancedModeCard(state),
   v4: chooseAdvancedRulesCard(state),
   candidate: candidate.card,
   trumpLead: candidate.trumpLead ?? null,
+  constrainedOnly: chooseExperimentalCard(state, false, true),
+  constrainedAndPurge: chooseExperimentalCard(state, true, true),
+  legacySample: auditLegacyWorlds(state, 16),
 }, null, 2));

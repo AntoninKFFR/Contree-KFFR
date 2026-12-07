@@ -16,6 +16,7 @@ export type TrumpLeadTrace = {
   consecutiveMasterTrumps: number;
   sideMasters: number;
   exposedSideMasters: number;
+  stoppedOnSideMaster?: true;
 };
 
 /** Evaluates only voluntary suit leads. The decision uses the actor's hand and public plays. */

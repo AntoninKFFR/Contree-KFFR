@@ -5,6 +5,8 @@ import type { HumanDoctrineV3Trace } from "@/bots/strategy/humanDoctrineV3";
 import type { HumanDoctrineV31Trace } from "@/bots/strategy/humanDoctrineV31";
 import type { AdvancedRulesBidTrace } from "@/bots/strategy/advancedRulesBidding";
 import type { TrumpLeadTrace } from "@/bots/strategy/controlledTrumpLead";
+import type { ConstrainedMonteCarloTrace } from "@/bots/strategy/monteCarloCardStrategy";
+import { publicAnnouncements } from "@/engine/views";
 import { cardId, createDeck } from "@/engine/cards";
 import { getCurrentContract, playableCardsForCurrentPlayer } from "@/engine/game";
 import { normalizeGameSettings, resolveGameRules } from "@/engine/rulesets/resolve";
@@ -59,6 +61,8 @@ export type BotReviewScenarioV1 = {
   trump: Suit | null;
   contractMode?: ContractMode | null;
   contract: Contract | null;
+  announcements?: GameState["announcements"];
+  belote?: GameState["belote"];
   bids: Bid[];
   currentTrick: Trick;
   completedTricks: CompletedTrick[];
@@ -77,6 +81,7 @@ export type BotReviewScenarioV1 = {
     knowledge?: BotReviewKnowledgeV1;
     bidding?: HumanDoctrineV2Trace | HumanDoctrineV3Trace | HumanDoctrineV31Trace | AdvancedRulesBidTrace;
     trumpLead?: TrumpLeadTrace;
+    monteCarlo?: ConstrainedMonteCarloTrace;
   };
   humanComment?: string;
 };
@@ -135,6 +140,7 @@ type CaptureOptions = {
   botProfile?: string;
   biddingTrace?: HumanDoctrineV2Trace | HumanDoctrineV3Trace | HumanDoctrineV31Trace | AdvancedRulesBidTrace;
   trumpLead?: TrumpLeadTrace;
+  monteCarlo?: ConstrainedMonteCarloTrace;
   capturedAt?: string;
 };
 
@@ -155,6 +161,8 @@ function cloneScenario(scenario: BotReviewScenarioV1): BotReviewScenarioV1 {
     settings: normalizeGameSettings(scenario.settings),
     ownHand: cloneCards(scenario.ownHand),
     contract: scenario.contract ? { ...scenario.contract } : null,
+    announcements: scenario.announcements ? publicAnnouncements(scenario.announcements) : undefined,
+    belote: scenario.belote ? structuredClone(scenario.belote) : undefined,
     bids: scenario.bids.map((bid) => ({ ...bid })),
     currentTrick: cloneTrick(scenario.currentTrick),
     completedTricks: scenario.completedTricks.map(cloneTrick),
@@ -286,8 +294,8 @@ export function captureBotReviewScenario(
   if (isCardDecision && options.biddingTrace) {
     throw new Error("Bot review: une trace d'enchere ne peut pas accompagner une decision carte.");
   }
-  if (!isCardDecision && options.trumpLead) {
-    throw new Error("Bot review: une trace de purge exige une décision carte.");
+  if (!isCardDecision && (options.trumpLead || options.monteCarlo)) {
+    throw new Error("Bot review: une trace de carte exige une décision carte.");
   }
   const playerId = state.currentPlayerId;
   const trickNumber = state.completedTricks.length + 1;
@@ -302,7 +310,7 @@ export function captureBotReviewScenario(
     && options.biddingTrace.doctrineVersion === "3.1",
   );
   const botProfile = options.botProfile ?? OFFICIAL_BOT_PROFILE_ID;
-  const isAdvancedV4 = botProfile === "advanced_rules_v4" || botProfile === "advanced_rules_v4_trump_candidate";
+  const isAdvancedV4 = botProfile === "advanced_rules_v4" || botProfile.startsWith("advanced_rules_v4_");
   return {
     version: 1,
     decisionId: `r${state.roundNumber}-t${trickNumber}-p${playerId}-d${options.decisionNumber}`,
@@ -318,6 +326,8 @@ export function captureBotReviewScenario(
     trump: state.trump,
     contractMode: reviewContractMode(state),
     contract: getCurrentContract(state) ? { ...getCurrentContract(state)! } : null,
+    announcements: state.announcements ? publicAnnouncements(state.announcements) : undefined,
+    belote: state.belote ? structuredClone(state.belote) : undefined,
     bids: state.bids.map((bid) => ({ ...bid })),
     currentTrick: cloneTrick(state.currentTrick),
     completedTricks: state.completedTricks.map(cloneTrick),
@@ -352,6 +362,7 @@ export function captureBotReviewScenario(
       knowledge: reviewKnowledge(state),
       bidding: options.biddingTrace,
       ...(options.trumpLead ? { trumpLead: { ...options.trumpLead } } : {}),
+      ...(options.monteCarlo ? { monteCarlo: { ...options.monteCarlo } } : {}),
     },
   };
 }
@@ -394,12 +405,15 @@ export function botReviewScenarioToGameState(scenario: BotReviewScenarioV1): Gam
     roundHistory: [],
     winnerTeam: null,
     trump: scenario.trump,
+    contractMode: scenario.contractMode ?? resolveContractMode(scenario.contract ?? {}),
     hands,
     currentPlayerId: scenario.playerId,
     currentTrick: cloneTrick(scenario.currentTrick),
     completedTricks: scenario.completedTricks.map(cloneTrick),
     bids: scenario.bids.map((bid) => ({ ...bid })),
     contract: scenario.contract ? { ...scenario.contract } : null,
+    announcements: scenario.announcements ? publicAnnouncements(scenario.announcements) : undefined,
+    belote: scenario.belote ? structuredClone(scenario.belote) : undefined,
     result: null,
     trickPoints: { ...scenario.trickPoints },
     roundScore: { ...scenario.roundScore },

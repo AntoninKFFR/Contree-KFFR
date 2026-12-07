@@ -1,5 +1,7 @@
 # Audit V4.1 du jeu de la carte (#156)
 
+La [phase 2](bot-v4-constrained-monte-carlo.md) compare séparément la simulation contrainte et la purge, y compris le choix de carte qui met fin à la purge.
+
 Le profil officiel `advanced_rules_v4` utilise les enchères V4.1. En couleur ordinaire, il choisit la carte par Monte Carlo V1, à partir de l’heuristique `main`, puis applique des garde-fous V4. Les contrats doublés, Capot, Générale, Sans Atout et Tout Atout empruntent la branche avancée, avec des retours heuristiques selon le mode et le stade de la donne. Solo et Multijoueur appellent les mêmes fonctions sur le même état. Les tests comparent les transitions réelles des deux services en enchère et en jeu, y compris le remplacement d’un humain par un bot. Un humain qui laisse expirer son délai passe en enchère, alors qu’un bot à sa place fait une enchère stratégique.
 
 ## Pourquoi V4 laisse des atouts en circulation

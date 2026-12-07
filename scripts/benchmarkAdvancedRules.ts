@@ -1,4 +1,4 @@
-import { detectAnnouncements } from "@/engine/announcements";
+import { auditLegacyWorlds } from "@/bots/strategy/monteCarloCardStrategy";
 import { playableCardsForCurrentPlayer } from "@/engine/game";
 import { resolveContractMode } from "@/engine/contractMode";
 import { getTrickWinner, playerTeam } from "@/engine/rules";
@@ -6,7 +6,9 @@ import { playersRequiredForTrick } from "@/engine/activePlayers";
 import { cloneRulesetSnapshot, CONTREE_KFFR_RULESET, freezeRulesetSnapshot } from "@/engine/rulesets/presets";
 import type { GameRulesetSnapshot } from "@/engine/rulesets/types";
 import type { CardAnnouncement, GameState, TeamId } from "@/engine/types";
-import { ADVANCED_RULES_STRATEGY, ADVANCED_RULES_TRUMP_CANDIDATE, ADVANCED_RULES_V4_STRATEGY, OFFICIAL_RULES_BASELINE_STRATEGY, type BotStrategyDefinition } from "@/simulation/botRegistry";
+import { ADVANCED_RULES_STRATEGY, ADVANCED_RULES_TRUMP_CANDIDATE, ADVANCED_RULES_V4_STRATEGY,
+  ADVANCED_RULES_CONSTRAINED, ADVANCED_RULES_CONSTRAINED_TRUMP, OFFICIAL_RULES_BASELINE_STRATEGY,
+  type BotStrategyDefinition } from "@/simulation/botRegistry";
 import { playTournamentGame, type TournamentGame } from "@/simulation/tournament";
 
 type Variant = { name: string; rules: GameRulesetSnapshot };
@@ -26,6 +28,9 @@ type StrategyMetrics = {
   attackTrumpLeads: number; voluntaryDefenseTrumpLeads: number; defensiveSetAfterTrumpLead: number;
   voluntaryAttackTrumpLeads: number; productiveAttackTrumpLeads: number; opposingTrumpsDrawn: number;
   openingLeads: number; openingTricksWon: number;
+  simulation: { decisions: number; validWorlds: number; rejectedWorlds: number;
+    noAssignment: number; budgetFallback: number; legacyValid: number; legacyInvalid: number };
+  stoppedOnSideMaster: number;
   bidMs: number[]; cardMs: number[]; cpuMs: number;
 };
 
@@ -81,6 +86,8 @@ function emptyMetrics(): StrategyMetrics {
     attackTrumpLeads: 0, voluntaryDefenseTrumpLeads: 0, defensiveSetAfterTrumpLead: 0,
     voluntaryAttackTrumpLeads: 0, productiveAttackTrumpLeads: 0, opposingTrumpsDrawn: 0,
     openingLeads: 0, openingTricksWon: 0,
+    simulation: { decisions: 0, validWorlds: 0, rejectedWorlds: 0, noAssignment: 0, budgetFallback: 0, legacyValid: 0, legacyInvalid: 0 },
+    stoppedOnSideMaster: 0,
     bidMs: [], cardMs: [], cpuMs: 0,
   };
 }
@@ -122,6 +129,7 @@ function finalize(metrics: StrategyMetrics) {
     productiveAttackTrumpLeads: metrics.productiveAttackTrumpLeads,
     opposingTrumpsDrawn: metrics.opposingTrumpsDrawn,
     openingTricksWon: metrics.openingTricksWon, openingLeads: metrics.openingLeads,
+    simulation: metrics.simulation, stoppedOnSideMaster: metrics.stoppedOnSideMaster,
     bidMs: { mean: rounded(mean(metrics.bidMs)), p95: rounded(percentile(metrics.bidMs, 0.95)), p99: rounded(percentile(metrics.bidMs, 0.99)) },
     cardMs: { mean: rounded(mean(metrics.cardMs)), p95: rounded(percentile(metrics.cardMs, 0.95)), p99: rounded(percentile(metrics.cardMs, 0.99)) },
     cpuMsPerGame: rounded(metrics.cpuMs / metrics.games),
@@ -204,8 +212,16 @@ function recordGame(
 
 const pairs = parsePairs();
 const compareTrump = process.argv.includes("--trump");
-const reference = compareTrump ? ADVANCED_RULES_V4_STRATEGY : OFFICIAL_RULES_BASELINE_STRATEGY;
-const candidate = compareTrump ? ADVANCED_RULES_TRUMP_CANDIDATE : ADVANCED_RULES_STRATEGY;
+const phase2 = { A: ADVANCED_RULES_V4_STRATEGY, B: ADVANCED_RULES_TRUMP_CANDIDATE,
+  C: ADVANCED_RULES_CONSTRAINED, D: ADVANCED_RULES_CONSTRAINED_TRUMP };
+const match = process.argv.find(arg => arg.startsWith("--match="))?.slice(8).toUpperCase();
+if (match !== undefined && !/^[A-D]:[A-D]$/.test(match)) throw new Error("--match expects A:B, A:C, A:D or another two strategies.");
+const [left, right] = (match?.split(":") ?? []) as (keyof typeof phase2)[];
+if (match && left === right) throw new Error("--match expects two different strategies.");
+const reference = match ? phase2[left] : compareTrump ? ADVANCED_RULES_V4_STRATEGY : OFFICIAL_RULES_BASELINE_STRATEGY;
+const candidate = match ? phase2[right] : compareTrump ? ADVANCED_RULES_TRUMP_CANDIDATE : ADVANCED_RULES_STRATEGY;
+const startSeed = process.argv.find(arg => arg.startsWith("--seed="))?.slice(7);
+if (startSeed !== undefined && !/^\d+$/.test(startSeed)) throw new Error("--seed expects a nonnegative integer.");
 const variantFilter = process.argv.find((arg) => arg.startsWith("--variant="))?.slice(10);
 if (variantFilter && !variants.some((entry) => entry.name === variantFilter)) {
   throw new Error(`Unknown variant: ${variantFilter}.`);
@@ -217,7 +233,7 @@ for (const [variantIndex, entry] of variants.entries()) {
     [reference.id]: emptyMetrics(),
     [candidate.id]: emptyMetrics(),
   };
-  const seedBase = 20260917 + variantIndex * 1000;
+  const seedBase = Number(startSeed ?? 20260917) + variantIndex * 1000;
   for (let pair = 0; pair < pairs; pair += 1) {
     const seed = seedBase + pair;
     for (const teamStrategies of [
@@ -228,12 +244,27 @@ for (const [variantIndex, entry] of variants.entries()) {
       const takerTypes = new Map<number, CardAnnouncement["type"][]>();
       const game = playTournamentGame({
         seed, teamStrategies, settings: { ruleset: entry.rules },
-        onCardDecision: (state, strategy, card) => {
-          if (!takerTypes.has(state.roundNumber) && state.contract && entry.rules.announcements.enabled) {
-            const mode = resolveContractMode(state.contract)!;
-            takerTypes.set(state.roundNumber, detectAnnouncements(
-              state.hands[state.contract.playerId], state.contract.playerId, mode, entry.rules.announcements,
-            ).map((announcement) => announcement.type));
+        onCardDecision: (state, strategy, card, _elapsed, _trace, decision) => {
+          if (state.completedTricks.length <= 1 && state.contract && state.announcements) {
+            const taker = state.contract.playerId;
+            takerTypes.set(state.roundNumber, state.announcements.declarations
+              .filter(announcement => announcement.playerId === taker).map(announcement => announcement.type));
+          }
+          const stats = metrics[strategy.id];
+          if (decision?.trumpLead?.stoppedOnSideMaster) stats.stoppedOnSideMaster++;
+          const mc = decision?.monteCarlo;
+          if (mc) {
+            stats.simulation.decisions++;
+            stats.simulation.validWorlds += mc.validWorlds;
+            stats.simulation.rejectedWorlds += mc.rejectedWorlds;
+            if (mc.fallback === "no-feasible-assignment") stats.simulation.noAssignment++;
+            if (mc.fallback === "no-valid-world-in-budget") stats.simulation.budgetFallback++;
+          }
+          if (match && strategy.card.kind !== "advanced-rules-constrained" && state.currentTrick.cards.length === 0
+            && (state.completedTricks.length === 2 || state.completedTricks.length === 5)) {
+            const legacy = auditLegacyWorlds(state, 2);
+            stats.simulation.legacyValid += legacy.valid;
+            stats.simulation.legacyInvalid += legacy.invalid;
           }
           const contract = state.contract;
           const mode = contract && resolveContractMode(contract);
@@ -268,5 +299,5 @@ for (const [variantIndex, entry] of variants.entries()) {
   };
 }
 console.log(JSON.stringify({ generatedAt: new Date().toISOString(),
-  reference: compareTrump ? reference.id : "historical V3.1 + pre-V4 special dispatch",
+  reference: match || compareTrump ? reference.id : "historical V3.1 + pre-V4 special dispatch",
   candidate: candidate.id, variants: result }, null, 2));

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { botReviewScenarioToGameState, captureBotReviewScenario, serializeBotReviewScenario } from "@/bots/botReview";
 import { getBotProfile } from "@/bots/profiles";
-import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate } from "@/bots/strategy/advancedRulesCard";
+import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard } from "@/bots/strategy/advancedRulesCard";
 import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
 import { assessControlledTrumpLead } from "@/bots/strategy/controlledTrumpLead";
 import { cardId, createDeck } from "@/engine/cards";
@@ -113,6 +113,23 @@ describe("controlled trump leads, experimental V4.1 card play", () => {
     const trick = state.completedTricks.at(-1)!;
     expect(trick.cards.filter(played => played.card.suit === "hearts" && playerTeam(played.playerId) !== playerTeam(attacker))).toHaveLength(1);
     expect(assessControlledTrumpLead(state)).toMatchObject({ card: null, trace: { reason: "no-opposing-trump" } });
+    expect(chooseAdvancedRulesTrumpCandidate(state).card.suit).not.toBe("hearts");
+    expect(chooseExperimentalCard(state, true, true).card.suit).not.toBe("hearts");
+  });
+
+  it.each([
+    { seed: 16, completed: 5, outsideTrumps: 0, cash: "A-spades" },
+    { seed: 235, completed: 2, outsideTrumps: 2, cash: "A-clubs" },
+  ])("plays a side master instead of drawing again after seed $seed", ({ seed, completed, outsideTrumps, cash }) => {
+    const state = replay(seed, completed, "random");
+    expect(chooseAdvancedRulesCard(state).suit).toBe("hearts");
+    for (const constrained of [false, true]) {
+      const decision = chooseExperimentalCard(state, true, constrained);
+      expect(decision.trumpLead).toMatchObject({ opposingTrumpsMax: 0, outsideTrumps });
+      expect(cardId(decision.card)).toBe(cash);
+      const played = playCard(state, state.currentPlayerId, decision.card).currentTrick.cards[0];
+      expect(played.card.suit).not.toBe("hearts");
+    }
   });
 
   it("reproduces a master trump lead overruled by Monte Carlo V1", () => {

@@ -7,6 +7,7 @@ import { playerTeam } from "@/engine/rules";
 import type { Bid, BidValue, GameSettings, GameState, PlayerId, RoundResult, TeamId } from "@/engine/types";
 import { chooseStrategyBid, chooseStrategyCardWithTrace, type BotStrategyDefinition, type StrategyBid } from "@/simulation/botRegistry";
 import type { BotDecisionTraceV3 } from "@/bots/strategy/monteCarloV3CardStrategy";
+import type { ExperimentalCardDecision } from "@/bots/strategy/advancedRulesCard";
 
 export type DecisionTiming = { strategyId: string; kind: "bid" | "card"; elapsedMs: number; cpuMs: number };
 export type TournamentRound = { result: RoundResult; bids: Bid[]; tricksWon: Record<TeamId, number> };
@@ -152,7 +153,8 @@ export function playTournamentGame({
   teamStrategies: Record<TeamId, BotStrategyDefinition>;
   targetScore?: number;
   maxRounds?: number;
-  onCardDecision?: (state: GameState, strategy: BotStrategyDefinition, card: ReturnType<typeof chooseStrategyCardWithTrace>["card"], elapsedMs: number, trace?: BotDecisionTraceV3) => void;
+  onCardDecision?: (state: GameState, strategy: BotStrategyDefinition, card: ExperimentalCardDecision["card"],
+    elapsedMs: number, trace?: BotDecisionTraceV3, decision?: ExperimentalCardDecision) => void;
   onBidDecision?: (state: GameState, strategy: BotStrategyDefinition, decision: StrategyBid) => void;
   seatStrategies?: Partial<Record<PlayerId, BotStrategyDefinition>>;
   settings?: Partial<GameSettings>;
@@ -167,18 +169,24 @@ export function playTournamentGame({
       const kind = state.phase === "bidding" ? "bid" : "card";
       const started = performance.now();
       const startedCpu = process.cpuUsage();
+      const recordTiming = () => {
+        const cpu = process.cpuUsage(startedCpu);
+        const elapsedMs = performance.now() - started;
+        timings.push({ strategyId: strategy.id, kind, elapsedMs, cpuMs: (cpu.user + cpu.system) / 1000 });
+        return elapsedMs;
+      };
       if (kind === "bid") {
         const decision = chooseStrategyBid(state, strategy);
+        recordTiming();
         onBidDecision?.(state, strategy, decision);
         state = applyStrategyBid(state, decision);
       } else {
         const before = state;
         const decision = chooseStrategyCardWithTrace(state, strategy);
+        const elapsedMs = recordTiming();
         state = playCard(state, state.currentPlayerId, decision.card);
-        onCardDecision?.(before, strategy, decision.card, performance.now() - started, decision.trace);
+        onCardDecision?.(before, strategy, decision.card, elapsedMs, decision.trace, decision);
       }
-      const cpu = process.cpuUsage(startedCpu);
-      timings.push({ strategyId: strategy.id, kind, elapsedMs: performance.now() - started, cpuMs: (cpu.user + cpu.system) / 1000 });
     }
     if (state.result) rounds.push({ result: state.result, bids: state.bids, tricksWon: tricksWon(state) });
     if (state.phase === "finished") state = startNextRound(state, random);
