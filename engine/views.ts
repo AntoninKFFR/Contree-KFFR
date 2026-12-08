@@ -1,4 +1,4 @@
-import type { Card, CardAnnouncement, GameState, PlayerId, RoundResult, TeamId } from "./types";
+import type { AnnouncementState, Card, CardAnnouncement, GameState, PlayerId, RoundResult, TeamId } from "./types";
 import { normalizeGameSettings } from "./rulesets/resolve";
 import { inactivePlayerId } from "./activePlayers";
 
@@ -49,6 +49,15 @@ function publicAnnouncement(
   };
 }
 
+export function publicAnnouncements(state: AnnouncementState): AnnouncementState {
+  return {
+    declarations: state.declarations.map(announcement => publicAnnouncement(announcement, state.winningTeam)),
+    declaredPlayerIds: [...state.declaredPlayerIds],
+    winningTeam: state.winningTeam,
+    pointsByTeam: { ...state.pointsByTeam },
+  };
+}
+
 export function toPlayerGameView(
   state: ServerGameState,
   viewerPlayerId: PlayerId,
@@ -91,15 +100,7 @@ export function toPlayerGameView(
     contract: state.contract ? { ...state.contract } : null,
     result,
     trickPoints: { ...state.trickPoints },
-    announcements: state.announcements
-      ? {
-          ...state.announcements,
-          declarations: state.announcements.declarations.map((announcement) =>
-            publicAnnouncement(announcement, state.announcements?.winningTeam ?? null)),
-          declaredPlayerIds: [...state.announcements.declaredPlayerIds],
-          pointsByTeam: { ...state.announcements.pointsByTeam },
-        }
-      : undefined,
+    announcements: state.announcements ? publicAnnouncements(state.announcements) : undefined,
     belote: state.belote
       ? {
           declaration: state.belote.declaration ? { ...state.belote.declaration } : null,

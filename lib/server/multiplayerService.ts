@@ -1,4 +1,6 @@
 import "server-only";
+import { chooseRuntimeBotCard, localTacticalPlaytest, releaseLocalBotReview } from "./localBotPlaytest";
+import type { BotReviewScenarioV1 } from "@/bots/botReview";
 import { OFFICIAL_BOT_PROFILE_ID } from "@/bots/profiles";
 import { createInitialGame } from "@/engine/game";
 import { normalizeGameSettings } from "@/engine/rulesets/resolve";
@@ -226,6 +228,7 @@ async function commit(
   hostUserId: string | null | undefined = undefined,
   activeGameId: string | undefined = undefined,
   forfeitingSeatIndex: RoomPlayerRow["seat_index"] | null = null,
+  review?: BotReviewScenarioV1,
 ): Promise<void> {
   const resolvedGameId = activeGameId ?? room.active_game_id ?? (state?.phase === "game-over" ? crypto.randomUUID() : null);
   const archive = state?.phase === "game-over" && resolvedGameId
@@ -261,6 +264,7 @@ async function commit(
   });
   if (error) throw error;
   if (data !== true) throw new MultiplayerError("La partie a changé. Recharge la table puis réessaie.", 409, "version_conflict");
+  if (state && resolvedGameId) releaseLocalBotReview(`multi-${resolvedGameId}`, state, review);
   if (archive) await applyRatingAfterFinish(resolvedGameId!);
 }
 
@@ -385,6 +389,7 @@ async function commitTimedOutTurn(input: {
     p_archive_players: archive?.players ?? null,
   });
   if (error) throw error;
+  if (data === true && gameId) releaseLocalBotReview(`multi-${gameId}`, input.state);
   if (data === true && archive) await applyRatingAfterFinish(gameId!);
   return data === true;
 }
@@ -417,9 +422,13 @@ export async function tickRoom(
   const readyAt = botReadyAt(current.room, currentState, current.players);
   if (readyAt !== null) {
     if (nowMs >= readyAt) {
-      const nextState = applySingleBotTurn(currentState, current.players);
+      let review: BotReviewScenarioV1 | undefined;
+      const capture = localTacticalPlaytest() ? (scenario: BotReviewScenarioV1) => { review = scenario; } : undefined;
+      const nextState = applySingleBotTurn(currentState, current.players,
+        capture ? (state) => chooseRuntimeBotCard(state, capture) : undefined);
       try {
-        await commit(current.room, nextState, nextState.phase === "game-over" ? "finished" : "playing", null, current.players);
+        await commit(current.room, nextState, nextState.phase === "game-over" ? "finished" : "playing",
+          null, current.players, undefined, undefined, undefined, null, review);
       } catch (error) {
         if (!(error instanceof MultiplayerError) || error.code !== "version_conflict") throw error;
       }

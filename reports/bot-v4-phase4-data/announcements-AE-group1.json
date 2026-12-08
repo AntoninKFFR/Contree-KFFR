@@ -1,0 +1,513 @@
+{
+  "generatedAt": "2026-12-07T12:35:13.704Z",
+  "reference": "advanced_rules_v4",
+  "candidate": "advanced_rules_v4_tactical",
+  "variants": {
+    "announcements": {
+      "seedBase": 42191001,
+      "pairedSeeds": 10,
+      "games": 20,
+      "opening": null,
+      "gamesDetail": [
+        {
+          "seed": 42191001,
+          "candidateTeam": 1,
+          "won": false,
+          "differential": -980,
+          "score": {
+            "0": 1170,
+            "1": 190
+          }
+        },
+        {
+          "seed": 42191001,
+          "candidateTeam": 0,
+          "won": true,
+          "differential": 1050,
+          "score": {
+            "0": 1200,
+            "1": 150
+          }
+        },
+        {
+          "seed": 42191002,
+          "candidateTeam": 1,
+          "won": true,
+          "differential": 340,
+          "score": {
+            "0": 720,
+            "1": 1060
+          }
+        },
+        {
+          "seed": 42191002,
+          "candidateTeam": 0,
+          "won": false,
+          "differential": -260,
+          "score": {
+            "0": 760,
+            "1": 1020
+          }
+        },
+        {
+          "seed": 42191003,
+          "candidateTeam": 1,
+          "won": false,
+          "differential": -180,
+          "score": {
+            "0": 1030,
+            "1": 850
+          }
+        },
+        {
+          "seed": 42191003,
+          "candidateTeam": 0,
+          "won": false,
+          "differential": -630,
+          "score": {
+            "0": 480,
+            "1": 1110
+          }
+        },
+        {
+          "seed": 42191004,
+          "candidateTeam": 1,
+          "won": true,
+          "differential": 700,
+          "score": {
+            "0": 520,
+            "1": 1220
+          }
+        },
+        {
+          "seed": 42191004,
+          "candidateTeam": 0,
+          "won": false,
+          "differential": -180,
+          "score": {
+            "0": 970,
+            "1": 1150
+          }
+        },
+        {
+          "seed": 42191005,
+          "candidateTeam": 1,
+          "won": false,
+          "differential": -490,
+          "score": {
+            "0": 1150,
+            "1": 660
+          }
+        },
+        {
+          "seed": 42191005,
+          "candidateTeam": 0,
+          "won": false,
+          "differential": -410,
+          "score": {
+            "0": 890,
+            "1": 1300
+          }
+        },
+        {
+          "seed": 42191006,
+          "candidateTeam": 1,
+          "won": false,
+          "differential": -290,
+          "score": {
+            "0": 1160,
+            "1": 870
+          }
+        },
+        {
+          "seed": 42191006,
+          "candidateTeam": 0,
+          "won": true,
+          "differential": 360,
+          "score": {
+            "0": 1100,
+            "1": 740
+          }
+        },
+        {
+          "seed": 42191007,
+          "candidateTeam": 1,
+          "won": false,
+          "differential": -450,
+          "score": {
+            "0": 1110,
+            "1": 660
+          }
+        },
+        {
+          "seed": 42191007,
+          "candidateTeam": 0,
+          "won": true,
+          "differential": 540,
+          "score": {
+            "0": 1160,
+            "1": 620
+          }
+        },
+        {
+          "seed": 42191008,
+          "candidateTeam": 1,
+          "won": false,
+          "differential": -1000,
+          "score": {
+            "0": 1190,
+            "1": 190
+          }
+        },
+        {
+          "seed": 42191008,
+          "candidateTeam": 0,
+          "won": true,
+          "differential": 460,
+          "score": {
+            "0": 1080,
+            "1": 620
+          }
+        },
+        {
+          "seed": 42191009,
+          "candidateTeam": 1,
+          "won": false,
+          "differential": -80,
+          "score": {
+            "0": 1070,
+            "1": 990
+          }
+        },
+        {
+          "seed": 42191009,
+          "candidateTeam": 0,
+          "won": false,
+          "differential": -400,
+          "score": {
+            "0": 820,
+            "1": 1220
+          }
+        },
+        {
+          "seed": 42191010,
+          "candidateTeam": 1,
+          "won": false,
+          "differential": -370,
+          "score": {
+            "0": 1070,
+            "1": 700
+          }
+        },
+        {
+          "seed": 42191010,
+          "candidateTeam": 0,
+          "won": true,
+          "differential": 460,
+          "score": {
+            "0": 1110,
+            "1": 650
+          }
+        }
+      ],
+      "pairedBootstrap95": {
+        "candidateWinRate": [
+          0.2,
+          0.5
+        ],
+        "candidateDifferential": [
+          -233.5,
+          43.5
+        ]
+      },
+      "official": {
+        "games": 20,
+        "wins": 13,
+        "winRate": 0.65,
+        "averageScore": 938.5,
+        "averageDifferential": 90.5,
+        "rounds": 123,
+        "contracts": {
+          "suit": {
+            "requested": 61,
+            "succeeded": 44
+          },
+          "no-trump": {
+            "requested": 0,
+            "succeeded": 0
+          },
+          "all-trump": {
+            "requested": 0,
+            "succeeded": 0
+          },
+          "capot": {
+            "requested": 0,
+            "succeeded": 0
+          },
+          "generale": {
+            "requested": 0,
+            "succeeded": 0
+          }
+        },
+        "coinches": {
+          "suit": 0,
+          "no-trump": 0,
+          "all-trump": 0,
+          "capot": 0,
+          "generale": 0
+        },
+        "averageContract": 99.34,
+        "averageFailedContractShortfall": 21.65,
+        "defenseRounds": 62,
+        "defensiveSets": 21,
+        "defensiveSetRate": 0.34,
+        "successfulCoinches": {
+          "suit": 0,
+          "no-trump": 0,
+          "all-trump": 0,
+          "capot": 0,
+          "generale": 0
+        },
+        "surcoinches": {
+          "suit": 0,
+          "no-trump": 0,
+          "all-trump": 0,
+          "capot": 0,
+          "generale": 0
+        },
+        "successfulSurcoinches": {
+          "suit": 0,
+          "no-trump": 0,
+          "all-trump": 0,
+          "capot": 0,
+          "generale": 0
+        },
+        "announcementPoints": 1400,
+        "takerAnnouncements": {
+          "tierce": {
+            "requested": 8,
+            "succeeded": 8
+          },
+          "fifty": {
+            "requested": 1,
+            "succeeded": 1
+          },
+          "hundred": {
+            "requested": 0,
+            "succeeded": 0
+          },
+          "square": {
+            "requested": 2,
+            "succeeded": 2
+          }
+        },
+        "attackTrumpLeads": 102,
+        "voluntaryDefenseTrumpLeads": 0,
+        "defensiveSetAfterTrumpLead": 0,
+        "voluntaryAttackTrumpLeads": 54,
+        "productiveAttackTrumpLeads": 47,
+        "opposingTrumpsDrawn": 70,
+        "openingTricksWon": 32,
+        "openingLeads": 61,
+        "simulation": {
+          "decisions": 0,
+          "validWorlds": 0,
+          "rejectedWorlds": 0,
+          "targetWorlds": 0,
+          "partial": 0,
+          "belowHalf": 0,
+          "worldsPerDecision": {},
+          "noAssignment": 0,
+          "budgetFallback": 0,
+          "legacyValid": 46,
+          "legacyInvalid": 202,
+          "tacticalNearTie": 0,
+          "fewWorlds": 0,
+          "meanValidWorlds": 0,
+          "rejectionRate": 0,
+          "fallbackRate": 0
+        },
+        "stoppedOnSideMaster": 0,
+        "bidMs": {
+          "mean": 0.14,
+          "p95": 0.24,
+          "p99": 0.47
+        },
+        "cardMs": {
+          "mean": 49.07,
+          "p95": 172.99,
+          "p99": 212.06
+        },
+        "cpuMsPerGame": 4859.3
+      },
+      "candidate": {
+        "games": 20,
+        "wins": 7,
+        "winRate": 0.35,
+        "averageScore": 848,
+        "averageDifferential": -90.5,
+        "rounds": 123,
+        "contracts": {
+          "suit": {
+            "requested": 62,
+            "succeeded": 41
+          },
+          "no-trump": {
+            "requested": 0,
+            "succeeded": 0
+          },
+          "all-trump": {
+            "requested": 0,
+            "succeeded": 0
+          },
+          "capot": {
+            "requested": 0,
+            "succeeded": 0
+          },
+          "generale": {
+            "requested": 0,
+            "succeeded": 0
+          }
+        },
+        "coinches": {
+          "suit": 0,
+          "no-trump": 0,
+          "all-trump": 0,
+          "capot": 0,
+          "generale": 0
+        },
+        "averageContract": 99.52,
+        "averageFailedContractShortfall": 18.67,
+        "defenseRounds": 61,
+        "defensiveSets": 17,
+        "defensiveSetRate": 0.28,
+        "successfulCoinches": {
+          "suit": 0,
+          "no-trump": 0,
+          "all-trump": 0,
+          "capot": 0,
+          "generale": 0
+        },
+        "surcoinches": {
+          "suit": 0,
+          "no-trump": 0,
+          "all-trump": 0,
+          "capot": 0,
+          "generale": 0
+        },
+        "successfulSurcoinches": {
+          "suit": 0,
+          "no-trump": 0,
+          "all-trump": 0,
+          "capot": 0,
+          "generale": 0
+        },
+        "announcementPoints": 1130,
+        "takerAnnouncements": {
+          "tierce": {
+            "requested": 7,
+            "succeeded": 6
+          },
+          "fifty": {
+            "requested": 1,
+            "succeeded": 1
+          },
+          "hundred": {
+            "requested": 0,
+            "succeeded": 0
+          },
+          "square": {
+            "requested": 2,
+            "succeeded": 2
+          }
+        },
+        "attackTrumpLeads": 110,
+        "voluntaryDefenseTrumpLeads": 0,
+        "defensiveSetAfterTrumpLead": 0,
+        "voluntaryAttackTrumpLeads": 62,
+        "productiveAttackTrumpLeads": 54,
+        "opposingTrumpsDrawn": 82,
+        "openingTricksWon": 35,
+        "openingLeads": 62,
+        "simulation": {
+          "decisions": 906,
+          "validWorlds": 30330,
+          "rejectedWorlds": 24475,
+          "targetWorlds": 34030,
+          "partial": 324,
+          "belowHalf": 52,
+          "worldsPerDecision": {
+            "0": 1,
+            "1": 3,
+            "2": 2,
+            "3": 3,
+            "4": 2,
+            "5": 1,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 2,
+            "11": 3,
+            "12": 2,
+            "13": 2,
+            "14": 5,
+            "15": 3,
+            "16": 7,
+            "17": 8,
+            "18": 3,
+            "19": 10,
+            "20": 20,
+            "21": 10,
+            "22": 9,
+            "23": 17,
+            "24": 12,
+            "25": 14,
+            "26": 133,
+            "27": 11,
+            "28": 14,
+            "29": 12,
+            "30": 9,
+            "31": 17,
+            "32": 7,
+            "33": 16,
+            "34": 10,
+            "35": 18,
+            "36": 11,
+            "37": 19,
+            "38": 12,
+            "39": 17,
+            "40": 432,
+            "41": 1,
+            "70": 1,
+            "73": 1,
+            "75": 1,
+            "78": 1,
+            "80": 10
+          },
+          "noAssignment": 0,
+          "budgetFallback": 1,
+          "legacyValid": 0,
+          "legacyInvalid": 0,
+          "tacticalNearTie": 30,
+          "fewWorlds": 25,
+          "meanValidWorlds": 33.48,
+          "rejectionRate": 0.44658334093604596,
+          "fallbackRate": 0.0011037527593818985
+        },
+        "stoppedOnSideMaster": 1,
+        "bidMs": {
+          "mean": 0.15,
+          "p95": 0.27,
+          "p99": 0.6
+        },
+        "cardMs": {
+          "mean": 44.31,
+          "p95": 163.52,
+          "p99": 212.59
+        },
+        "cpuMsPerGame": 4419.8
+      }
+    }
+  }
+}

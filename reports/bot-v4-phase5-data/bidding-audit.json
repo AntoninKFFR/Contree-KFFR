@@ -1,0 +1,2566 @@
+{
+  "seedBase": 52600001,
+  "deals": 10000,
+  "passesOut": 7,
+  "offers": {
+    "80": 6927,
+    "90": 6831,
+    "100": 7194,
+    "110": 2805,
+    "120": 637,
+    "130": 12
+  },
+  "challenges": {
+    "80": 7843,
+    "90": 10814,
+    "100": 12305,
+    "110": 5038,
+    "120": 1262,
+    "130": 24,
+    "capot": 2
+  },
+  "finalContracts": {
+    "80": 186,
+    "90": 2188,
+    "100": 4783,
+    "110": 2198,
+    "120": 625,
+    "130": 12,
+    "capot": 1
+  },
+  "support": {
+    "strong-partner-fit": 2048,
+    "rebid-after-support": 1736,
+    "partner-fit": 417
+  },
+  "classicEligible": 1286,
+  "classicWithBothMajors": 0,
+  "classicMeetsEstimate": 0,
+  "overbidEligible": 0,
+  "overbidQualifies": 0,
+  "naturalCoinches": 0,
+  "naturalSurcoinches": 0,
+  "experimentalChanges": 0,
+  "targeted": [
+    {
+      "label": "master-run",
+      "seed": 52700001,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "coinche"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 2.8,
+        "hardControls": 1,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": {
+        "securedDefensivePoints": 73,
+        "drawsAllTrumps": true,
+        "maxTakerPoints": 109
+      },
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 69,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 260
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 82,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 540
+      }
+    },
+    {
+      "label": "master-run",
+      "seed": 52700002,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "coinche"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 2.8,
+        "hardControls": 1,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": {
+        "securedDefensivePoints": 73,
+        "drawsAllTrumps": true,
+        "maxTakerPoints": 109
+      },
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 35,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 280
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 17,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 560
+      }
+    },
+    {
+      "label": "master-run",
+      "seed": 52700003,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "coinche"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 2.8,
+        "hardControls": 1,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": {
+        "securedDefensivePoints": 73,
+        "drawsAllTrumps": true,
+        "maxTakerPoints": 109
+      },
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 54,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 260
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 46,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 540
+      }
+    },
+    {
+      "label": "master-run",
+      "seed": 52700004,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "coinche"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 2.8,
+        "hardControls": 1,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": {
+        "securedDefensivePoints": 73,
+        "drawsAllTrumps": true,
+        "maxTakerPoints": 109
+      },
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 14,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 280
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 14,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 560
+      }
+    },
+    {
+      "label": "possible-belote",
+      "seed": 52700001,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "pass"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 1.9499999999999997,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": {
+        "securedDefensivePoints": 62,
+        "drawsAllTrumps": true,
+        "maxTakerPoints": 120
+      },
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 54,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 260
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 54,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 260
+      }
+    },
+    {
+      "label": "possible-belote",
+      "seed": 52700002,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "pass"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 1.9499999999999997,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": {
+        "securedDefensivePoints": 62,
+        "drawsAllTrumps": true,
+        "maxTakerPoints": 120
+      },
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 25,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 280
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 25,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 280
+      }
+    },
+    {
+      "label": "possible-belote",
+      "seed": 52700003,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "pass"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 1.9499999999999997,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": {
+        "securedDefensivePoints": 62,
+        "drawsAllTrumps": true,
+        "maxTakerPoints": 120
+      },
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 78,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 260
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 78,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 260
+      }
+    },
+    {
+      "label": "possible-belote",
+      "seed": 52700004,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "pass"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 1.9499999999999997,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": {
+        "securedDefensivePoints": 62,
+        "drawsAllTrumps": true,
+        "maxTakerPoints": 120
+      },
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 14,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 280
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 14,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 1,
+        "differential": 280
+      }
+    },
+    {
+      "label": "no-opening-lead",
+      "seed": 52700001,
+      "playerId": 1,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "pass"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 2.8,
+        "hardControls": 1,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 65,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": 260
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 65,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": 260
+      }
+    },
+    {
+      "label": "no-opening-lead",
+      "seed": 52700002,
+      "playerId": 1,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "pass"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 2.8,
+        "hardControls": 1,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 41,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": 280
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 41,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": 280
+      }
+    },
+    {
+      "label": "no-opening-lead",
+      "seed": 52700003,
+      "playerId": 1,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "pass"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 2.8,
+        "hardControls": 1,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 0,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": 390
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 0,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": 390
+      }
+    },
+    {
+      "label": "no-opening-lead",
+      "seed": 52700004,
+      "playerId": 1,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        }
+      ],
+      "old": {
+        "action": "pass"
+      },
+      "candidate": {
+        "action": "pass"
+      },
+      "reason": "pass-ceiling-too-low",
+      "assessment": {
+        "estimatedTricks": 2.8,
+        "hardControls": 1,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 16,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": 280
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 16,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": 280
+      }
+    },
+    {
+      "label": "existing-overbid",
+      "seed": 52700001,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 160,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "coinche"
+      },
+      "candidate": {
+        "action": "coinche"
+      },
+      "reason": "coinche-obvious-overbid",
+      "assessment": {
+        "estimatedTricks": 1.9499999999999997,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": 3.1,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": true,
+        "overbidEvidence": "trump-lock",
+        "overbidQualifies": true
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 50,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 160,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 620
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 50,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 160,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 620
+      }
+    },
+    {
+      "label": "existing-overbid",
+      "seed": 52700002,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 160,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "coinche"
+      },
+      "candidate": {
+        "action": "coinche"
+      },
+      "reason": "coinche-obvious-overbid",
+      "assessment": {
+        "estimatedTricks": 1.9499999999999997,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": 3.1,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": true,
+        "overbidEvidence": "trump-lock",
+        "overbidQualifies": true
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 35,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 160,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 640
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 35,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 160,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 640
+      }
+    },
+    {
+      "label": "existing-overbid",
+      "seed": 52700003,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 160,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "coinche"
+      },
+      "candidate": {
+        "action": "coinche"
+      },
+      "reason": "coinche-obvious-overbid",
+      "assessment": {
+        "estimatedTricks": 1.9499999999999997,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": 3.1,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": true,
+        "overbidEvidence": "trump-lock",
+        "overbidQualifies": true
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 63,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 160,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 620
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 63,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 160,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 620
+      }
+    },
+    {
+      "label": "existing-overbid",
+      "seed": 52700004,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "clubs",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "pass"
+        },
+        {
+          "playerId": 1,
+          "action": "bid",
+          "value": 160,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 2,
+          "action": "pass"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "coinche"
+      },
+      "candidate": {
+        "action": "coinche"
+      },
+      "reason": "coinche-obvious-overbid",
+      "assessment": {
+        "estimatedTricks": 1.9499999999999997,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 4,
+          "topSequenceLength": 4,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": 3.1,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": true,
+        "overbidEvidence": "trump-lock",
+        "overbidQualifies": true
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 14,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 160,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 640
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 14,
+        "coinches": 1,
+        "surcoinches": 0,
+        "value": 160,
+        "status": "coinched",
+        "taker": 1,
+        "differential": 640
+      }
+    },
+    {
+      "label": "partner-confirmed",
+      "seed": 52700001,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "10"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "10"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "K"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 80,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 1,
+          "action": "pass"
+        },
+        {
+          "playerId": 2,
+          "action": "bid",
+          "value": 90,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "bid",
+        "value": 100,
+        "trump": "hearts"
+      },
+      "candidate": {
+        "action": "bid",
+        "value": 100,
+        "trump": "hearts"
+      },
+      "reason": "rebid-after-support",
+      "assessment": {
+        "estimatedTricks": 0,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "nine",
+        "declaredTrump": {
+          "count": 3,
+          "topSequenceLength": 0,
+          "hasJack": false,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": false
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 81,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 100,
+        "status": "normal",
+        "taker": 0,
+        "differential": -260
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 81,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 100,
+        "status": "normal",
+        "taker": 0,
+        "differential": -260
+      }
+    },
+    {
+      "label": "existing-redouble",
+      "seed": 52700001,
+      "playerId": 2,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "hearts",
+          "rank": "K"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "A"
+        },
+        {
+          "suit": "spades",
+          "rank": "A"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 1,
+          "action": "coinche"
+        }
+      ],
+      "old": {
+        "action": "surcoinche"
+      },
+      "candidate": {
+        "action": "surcoinche"
+      },
+      "reason": "surcoinche-large-margin",
+      "assessment": {
+        "estimatedTricks": 4.5,
+        "hardControls": 3,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 5,
+          "topSequenceLength": 5,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": true,
+        "takerPoints": 252,
+        "coinches": 1,
+        "surcoinches": 1,
+        "value": 120,
+        "status": "surcoinched",
+        "taker": 0,
+        "differential": 1480
+      },
+      "candidateRound": {
+        "success": true,
+        "takerPoints": 252,
+        "coinches": 1,
+        "surcoinches": 1,
+        "value": 120,
+        "status": "surcoinched",
+        "taker": 0,
+        "differential": 1480
+      }
+    },
+    {
+      "label": "partner-confirmed",
+      "seed": 52700002,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "10"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "10"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "K"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 80,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 1,
+          "action": "pass"
+        },
+        {
+          "playerId": 2,
+          "action": "bid",
+          "value": 90,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "bid",
+        "value": 100,
+        "trump": "hearts"
+      },
+      "candidate": {
+        "action": "bid",
+        "value": 100,
+        "trump": "hearts"
+      },
+      "reason": "rebid-after-support",
+      "assessment": {
+        "estimatedTricks": 0,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "nine",
+        "declaredTrump": {
+          "count": 3,
+          "topSequenceLength": 0,
+          "hasJack": false,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": false
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 89,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": -280
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 89,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": -280
+      }
+    },
+    {
+      "label": "existing-redouble",
+      "seed": 52700002,
+      "playerId": 2,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "hearts",
+          "rank": "K"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "A"
+        },
+        {
+          "suit": "spades",
+          "rank": "A"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 1,
+          "action": "coinche"
+        }
+      ],
+      "old": {
+        "action": "surcoinche"
+      },
+      "candidate": {
+        "action": "surcoinche"
+      },
+      "reason": "surcoinche-large-margin",
+      "assessment": {
+        "estimatedTricks": 4.5,
+        "hardControls": 3,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 5,
+          "topSequenceLength": 5,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": true,
+        "takerPoints": 252,
+        "coinches": 1,
+        "surcoinches": 1,
+        "value": 120,
+        "status": "surcoinched",
+        "taker": 0,
+        "differential": 1480
+      },
+      "candidateRound": {
+        "success": true,
+        "takerPoints": 252,
+        "coinches": 1,
+        "surcoinches": 1,
+        "value": 120,
+        "status": "surcoinched",
+        "taker": 0,
+        "differential": 1480
+      }
+    },
+    {
+      "label": "partner-confirmed",
+      "seed": 52700003,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "10"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "10"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "K"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 80,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 1,
+          "action": "pass"
+        },
+        {
+          "playerId": 2,
+          "action": "bid",
+          "value": 90,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "bid",
+        "value": 100,
+        "trump": "hearts"
+      },
+      "candidate": {
+        "action": "bid",
+        "value": 100,
+        "trump": "hearts"
+      },
+      "reason": "rebid-after-support",
+      "assessment": {
+        "estimatedTricks": 0,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "nine",
+        "declaredTrump": {
+          "count": 3,
+          "topSequenceLength": 0,
+          "hasJack": false,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": false
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 87,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": -300
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 87,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 120,
+        "status": "normal",
+        "taker": 0,
+        "differential": -300
+      }
+    },
+    {
+      "label": "existing-redouble",
+      "seed": 52700003,
+      "playerId": 2,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "hearts",
+          "rank": "K"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "A"
+        },
+        {
+          "suit": "spades",
+          "rank": "A"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 1,
+          "action": "coinche"
+        }
+      ],
+      "old": {
+        "action": "surcoinche"
+      },
+      "candidate": {
+        "action": "surcoinche"
+      },
+      "reason": "surcoinche-large-margin",
+      "assessment": {
+        "estimatedTricks": 4.5,
+        "hardControls": 3,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 5,
+          "topSequenceLength": 5,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": true,
+        "takerPoints": 149,
+        "coinches": 1,
+        "surcoinches": 1,
+        "value": 120,
+        "status": "surcoinched",
+        "taker": 0,
+        "differential": 1120
+      },
+      "candidateRound": {
+        "success": true,
+        "takerPoints": 149,
+        "coinches": 1,
+        "surcoinches": 1,
+        "value": 120,
+        "status": "surcoinched",
+        "taker": 0,
+        "differential": 1120
+      }
+    },
+    {
+      "label": "partner-confirmed",
+      "seed": 52700004,
+      "playerId": 0,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "7"
+        },
+        {
+          "suit": "spades",
+          "rank": "10"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "10"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "K"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "7"
+        },
+        {
+          "suit": "clubs",
+          "rank": "8"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 80,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 1,
+          "action": "pass"
+        },
+        {
+          "playerId": 2,
+          "action": "bid",
+          "value": 90,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 3,
+          "action": "pass"
+        }
+      ],
+      "old": {
+        "action": "bid",
+        "value": 100,
+        "trump": "hearts"
+      },
+      "candidate": {
+        "action": "bid",
+        "value": 100,
+        "trump": "hearts"
+      },
+      "reason": "rebid-after-support",
+      "assessment": {
+        "estimatedTricks": 0,
+        "hardControls": 0,
+        "pairedSideControls": 0,
+        "trumpControl": "nine",
+        "declaredTrump": {
+          "count": 3,
+          "topSequenceLength": 0,
+          "hasJack": false,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": false
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": false,
+        "takerPoints": 96,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 100,
+        "status": "normal",
+        "taker": 0,
+        "differential": -260
+      },
+      "candidateRound": {
+        "success": false,
+        "takerPoints": 96,
+        "coinches": 0,
+        "surcoinches": 0,
+        "value": 100,
+        "status": "normal",
+        "taker": 0,
+        "differential": -260
+      }
+    },
+    {
+      "label": "existing-redouble",
+      "seed": 52700004,
+      "playerId": 2,
+      "cards": [
+        {
+          "suit": "hearts",
+          "rank": "J"
+        },
+        {
+          "suit": "hearts",
+          "rank": "9"
+        },
+        {
+          "suit": "hearts",
+          "rank": "A"
+        },
+        {
+          "suit": "hearts",
+          "rank": "10"
+        },
+        {
+          "suit": "hearts",
+          "rank": "K"
+        },
+        {
+          "suit": "clubs",
+          "rank": "A"
+        },
+        {
+          "suit": "diamonds",
+          "rank": "A"
+        },
+        {
+          "suit": "spades",
+          "rank": "A"
+        }
+      ],
+      "bids": [
+        {
+          "playerId": 0,
+          "action": "bid",
+          "value": 120,
+          "trump": "hearts"
+        },
+        {
+          "playerId": 1,
+          "action": "coinche"
+        }
+      ],
+      "old": {
+        "action": "surcoinche"
+      },
+      "candidate": {
+        "action": "surcoinche"
+      },
+      "reason": "surcoinche-large-margin",
+      "assessment": {
+        "estimatedTricks": 4.5,
+        "hardControls": 3,
+        "pairedSideControls": 0,
+        "trumpControl": "both",
+        "declaredTrump": {
+          "count": 5,
+          "topSequenceLength": 5,
+          "hasJack": true,
+          "hasNine": true,
+          "hasAce": true,
+          "hasTen": true
+        },
+        "overbidThreshold": null,
+        "sideControlsQualify": false,
+        "trumpLockQualifies": false,
+        "overbidEvidence": null,
+        "overbidQualifies": false
+      },
+      "proof": null,
+      "baselineRound": {
+        "success": true,
+        "takerPoints": 149,
+        "coinches": 1,
+        "surcoinches": 1,
+        "value": 120,
+        "status": "surcoinched",
+        "taker": 0,
+        "differential": 1120
+      },
+      "candidateRound": {
+        "success": true,
+        "takerPoints": 149,
+        "coinches": 1,
+        "surcoinches": 1,
+        "value": 120,
+        "status": "surcoinched",
+        "taker": 0,
+        "differential": 1120
+      }
+    }
+  ]
+}

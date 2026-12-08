@@ -37,6 +37,9 @@ async function call(path: string, token: string, body?: unknown): Promise<SoloSe
 export const soloSessionTransport: SoloTransport = {
   async start(rules, startKey) {
     const who = await identity();
+    if (!who && process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_LOCAL_TACTICAL_PLAYTEST === "true") {
+      throw new Error("Connecte-toi au compte local pour jouer contre le candidat E.");
+    }
     if (!who) return null; // Anonymous Solo stays entirely local.
     const result = await call("", who.token, { rules, startKey });
     window.localStorage.setItem(storageKey(who.userId), result.id);

@@ -20,3 +20,7 @@ test-results/
 training-*.log
 
 /.training-local-config.json
+
+/.local-bot-playtest/
+
+/benchmarks-local/

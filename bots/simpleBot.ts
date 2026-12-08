@@ -16,14 +16,17 @@ import { resolveGameRules } from "@/engine/rulesets/resolve";
 import { evaluateAllTrumpHand, evaluateNoTrumpHand } from "@/bots/evaluation/contractModeEvaluation";
 import { evaluateGenerale } from "@/bots/evaluation/generaleEvaluation";
 import { chooseAdvancedRulesBidWithTrace, type AdvancedRulesBidTrace } from "@/bots/strategy/advancedRulesBidding";
-import { chooseAdvancedRulesCard } from "@/bots/strategy/advancedRulesCard";
+import { chooseV4CardMode, type V4CardMode } from "@/bots/strategy/advancedRulesCard";
+
+// Changing this setting requires a release decision. "v4" is the rollback path.
+export const OFFICIAL_V4_CARD_MODE: V4CardMode = "v4";
 
 export function chooseV31RulesBaselineCard(state: GameState): Card {
   return chooseMonteCarloCardToPlay(state);
 }
 
 export function chooseBotCard(state: GameState): Card {
-  if (OFFICIAL_BOT_PROFILE_ID === "advanced_rules_v4") return chooseAdvancedRulesCard(state);
+  if (OFFICIAL_BOT_PROFILE_ID === "advanced_rules_v4") return chooseV4CardMode(state, OFFICIAL_V4_CARD_MODE);
   if (OFFICIAL_BOT_PROFILE_ID === "human_doctrine_v3_1_conversation_mc_v1") {
     return chooseV31RulesBaselineCard(state);
   }

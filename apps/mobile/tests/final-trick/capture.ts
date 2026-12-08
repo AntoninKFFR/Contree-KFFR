@@ -11,6 +11,7 @@ export async function captureFinalTrick(expect: typeof expectType, page: Page, n
   for (const value of [before, after]) value.room.presentation_settings = { gameSpeed: "custom", autoCollectTricks: true, trickDisplayMs: 1500 };
   const preferences = clonePlayerPreferences(); preferences.gameplay.trickDisplayMs = 1500; preferences.gameplay.botDelayMs = 2000;
   await page.setViewportSize(viewport);
+  if (!native) await page.clock.install();
   await page.addInitScript(({ preferences, key, before, after }) => {
     localStorage.setItem(key, JSON.stringify(preferences));
     Object.assign(globalThis, { __nativeHandSequence: [before.game, after.game], __nativeFinalRoomSequence: [before, after] });
@@ -61,18 +62,22 @@ export async function captureFinalTrick(expect: typeof expectType, page: Page, n
   }, mode)).toBe(after.game!.phase);
   else await acknowledged;
   await expect(cards).toHaveCount(4);
+  // Screenshot encoding must not advance the web fixture from collection to results.
+  if (!native) await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
   if (process.env.FINAL_TRICK_BASELINE === "1") await capture("baseline-premature-result");
   await expect(result).toHaveCount(0);
   expect(await table.boundingBox()).toEqual(geometry);
   await expect.poll(() => page.evaluate(() => (globalThis as unknown as { __captureFinalTimeline: { confirmedAt: number | null } }).__captureFinalTimeline.confirmedAt)).not.toBeNull();
+  const advance = (ms: number) => native ? page.waitForTimeout(ms) : page.clock.runFor(ms);
   const waitUntil = async (target: number) => {
     const elapsed = await page.evaluate(() => performance.now() - (globalThis as unknown as { __captureFinalTimeline: { confirmedAt: number } }).__captureFinalTimeline.confirmedAt);
-    await page.waitForTimeout(Math.max(0, target - elapsed));
+    await advance(Math.max(0, Math.ceil(target - elapsed)));
   };
-  await page.waitForTimeout(70); await capture("2-fourth");
+  await advance(70); await capture("2-fourth");
   await waitUntil(330); await capture("3-complete");
   await waitUntil(1320); await expect(result).toHaveCount(0); await capture("4-collection"); await expect(result).toHaveCount(0);
-  await expect(result).toBeVisible(); await page.waitForTimeout(250); await capture("5-result");
+  if (!native) await waitUntil(1750);
+  await expect(result).toBeVisible(); await advance(250); await capture("5-result");
   if (native) mutations = await page.evaluate((mode) => {
     const value = globalThis as unknown as { __soloFixture: { requests: { body: { intent?: { type: string } } | null }[] }; __multiplayerFixture: { requests: { body: { intent?: { action?: { type: string } } } | null }[] } };
     return mode === "solo" ? value.__soloFixture.requests.filter((r) => r.body?.intent?.type === "play-card").length : value.__multiplayerFixture.requests.filter((r) => r.body?.intent?.action?.type === "play-card").length;

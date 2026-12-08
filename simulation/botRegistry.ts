@@ -1,3 +1,4 @@
+import { chooseStrategicBid } from "@/bots/strategy/strategicBidding";
 import { BOT_PROFILES, getBotProfile, type BotProfileId } from "@/bots/profiles";
 import { chooseProfileBid, chooseProfileBidFromHand } from "@/bots/strategy/biddingStrategy";
 import { chooseBiddingV2 } from "@/bots/strategy/biddingStrategyV2";
@@ -7,7 +8,8 @@ import { chooseHumanDoctrineV2Bid, type HumanDoctrineV2Options } from "@/bots/st
 import { chooseHumanDoctrineV3Bid } from "@/bots/strategy/humanDoctrineV3";
 import { chooseHumanDoctrineV31Bid } from "@/bots/strategy/humanDoctrineV31";
 import { chooseAdvancedRulesBid } from "@/bots/strategy/advancedRulesBidding";
-import { chooseAdvancedRulesCard } from "@/bots/strategy/advancedRulesCard";
+import { chooseAdvancedRulesCard, chooseAdvancedRulesTrumpCandidate, chooseExperimentalCard, chooseTacticalCard, choosePartnerPlanCard,
+  type ExperimentalCardDecision } from "@/bots/strategy/advancedRulesCard";
 import { chooseV31RulesBaselineBid, chooseV31RulesBaselineCard } from "@/bots/simpleBot";
 import { chooseProfileCardToPlay } from "@/bots/strategy/cardStrategy";
 import { chooseMonteCarloCardToPlay, chooseMonteCarloV2CardToPlay } from "@/bots/strategy/monteCarloCardStrategy";
@@ -61,6 +63,7 @@ export type BiddingEngine =
   | { kind: "human-doctrine-v2"; options: HumanDoctrineV2Options }
   | { kind: "human-doctrine-v3" }
   | { kind: "human-doctrine-v3-1" }
+  | { kind: "strategic-bidding" }
   | { kind: "advanced-rules" }
   | { kind: "official-rules-baseline" }
   | { kind: "legacy" };
@@ -71,6 +74,10 @@ export type CardEngine =
   | { kind: "monte-carlo-v2" }
   | { kind: "monte-carlo-v3"; options?: MonteCarloV3Options }
   | { kind: "advanced-rules" }
+  | { kind: "advanced-rules-trump-candidate" }
+  | { kind: "advanced-rules-constrained"; purge: boolean }
+  | { kind: "advanced-rules-tactical" }
+  | { kind: "partner-plan"; rollout: boolean }
   | { kind: "official-rules-baseline" }
   | { kind: "legacy" };
 
@@ -210,6 +217,51 @@ export const ADVANCED_RULES_V4_STRATEGY: BotStrategyDefinition = {
   card: { kind: "advanced-rules" },
 };
 
+export const ADVANCED_RULES_TRUMP_CANDIDATE: BotStrategyDefinition = {
+  ...ADVANCED_RULES_V4_STRATEGY,
+  id: "advanced_rules_v4_trump_candidate",
+  label: "V4.1 avec purge d’atout contrôlée",
+  status: "experimental",
+  card: { kind: "advanced-rules-trump-candidate" },
+};
+
+export const ADVANCED_RULES_CONSTRAINED: BotStrategyDefinition = {
+  ...ADVANCED_RULES_V4_STRATEGY,
+  id: "advanced_rules_v4_constrained",
+  label: "V4.1 avec simulations contraintes",
+  status: "experimental",
+  card: { kind: "advanced-rules-constrained", purge: false },
+};
+
+export const ADVANCED_RULES_CONSTRAINED_TRUMP: BotStrategyDefinition = {
+  ...ADVANCED_RULES_CONSTRAINED,
+  id: "advanced_rules_v4_constrained_trump",
+  label: "V4.1 avec simulations contraintes et purge",
+  card: { kind: "advanced-rules-constrained", purge: true },
+};
+
+export const ADVANCED_RULES_TACTICAL: BotStrategyDefinition = {
+  ...ADVANCED_RULES_CONSTRAINED_TRUMP,
+  id: "advanced_rules_v4_tactical",
+  label: "V4.1 avec départage tactique",
+  card: { kind: "advanced-rules-tactical" },
+};
+
+export const STRATEGIC_BIDDING_EXPERIMENT: BotStrategyDefinition = {
+  ...ADVANCED_RULES_TACTICAL, id: "advanced_rules_strategic_bidding",
+  label: "Cartes E et enchères stratégiques", bidding: { kind: "strategic-bidding" },
+};
+
+export const PARTNER_PLAN_EXPERIMENT: BotStrategyDefinition = {
+  ...ADVANCED_RULES_TACTICAL, id: "advanced_rules_partner_plan",
+  label: "Cartes E et entames vers le partenaire", card: { kind: "partner-plan", rollout: false },
+};
+
+export const PARTNER_ROLLOUT_EXPERIMENT: BotStrategyDefinition = {
+  ...PARTNER_PLAN_EXPERIMENT, id: "advanced_rules_partner_rollout",
+  label: "Entames vers le partenaire et continuations", card: { kind: "partner-plan", rollout: true },
+};
+
 export const OFFICIAL_RULES_BASELINE_STRATEGY: BotStrategyDefinition = {
   id: "official_rules_baseline",
   label: "Baseline historique V3.1 + rules dispatch",
@@ -224,6 +276,10 @@ export const ACTIVE_BOT_STRATEGIES: BotStrategyDefinition[] = [
   HUMAN_DOCTRINE_V3_STRATEGY,
   HUMAN_DOCTRINE_V3_1_STRATEGY,
   ADVANCED_RULES_V4_STRATEGY,
+  ADVANCED_RULES_TRUMP_CANDIDATE,
+  ADVANCED_RULES_CONSTRAINED,
+  ADVANCED_RULES_CONSTRAINED_TRUMP,
+  ADVANCED_RULES_TACTICAL,
   ADVANCED_RULES_STRATEGY,
   OFFICIAL_RULES_BASELINE_STRATEGY,
 ];
@@ -247,6 +303,7 @@ export const LEGACY_BOT_STRATEGIES: BotStrategyDefinition[] = [
 
 export const ALL_BOT_STRATEGIES = [
   ...ACTIVE_BOT_STRATEGIES,
+  STRATEGIC_BIDDING_EXPERIMENT, PARTNER_PLAN_EXPERIMENT, PARTNER_ROLLOUT_EXPERIMENT,
   HUMAN_DOCTRINE_V2_COMM_STRATEGY,
   ...HUMAN_DOCTRINE_V2_1_STRATEGIES,
   ...LEGACY_BOT_STRATEGIES,
@@ -279,6 +336,7 @@ export function composeStrategy(
 
 export function chooseStrategyBid(state: GameState, strategy: BotStrategyDefinition): StrategyBid {
   if (strategy.bidding.kind === "official-rules-baseline") return chooseV31RulesBaselineBid(state);
+  if (strategy.bidding.kind === "strategic-bidding") return chooseStrategicBid(state).bid;
   if (strategy.bidding.kind === "advanced-rules") return chooseAdvancedRulesBid(state);
   if (strategy.bidding.kind === "legacy") return chooseLegacyBid(state.hands[state.currentPlayerId]);
   if (strategy.bidding.kind === "bidding-v2") return chooseBiddingV2(state);
@@ -310,10 +368,14 @@ export function chooseStrategyCard(state: GameState, strategy: BotStrategyDefini
 export function chooseStrategyCardWithTrace(
   state: GameState,
   strategy: BotStrategyDefinition,
-): { card: Card; trace?: BotDecisionTraceV3 } {
+): ExperimentalCardDecision & { trace?: BotDecisionTraceV3 } {
   switch (strategy.card.kind) {
     case "official-rules-baseline": return { card: chooseV31RulesBaselineCard(state) };
     case "advanced-rules": return { card: chooseAdvancedRulesCard(state) };
+    case "advanced-rules-trump-candidate": return chooseAdvancedRulesTrumpCandidate(state);
+    case "advanced-rules-constrained": return chooseExperimentalCard(state, strategy.card.purge, true);
+    case "advanced-rules-tactical": return chooseTacticalCard(state);
+    case "partner-plan": return choosePartnerPlanCard(state, strategy.card.rollout);
     case "legacy": return { card: chooseLegacyCard(state) };
     case "monte-carlo-v1": return { card: chooseMonteCarloCardToPlay(state) };
     case "monte-carlo-v2": return { card: chooseMonteCarloV2CardToPlay(state) };

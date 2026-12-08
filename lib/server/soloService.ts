@@ -7,6 +7,8 @@ import { buildCustomRuleset } from "@/engine/rulesets/custom";
 import { authenticatedUserId, getSupabaseAdmin } from "./supabaseAdmin";
 import { parseServerGameState } from "./gameStateValidation";
 import { advanceSoloState, exactKeys, object, parseSoloIntent, SoloError } from "./soloGame";
+import { localTacticalPlaytest, releaseLocalBotReview } from "./localBotPlaytest";
+import type { BotReviewScenarioV1 } from "@/bots/botReview";
 import { toPlayerGameView } from "@/engine/views";
 import type { GameState } from "@/engine/types";
 import { assertProgressionGameXpReady, ProgressionReadinessError } from "./progressionReadiness";
@@ -81,12 +83,16 @@ export async function moveSoloSession(request: Request, id: string): Promise<Sol
   const intent = parseSoloIntent(body.intent);
   const current = await ownedSession(id, userId);
   if (current.version !== body.expectedVersion || current.state.phase === "game-over") return current;
-  const next = advanceSoloState(current.state, intent);
+  let review: BotReviewScenarioV1 | undefined;
+  const capture = localTacticalPlaytest() ? (scenario: BotReviewScenarioV1) => { review = scenario; } : undefined;
+  const next = advanceSoloState(current.state, intent, capture);
   const { data, error } = await getSupabaseAdmin().rpc("commit_solo_game_session", {
     p_session_id: id, p_user_id: userId, p_expected_version: current.version, p_state: next,
   });
   if (error) throw error;
-  return session(data);
+  const committed = session(data);
+  if (committed.version === current.version + 1) releaseLocalBotReview(`solo-${id}`, committed.state, review);
+  return committed;
 }
 export function soloSuccess(data: SoloServerSession) {
   return NextResponse.json({ data: { id: data.id, version: data.version, state: toPlayerGameView(data.state, 0) } satisfies SoloSession }, { headers: { "Cache-Control": "private, no-store" } });
