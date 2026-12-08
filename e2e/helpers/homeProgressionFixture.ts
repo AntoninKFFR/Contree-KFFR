@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./supabaseFixture";
 import type { Page } from "@playwright/test";
 import type { WeeklySnapshot } from "../../lib/progression/weeklyMissions";
 import { installMobileNavigationFixture } from "./mobileNavigationFixture";
@@ -19,7 +20,7 @@ export async function installHomeProgressionFixture(page: Page, options: { theme
   let releaseLoading: (() => void) | undefined;
   const loading = new Promise<void>((resolve) => { releaseLoading = resolve; });
   const reads: string[] = [];
-  await page.route("http://127.0.0.1:54321/**", async (route) => {
+  await page.route(fixtureSupabaseOrigin + "/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (!path.endsWith("/get_my_progression") && !path.endsWith("/get_my_weekly_missions")) { await route.fallback(); return; }
     if (route.request().method() !== "OPTIONS") reads.push(path);

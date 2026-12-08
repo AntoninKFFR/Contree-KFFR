@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import { useState } from "react";
 import { getRatingPresentation } from "@/lib/rating/presentation";
 
 const SIZE = {
@@ -29,28 +27,23 @@ export function RankEmblem({
   className = "",
   decorative = false,
 }: RankEmblemProps) {
-  const [imageFailed, setImageFailed] = useState(false);
   const presentation = getRatingPresentation(rating);
   const dimensions = SIZE[size];
 
   return (
     <div className={`coinche-rank-emblem inline-flex min-w-0 flex-col items-center text-center ${className}`} data-rank-family={presentation.family}>
       <div className="relative flex items-center justify-center">
-        {!imageFailed ? (
-          <Image
-            alt={decorative || showLabel ? "" : `Rang ${presentation.familyLabel}`}
-            className={`coinche-rank-emblem-image ${dimensions.className} object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.24)] motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:scale-[1.02]`}
-            height={dimensions.pixels}
-            onError={() => setImageFailed(true)}
-            sizes={dimensions.sizes}
-            src={presentation.imageSrc}
-            width={dimensions.pixels}
-          />
-        ) : (
-          <span aria-hidden="true" style={{ height: dimensions.pixels, width: dimensions.pixels }} />
-        )}
+        <svg role={decorative || showLabel ? undefined : "img"} aria-hidden={decorative || showLabel || undefined} aria-label={decorative || showLabel ? undefined : `Rang ${presentation.familyLabel}`} viewBox="0 0 40 40" width={dimensions.pixels} height={dimensions.pixels} className={`coinche-rank-emblem-image ${dimensions.className}`} style={{ color: "var(--accent)" }}>
+          <rect x="3" y="3" width="34" height="34" rx="5" fill="var(--surface)" stroke="currentColor" />
+          <path d={{
+            debutant: "M20 11L30 20L20 29L10 20Z",
+            "pas-mauvais": "M10 24L20 14L30 24M10 30L20 20L30 30",
+            "sait-jouer": "M10 21L20 11L30 21M10 27L20 17L30 27M14 31L20 25L26 31",
+            "capot-de-capi": "M20 9L24 16L32 17L26 23L28 31L20 27L12 31L14 23L8 17L16 16Z",
+          }[presentation.family]} fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" />
+        </svg>
         {showDivision ? (
-          <span className="absolute -bottom-1 left-1/2 min-w-6 -translate-x-1/2 rounded-full border border-[#d8c48f]/45 bg-[#07150f]/90 px-1.5 py-0.5 text-[9px] font-black leading-none tracking-[0.12em] text-[#f0dfb1] shadow-md sm:text-[10px]">
+          <span className="absolute -bottom-1 left-1/2 min-w-6 -translate-x-1/2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[9px] font-black leading-none tracking-[0.12em] text-[var(--text-primary)] sm:text-[10px]">
             {presentation.division}
           </span>
         ) : null}

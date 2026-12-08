@@ -61,7 +61,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(page.locator(".pwa-reminder")).toHaveText("KFFR est peut-être déjà installé. Ouvre-le directement depuis ton écran d’accueil.");
       await expect(page.getByRole("button")).toHaveCount(0);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      const background = theme === "dark" ? "rgb(6, 18, 13)" : "rgb(238, 234, 222)";
+      const background = theme === "dark" ? "rgb(23, 28, 25)" : "rgb(244, 242, 235)";
       await expect(page.locator("body")).toHaveCSS("background-color", background);
       const areas = { top: viewport.width < viewport.height ? 47 : 0, bottom: 34, left: 44, right: 0 };
       for (const sides of [{ left: 44, right: 0 }, { left: 0, right: 44 }]) {
@@ -288,7 +288,7 @@ test(`@pwa ${theme} offline cold navigation and retry cache no private applicati
   await expect(page).toHaveTitle("Connexion nécessaire | KFFR");
   await expect(page.locator('script[src*="_next"]')).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-  await expect(page.locator("body")).toHaveCSS("background-color", theme === "dark" ? "rgb(6, 18, 13)" : "rgb(238, 234, 222)");
+  await expect(page.locator("body")).toHaveCSS("background-color", theme === "dark" ? "rgb(23, 28, 25)" : "rgb(244, 242, 235)");
   await expect(page.getByRole("button", { name: "Réessayer" })).toBeVisible();
   await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Réessayer" }).click()]);
   await expect(page.getByRole("heading", { name: "Connexion nécessaire" })).toBeVisible();

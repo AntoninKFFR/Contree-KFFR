@@ -14,14 +14,14 @@ for (const theme of ["dark", "light"] as const) {
     const summary = page.locator("main .progression-card"); await expect(summary.getByRole("progressbar")).toBeVisible(); await settle(page); await phoneInsets(page, true);
     expect(await page.evaluate(() => scrollY)).toBe(0);
     await expect(page.locator(".coinche-global-header")).toBeInViewport();
-    await expect(page.getByRole("heading", {level:1})).toHaveText("La contrée, en solo ou entre amis");
+    await expect(page.getByRole("heading", {level:1})).toHaveText("Jouer");
     for (const element of [page.locator(".coinche-global-header"), page.getByRole("heading", {level:1}), ...routes.map(([name]) => page.locator("main").getByRole("link", {name:new RegExp(name)}))]) {
       await expect(element).toBeInViewport();
       const visibleBox = (await element.boundingBox())!;
       expect(visibleBox.y).toBeGreaterThanOrEqual(0);
       expect(visibleBox.y + visibleBox.height).toBeLessThanOrEqual(844 - 34);
     }
-    const hero = (await page.locator(".coinche-home-hero").boundingBox())!;
+    const hero = (await page.locator(".club-home-modes").boundingBox())!;
     expect(hero.height).toBeLessThanOrEqual(320);
     const box = (await summary.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(hero.y + hero.height);
@@ -46,18 +46,18 @@ for (const theme of ["dark", "light"] as const) {
         await expect(page.getByRole("heading", {level:1})).toHaveCount(1);
         expect(await page.getByRole("heading",{level:1}).evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
         await expectNoPageHorizontalOverflow(page);
-        const hero = page.locator(".coinche-home-hero");
+        const hero = page.locator(".club-home-modes");
         if (viewport.width < 1120) {
           expect(await hero.evaluate(el=>parseFloat(getComputedStyle(el).paddingTop))).toBeLessThanOrEqual(28);
-          expect(await hero.locator("h1").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(40);
+          expect(await page.locator(".club-home-heading h1").evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(40);
         }
         for (const [name,route] of routes.slice(0,4)) {
           const link = hero.getByRole("link", {name:new RegExp(name)}); await expect(link).toHaveAttribute("href",route);
           if (route !== "/rules") expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
         }
         await expect(page.locator(".coinche-global-header .coinche-brand-logo--compact")).toBeVisible();
-        if (viewport.width < 480 || viewport.height <= 450 && viewport.width < 1120) await expect(page.locator(".coinche-home-logo")).toBeHidden();
-        else await expect(page.locator(".coinche-home-logo")).toBeVisible();
+        await expect(page.locator(".coinche-global-header .coinche-brand-logo svg rect")).toHaveCount(2);
+        await expect(page.locator(".coinche-home-logo")).toHaveCount(0);
         if (viewport.width < 480) expect((await hero.boundingBox())!.height).toBeLessThanOrEqual(350);
         if (profile === "anonymous") { await expect(page.locator("main .progression-card")).toHaveCount(0); await expect(page.locator(".weekly-missions-card")).toHaveCount(0); }
         else {
@@ -103,7 +103,7 @@ for (const theme of ["dark", "light"] as const) {
     expect(await progression.evaluate(el=>(el as HTMLAnchorElement).tabIndex)).toBe(0);
     // WebKit's keyboard preference can exclude native links from Tab; verify eligibility, focus and Enter.
     if (browserName === "webkit") await progression.focus();
-    else await page.keyboard.press("Tab");
+    else for (let i = 0; i < 4 && !await progression.evaluate(el => el === document.activeElement); i++) await page.keyboard.press("Tab");
     await expect(progression).toBeFocused();
     expect(await progression.evaluate(el=>getComputedStyle(el).outlineStyle)).toBe("solid");
     await page.keyboard.press("Enter"); await expect(page).toHaveURL(/\/progression$/);

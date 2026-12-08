@@ -65,15 +65,15 @@ test("@smoke Solo keeps the hand and played cards inside the scene", async ({ pa
   await expect(scene.locator(".coinche-scene-bidding")).toHaveCount(0);
   await expect(scene.locator(".coinche-scene-hand-card")).toHaveCount(8);
   await expect(playable).toHaveAttribute("data-highlighted", "true");
-  expect(await playable.evaluate((card) => getComputedStyle(card).boxShadow)).not.toContain("234, 216, 166");
+  expect(await playable.evaluate((card) => getComputedStyle(card).boxShadow)).not.toContain("165, 180, 155");
   await page.keyboard.press("Tab");
   await playable.focus();
-  await expect(playable).toHaveCSS("outline-color", "rgb(234, 216, 166)");
+  await expect(playable).toHaveCSS("outline-color", "rgb(165, 180, 155)");
   await page.getByRole("switch", { name: "Activer le thème clair" }).click();
-  expect(await playable.evaluate((card) => getComputedStyle(card).boxShadow)).not.toContain("121, 85, 31");
+  expect(await playable.evaluate((card) => getComputedStyle(card).boxShadow)).not.toContain("69, 99, 77");
   await page.keyboard.press("Tab");
   await playable.focus();
-  await expect(playable).toHaveCSS("outline-color", "rgb(121, 85, 31)");
+  await expect(playable).toHaveCSS("outline-color", "rgb(69, 99, 77)");
   await page.getByRole("switch", { name: "Activer le thème sombre" }).click();
   await playable.click();
   await expect(scene.locator(".coinche-trick-card[data-player-id='0']")).toBeVisible({ timeout: 5_000 });
@@ -211,7 +211,7 @@ test("@smoke Solo bot lead waits until automatic collection leaves the table", a
 
 test("@smoke round success accent follows dark and light KFFR tokens", async ({ page }) => {
   await page.goto("/solo");
-  for (const [theme, expected] of [["dark", "rgb(234, 216, 166)"], ["light", "rgb(121, 85, 31)"]] as const) {
+  for (const [theme, expected] of [["dark", "rgb(165, 180, 155)"], ["light", "rgb(69, 99, 77)"]] as const) {
     const current = await page.locator("html").getAttribute("data-theme");
     if (current !== theme) await page.getByRole("switch", { name: theme === "light" ? "Activer le thème clair" : "Activer le thème sombre" }).click();
     const color = await page.evaluate(() => {

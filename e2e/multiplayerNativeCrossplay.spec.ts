@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./helpers/supabaseFixture";
 import { test, expect, type Page, type WebSocketRoute } from "@playwright/test";
 import { memoryMultiplayerServer, TEST_ROOM_ID } from "../tests/helpers/nativeMultiplayerServer";
 import { installMobileNavigationFixture } from "./helpers/mobileNavigationFixture";
@@ -15,7 +16,7 @@ test("actual web and native controls share one authoritative fixture through HTT
     }
   }
   async function install(page: Page, user: string) {
-    await page.routeWebSocket(/ws:\/\/127\.0\.0\.1:54321\//, (route) => {
+    await page.routeWebSocket((url) => url.href.startsWith(fixtureSupabaseOrigin.replace(/^http/, "ws") + "/") || url.href.startsWith("ws://127.0.0.1:54321/"), (route) => {
       route.onMessage((message) => {
         const raw = JSON.parse(String(message)), array = Array.isArray(raw);
         const [joinRef, ref, topic, event, payload] = array ? raw : [raw.join_ref, raw.ref, raw.topic, raw.event, raw.payload];

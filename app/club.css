@@ -12,7 +12,7 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
 .coinche-app-surface { box-shadow: none; }
 .coinche-app-page .font-black, .coinche-app-page .font-extrabold { font-weight: 600; }
 .coinche-app-page h2 { font-weight: 600; }
-.coinche-action { font-weight: 600; min-height: 44px; box-shadow: none; }
+.coinche-action { font-weight: 600; box-shadow: none; }
 .coinche-topnav-link, .coinche-topnav-dropdown-button { border-radius: 0; background: transparent; box-shadow: none; font-weight: 500; }
 .coinche-topnav-link--active { border-color: transparent; border-bottom: 2px solid var(--accent); background: transparent; color: var(--text-primary); }
 .coinche-segmented-item { border-radius: 0; background: transparent; border-color: transparent; border-bottom: 2px solid transparent; font-weight: 500; }
@@ -47,3 +47,32 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
 .coinche-game-table::after, .coinche-lobby-felt::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.23) 100%); }
 @media (max-width: 700px) { .club-home-grid { grid-template-columns: 1fr; gap: 32px; } .club-home-heading h1 { font-size: 26px; } .club-home-mode { padding: 18px 0; } }
 @media (orientation: landscape) and (max-height: 500px) { .club-home-grid { grid-template-columns: 1.3fr 1fr; gap: 24px; } .coinche-home-page { padding-top: 0; } .club-home-mode { padding: 8px 0; } .club-home-mode:first-of-type { flex-direction: row; align-items: center; padding-top: 8px; } .club-home-mode:first-of-type h3 { font-size: 19px; } }
+
+:where(.coinche-action) { min-height: 44px; }
+.club-home-rules:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .club-home-grid { gap: 20px; margin-top: 0; }
+  .club-home-mode, .club-home-mode:first-of-type { flex-direction: row; align-items: center; padding: 10px 0; }
+  .club-home-mode:first-of-type h3 { font-size: 19px; }
+  .club-home-mode p { font-size: 12px; margin-top: 3px; }
+  .club-home-rating { min-height: 136px; padding: 8px 0; gap: 4px; }
+  .club-home-summary > h2 { margin-bottom: 4px; }
+  .club-home-summary .progression-card { padding: 10px 0; }
+}
+
+@media (max-width: 360px) and (orientation: portrait) { .club-home-mode, .club-home-mode:first-of-type { padding-block: 8px; } }
+
+.club-section-nav { display: flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--border); }
+.club-section-nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(--text-secondary); font-weight: 500; border-bottom: 2px solid transparent; }
+.club-section-nav a:hover, .club-section-nav a:focus-visible { color: var(--text-primary); border-bottom-color: var(--accent); }
+.club-profile-page .coinche-app-surface { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; padding: 20px 0; }
+.club-profile-page #profile-username .coinche-app-surface { border-top: 0; }
+.club-profile-page .coinche-app-surface .rounded-xl { border-radius: 0; background: transparent; border-width: 0; border-bottom: 1px solid var(--border); }
+.club-profile-page :is(#profile-username,#profile-progression,#profile-statistics) { scroll-margin-top: 76px; }
+.training-mode-card, .training-mode-card-featured { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding: 16px 0; transform: none; }
+.training-mode-card:hover { transform: none; }
+.training-mode-card h3 { font-size: 17px; font-weight: 600; }
+.training-kicker, .training-duo-choice h4 { letter-spacing: .03em; text-transform: none; font-weight: 500; }
+.training-page .training-section-heading h2 { font-size: 24px; }
+.training-page .training-level { border-radius: 6px; font-weight: 600; }
+.training-result, .training-auction, .training-auction-bid, .training-player-card, .training-wait { border-radius: 7px; box-shadow: none; }

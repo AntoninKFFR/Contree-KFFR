@@ -22,7 +22,7 @@ for (const theme of ["dark", "light"] as const) {
         await expect(page.locator("main.coinche-app-page > div")).toBeVisible();
         await expect(page.locator(".coinche-global-header")).toHaveCSS("height", "56px");
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-        const background = theme === "dark" ? "rgb(6, 18, 13)" : "rgb(238, 234, 222)";
+        const background = theme === "dark" ? "rgb(23, 28, 25)" : "rgb(244, 242, 235)";
         await expect(page.locator("html")).toHaveCSS("background-color", background);
         await expect(page.locator("body")).toHaveCSS("background-color", background);
         await expectNoPageHorizontalOverflow(page);
