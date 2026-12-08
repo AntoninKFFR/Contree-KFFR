@@ -77,7 +77,7 @@ export function SoloRoom({ training }: { training?: InGameConfiguration } = {}) 
   }, [enabled, game, controller, settings.preferences.gameplay.botDelayMs]);
   function send(intent: SoloIntent) { if (ready) void controller?.move(intent); }
   const last = game?.completedTricks.at(-1), progress = game ? getContractProgress(game) : null;
-  return <SoloAppearance value={{ textSize: settings.preferences.visual.textSize, contrast: settings.preferences.visual.highContrast, reduced: settings.reduced, sound: () => audio.sound("ui") }}><SafeAreaView testID="solo-screen" edges={["top", "bottom", "left", "right"]} style={{ flex: 1, backgroundColor: "#06120d" }}>
+  return <SoloAppearance value={{ textSize: settings.preferences.visual.textSize, contrast: settings.preferences.visual.highContrast, reduced: settings.reduced, sound: () => audio.sound("ui") }}><SafeAreaView testID="solo-screen" edges={["top", "bottom", "left", "right"]} style={{ flex: 1, backgroundColor: game && state.active && settings.loaded ? "#244636" : t.colors.background }}>
     <View style={{ flex: 1, overflow: "hidden" }} aria-hidden={dialog !== null} accessibilityElementsHidden={dialog !== null} importantForAccessibility={dialog !== null ? "no-hide-descendants" : "auto"}>
       {game && state.active && settings.loaded ? <>
         <SoloScene resultVisible={presentation.resultReady} session={session!} width={width} height={height} preferences={settings.preferences} reduced={settings.reduced} human={human} onIntent={send} pendingCard={state.pendingCard}
@@ -91,7 +91,7 @@ export function SoloRoom({ training }: { training?: InGameConfiguration } = {}) 
           <TableButton label="Nouvelle partie" primary disabled={state.busy || !state.hydrated || !rules.loaded} onPress={() => session ? setDialog("new") : void controller?.start(rules.rules)} />
         </>}
       </View>}
-      {state.error ? <View style={{ position: "absolute", zIndex: 60, left: 64, right: 64, top: 48, backgroundColor: "#241910f5", borderColor: t.colors.danger, borderWidth: 1, borderRadius: 12, padding: 8, flexDirection: "row", alignItems: "center", gap: 8 }}><Text accessibilityRole="alert" style={[styles.body, { flex: 1 }]}>{state.error}</Text><TableButton label="Recharger" disabled={state.busy} onPress={() => { void controller?.load(); }} /></View> : null}
+      {state.error ? <View style={{ position: "absolute", zIndex: 60, left: 64, right: 64, top: 48, backgroundColor: t.colors.surface, borderColor: t.colors.danger, borderWidth: 1, borderRadius: 12, padding: 8, flexDirection: "row", alignItems: "center", gap: 8 }}><Text accessibilityRole="alert" style={[styles.body, { flex: 1 }]}>{state.error}</Text><TableButton label="Recharger" disabled={state.busy} onPress={() => { void controller?.load(); }} /></View> : null}
       <View style={{ position: "absolute", left: 4, top: 4, zIndex: 50, width: 44 }}><TableButton label="←" accessibilityLabel="Quitter la table et revenir à l’accueil" onPress={() => setDialog("exit")} symbol chrome /></View>
       <View style={{ position: "absolute", right: 4, top: 4, zIndex: 50, width: 44 }}><TableButton label="☰" accessibilityLabel="Menu Partie" onPress={() => setDialog("menu")} symbol chrome /></View>
       <View style={{ position: "absolute", right: 4, bottom: 12, zIndex: 50, width: 44 }}><TableButton label="‹" accessibilityLabel="Menu KFFR" onPress={() => setDialog("menu")} symbol chrome /></View>

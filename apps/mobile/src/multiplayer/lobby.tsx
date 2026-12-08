@@ -50,6 +50,6 @@ export function NativeLobby({ room, busy, seatBusy, reservation, send, onRules, 
       {largeText ? <TableButton label="Options" onPress={onMore} /> : null}
       {room.canClaimHost ? <TableButton label="Devenir hôte" disabled={busy} onPress={() => send({ type: "claim-host" })} /> : null}
     </View>
-    <Text style={{ color: "#EDE9DF", fontSize: 10 }}>{room.isHost ? "Les places libres seront confiées aux bots officiels au démarrage." : "La partie démarre lorsque les humains sont prêts et que l’hôte la lance."}</Text>
+    <Text style={{ color: t.colors.muted, fontSize: 10 }}>{room.isHost ? "Les places libres seront confiées aux bots officiels au démarrage." : "La partie démarre lorsque les humains sont prêts et que l’hôte la lance."}</Text>
   </View>;
 }
