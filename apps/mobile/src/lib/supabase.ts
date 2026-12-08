@@ -2,9 +2,10 @@ import "react-native-url-polyfill/auto";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { localPreview } from "./localPreview";
 import { fetchWithTimeout } from "./fetchWithTimeout";
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const url = localPreview?.auth ?? process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 /**
@@ -13,7 +14,7 @@ const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  * App Store, migrer la persistance vers un stockage chiffré (SecureStore + chiffrement).
  */
 export const supabase: SupabaseClient | null =
-  url?.startsWith("https://") && !url.includes("YOUR_") && key?.startsWith("sb_publishable_")
+  url && (localPreview || url.startsWith("https://")) && !url.includes("YOUR_") && key?.startsWith("sb_publishable_")
     ? createClient(url, key, {
         global: { fetch: fetchWithTimeout },
         auth: {

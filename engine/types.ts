@@ -170,7 +170,11 @@ export type RoundHistoryEntry = {
   totalScoreAfterRound: Record<TeamId, number>;
 };
 
+export type GameBotProfile = "advanced_rules_v4" | "advanced_rules_v4_tactical" | "advanced_rules_v5";
+
 export type GameState = {
+  /** Pinned when the game starts. Historical states use V4. */
+  readonly botProfile?: GameBotProfile;
   settings: GameSettings;
   playerNames?: Record<PlayerId, string>;
   phase: Phase;

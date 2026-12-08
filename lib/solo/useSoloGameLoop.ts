@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { newGameBotProfile } from "@/bots/gameBotProfile";
 import { chooseBotBidWithTrace, chooseBotCard } from "@/bots/simpleBot";
 import { applyGameAction, type GameAction } from "@/engine/actions";
 import { canCoinche, canSurcoinche, getCurrentContractFromBids } from "@/engine/bidding";
@@ -134,7 +135,10 @@ function useSoloGameLoopImpl({
     botDecisionNumberRef.current = 0;
     collectedTrickKeysRef.current.clear();
     callbacksRef.current.onGameStart?.();
-    const local = () => setGameState(createInitialGame(Math.random, createGameSettings(ruleset ? { ruleset } : {})));
+    const local = () => setGameState({
+      ...createInitialGame(Math.random, createGameSettings(ruleset ? { ruleset } : {})),
+      botProfile: newGameBotProfile(),
+    });
     if (transport) {
       const startKey = crypto.randomUUID();
       synchronize(() => transport.start(ruleset ? rulesetToCustomInput(ruleset) : { presetId: "contree-kffr" }, startKey), local);

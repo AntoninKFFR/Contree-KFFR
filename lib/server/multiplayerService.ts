@@ -1,13 +1,12 @@
 import "server-only";
-import { chooseRuntimeBotCard, localTacticalPlaytest, releaseLocalBotReview } from "./localBotPlaytest";
+import { chooseRuntimeBotCard, localTacticalPlaytest, newServerGameBotProfile, releaseLocalBotReview } from "./localBotPlaytest";
 import type { BotReviewScenarioV1 } from "@/bots/botReview";
-import { OFFICIAL_BOT_PROFILE_ID } from "@/bots/profiles";
 import { createInitialGame } from "@/engine/game";
 import { normalizeGameSettings } from "@/engine/rulesets/resolve";
 import { CONTREE_KFFR_RULESET } from "@/engine/rulesets/presets";
 import { buildRoomRulesFields, resolveRoomRules } from "@/engine/rulesets/room";
 import { BOT_NAME_POOL } from "@/engine/players";
-import type { GameState } from "@/engine/types";
+import type { GameBotProfile, GameState } from "@/engine/types";
 import { toPlayerGameView } from "@/engine/views";
 import type {
   MultiplayerRoomView, RoomIntent, RoomPlayerPublicRating, RoomPlayerRow, RoomRow, RoomWithPlayers,
@@ -67,6 +66,7 @@ function ratingBotSeats(players: RoomPlayerRow[]) {
 export function fillEmptySeatsWithOfficialBots(
   players: RoomPlayerRow[],
   now: string,
+  botProfile: GameBotProfile = newServerGameBotProfile(),
 ): RoomPlayerRow[] {
   const availableNames = BOT_NAME_POOL.filter(
     (name) => !players.some((player) => player.display_name === name),
@@ -74,7 +74,7 @@ export function fillEmptySeatsWithOfficialBots(
   return players.map((player, index) => player.kind === "empty" ? {
     ...player,
     kind: "bot" as const,
-    bot_profile_id: OFFICIAL_BOT_PROFILE_ID,
+    bot_profile_id: botProfile,
     display_name: availableNames.shift() ?? `Bot ${index + 1}`,
     is_ready: true,
     is_connected: true,
@@ -367,6 +367,7 @@ async function commitTimedOutTurn(input: {
   room: RoomRow;
   state: GameState;
   players: RoomPlayerRow[];
+  review?: BotReviewScenarioV1;
 }): Promise<boolean> {
   const nowMs = Date.now();
   const gameId = input.room.active_game_id ?? (input.state.phase === "game-over" ? crypto.randomUUID() : null);
@@ -389,7 +390,7 @@ async function commitTimedOutTurn(input: {
     p_archive_players: archive?.players ?? null,
   });
   if (error) throw error;
-  if (data === true && gameId) releaseLocalBotReview(`multi-${gameId}`, input.state);
+  if (data === true && gameId) releaseLocalBotReview(`multi-${gameId}`, input.state, input.review);
   if (data === true && archive) await applyRatingAfterFinish(gameId!);
   return data === true;
 }
@@ -438,14 +439,17 @@ export async function tickRoom(
   if (!isTurnDeadlineExpired(current.room, nowMs)) {
     return roomView(roomId, userId, nowMs);
   }
+  let review: BotReviewScenarioV1 | undefined;
+  const capture = localTacticalPlaytest() ? (scenario: BotReviewScenarioV1) => { review = scenario; } : undefined;
   const state = applyTimedOutTurnIfExpired(
     current.room,
     currentState,
     current.players,
     nowMs,
+    capture ? (state) => chooseRuntimeBotCard(state, capture) : undefined,
   );
   if (!state) return roomView(roomId, userId, nowMs);
-  await commitTimedOutTurn({ room: current.room, state, players: current.players });
+  await commitTimedOutTurn({ room: current.room, state, players: current.players, review });
   return roomView(roomId, userId, nowMs);
 }
 
@@ -583,11 +587,13 @@ export async function executeIntent(roomId: string, userId: string, expectedVers
     requireHost(current.room, userId);
     if (current.room.status !== "lobby") throw new MultiplayerError("La table n'est pas dans le lobby.", 409);
     if (current.players.some((p) => p.kind === "human" && !p.is_ready)) throw new MultiplayerError("Tous les joueurs humains doivent être prêts.");
-    const players = fillEmptySeatsWithOfficialBots(current.players, now);
+    const botProfile = newServerGameBotProfile();
+    const players = fillEmptySeatsWithOfficialBots(current.players, now, botProfile);
     const names = Object.fromEntries(players.map((p) => [p.seat_index, p.display_name ?? `Joueur ${p.seat_index + 1}`])) as GameState["playerNames"];
     const storedRules = resolveRoomRules(current.room);
     const state = {
       ...createInitialGame(Math.random, normalizeGameSettings({ ruleset: storedRules })),
+      botProfile,
       playerNames: names,
     };
     await commit(

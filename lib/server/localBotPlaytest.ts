@@ -2,17 +2,18 @@ import "server-only";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { captureBotReviewScenario, serializeBotReviewScenario, type BotReviewScenarioV1 } from "@/bots/botReview";
+import { newGameBotProfile, TACTICAL_BOT_PROFILE, V5_BOT_PROFILE } from "@/bots/gameBotProfile";
 import { chooseBotCard } from "@/bots/simpleBot";
 import { chooseTacticalCard } from "@/bots/strategy/advancedRulesCard";
 import { cardId } from "@/engine/cards";
 import type { GameState } from "@/engine/types";
 
-const profile = "advanced_rules_v4_tactical";
 // Next development route bundles share the same process, but can load separate module instances.
 const runtime = globalThis as typeof globalThis & { kffrLocalBotReview?: Map<string, BotReviewScenarioV1[]> };
 
 export function localTacticalPlaytest(): boolean {
-  if (process.env.NODE_ENV !== "development" || process.env.VERCEL || process.env.COINCHE_LOCAL_PLAYTEST !== "tactical") {
+  const mode = process.env.COINCHE_LOCAL_PLAYTEST;
+  if (process.env.NODE_ENV !== "development" || process.env.VERCEL || (mode !== "tactical" && mode !== "v5")) {
     return false;
   }
   const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
@@ -23,10 +24,17 @@ export function localTacticalPlaytest(): boolean {
   return true;
 }
 
+export function newServerGameBotProfile() {
+  return localTacticalPlaytest() && process.env.COINCHE_LOCAL_PLAYTEST === "tactical"
+    ? TACTICAL_BOT_PROFILE : newGameBotProfile();
+}
+
 export type LocalReviewCapture = (scenario: BotReviewScenarioV1) => void;
 
 export function chooseRuntimeBotCard(state: GameState, capture?: LocalReviewCapture) {
-  if (!localTacticalPlaytest()) return chooseBotCard(state);
+  const local = localTacticalPlaytest();
+  const profile = state.botProfile ?? (local && process.env.COINCHE_LOCAL_PLAYTEST === "tactical" ? TACTICAL_BOT_PROFILE : undefined);
+  if (!local || (profile !== TACTICAL_BOT_PROFILE && profile !== V5_BOT_PROFILE)) return chooseBotCard(state);
   const started = performance.now();
   const decision = chooseTacticalCard(state, Boolean(capture));
   if (capture) {

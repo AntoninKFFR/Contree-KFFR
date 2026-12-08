@@ -5,6 +5,7 @@ export const BOT_RATING_FALLBACK = Object.freeze({ version: "fallback-v1", ratin
 
 const BOT_RATING_REGISTRY: Readonly<Record<string, Readonly<{ version: string; rating: number }>>> = Object.freeze({
   advanced_rules_v4: Object.freeze({ version: "advanced_rules_v4-calibration-v1", rating: 1000 }),
+  advanced_rules_v5: Object.freeze({ version: "advanced_rules_v5-initial-v1", rating: 1000 }),
 });
 
 export type BotRatingSnapshot = {

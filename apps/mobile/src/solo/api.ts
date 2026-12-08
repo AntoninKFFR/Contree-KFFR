@@ -1,11 +1,11 @@
 import { parseSoloResponse, SoloFailure, uuidPattern, type NativeSoloSession, type SoloIntent } from "./contract";
 import type { CustomRulesetInput } from "../../../../engine/rulesets/custom";
 
+import { localPreview } from "../lib/localPreview";
 import { traceSolo, markSolo, type SoloTrace } from "./performance";
 
-// Verified repository homepage and deployed Solo endpoint (unauthenticated GET -> 401).
-// Keep bearer tokens on this exact HTTPS origin; never accept a game-supplied URL.
-export const SOLO_ORIGIN = "https://contree-kffr.vercel.app";
+// The dev-only LAN override is pinned at startup and shared with local authentication.
+export const SOLO_ORIGIN = localPreview?.api ?? "https://contree-kffr.vercel.app";
 export type SoloIdentity = { user: { id: string }; access_token: string; expires_at?: number };
 export type SoloApi = ReturnType<typeof createSoloApi>;
 export function createSoloApi(fetcher: typeof fetch = fetch, timeoutMs = 15_000) {

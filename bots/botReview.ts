@@ -1,3 +1,4 @@
+import { V5_BOT_PROFILE } from "@/bots/gameBotProfile";
 import { OFFICIAL_BOT_PROFILE_ID } from "@/bots/profiles";
 import { buildTrickKnowledge } from "@/bots/strategy/trickKnowledge";
 import type { HumanDoctrineV2Trace } from "@/bots/strategy/humanDoctrineV2";
@@ -74,7 +75,7 @@ export type BotReviewScenarioV1 = {
   chosenBid: BotReviewBidDecision | null;
   inactivePlayerId?: PlayerId | null;
   tricksWonByPlayer?: Record<PlayerId, number>;
-  decisionEngine: "legacy_heuristic" | "human_doctrine_v2_comm" | "auction_doctrine_v3" | "auction_doctrine_v3_1" | "montecarlo_v1" | "advanced_rules_v4";
+  decisionEngine: "legacy_heuristic" | "human_doctrine_v2_comm" | "auction_doctrine_v3" | "auction_doctrine_v3_1" | "montecarlo_v1" | "advanced_rules_v4" | "advanced_rules_v5";
   elapsedMs: number;
   trace: {
     source: "legacy-heuristic" | "human-doctrine-v2-communication" | "auction-doctrine-v3-conversation" | "monte-carlo-v1" | "advanced-rules-v4";
@@ -223,7 +224,7 @@ export function createBotReviewBundle(
     type: "solo-analysis-bundle",
     exportedAt: options.exportedAt ?? new Date().toISOString(),
     gameId: options.gameId,
-    botProfile: options.botProfile ?? OFFICIAL_BOT_PROFILE_ID,
+    botProfile: options.botProfile ?? state.botProfile ?? OFFICIAL_BOT_PROFILE_ID,
     rulesetId: ruleset.id,
     rulesetVersion: ruleset.version,
     ruleset: normalizeGameSettings({ ruleset }).ruleset,
@@ -309,8 +310,8 @@ export function captureBotReviewScenario(
     && "doctrineVersion" in options.biddingTrace
     && options.biddingTrace.doctrineVersion === "3.1",
   );
-  const botProfile = options.botProfile ?? OFFICIAL_BOT_PROFILE_ID;
-  const isAdvancedV4 = botProfile === "advanced_rules_v4" || botProfile.startsWith("advanced_rules_v4_");
+  const botProfile = options.botProfile ?? state.botProfile ?? OFFICIAL_BOT_PROFILE_ID;
+  const usesAdvancedRules = botProfile.startsWith("advanced_rules_v4") || botProfile === V5_BOT_PROFILE;
   return {
     version: 1,
     decisionId: `r${state.roundNumber}-t${trickNumber}-p${playerId}-d${options.decisionNumber}`,
@@ -339,7 +340,9 @@ export function captureBotReviewScenario(
     chosenBid: options.chosenBid ? { ...options.chosenBid } : null,
     inactivePlayerId: inactivePlayerId(state),
     tricksWonByPlayer: tricksWonByPlayer(state.completedTricks),
-    decisionEngine: isAdvancedV4
+    decisionEngine: botProfile === V5_BOT_PROFILE && isCardDecision
+      ? V5_BOT_PROFILE
+      : usesAdvancedRules
       ? "advanced_rules_v4"
       : isCardDecision
       ? "montecarlo_v1"
@@ -350,7 +353,7 @@ export function captureBotReviewScenario(
           : "legacy_heuristic",
     elapsedMs: options.elapsedMs,
     trace: {
-      source: isAdvancedV4
+      source: usesAdvancedRules
         ? "advanced-rules-v4"
         : isCardDecision
         ? "monte-carlo-v1"

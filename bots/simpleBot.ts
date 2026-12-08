@@ -16,7 +16,8 @@ import { resolveGameRules } from "@/engine/rulesets/resolve";
 import { evaluateAllTrumpHand, evaluateNoTrumpHand } from "@/bots/evaluation/contractModeEvaluation";
 import { evaluateGenerale } from "@/bots/evaluation/generaleEvaluation";
 import { chooseAdvancedRulesBidWithTrace, type AdvancedRulesBidTrace } from "@/bots/strategy/advancedRulesBidding";
-import { chooseV4CardMode, type V4CardMode } from "@/bots/strategy/advancedRulesCard";
+import { TACTICAL_BOT_PROFILE, V4_BOT_PROFILE, V5_BOT_PROFILE } from "@/bots/gameBotProfile";
+import { chooseTacticalCard, chooseV4CardMode, type V4CardMode } from "@/bots/strategy/advancedRulesCard";
 
 // Changing this setting requires a release decision. "v4" is the rollback path.
 export const OFFICIAL_V4_CARD_MODE: V4CardMode = "v4";
@@ -26,7 +27,12 @@ export function chooseV31RulesBaselineCard(state: GameState): Card {
 }
 
 export function chooseBotCard(state: GameState): Card {
-  if (OFFICIAL_BOT_PROFILE_ID === "advanced_rules_v4") return chooseV4CardMode(state, OFFICIAL_V4_CARD_MODE);
+  if (state.botProfile === V5_BOT_PROFILE || state.botProfile === TACTICAL_BOT_PROFILE) {
+    return chooseTacticalCard(state).card;
+  }
+  if (state.botProfile === V4_BOT_PROFILE || OFFICIAL_BOT_PROFILE_ID === V4_BOT_PROFILE) {
+    return chooseV4CardMode(state, OFFICIAL_V4_CARD_MODE);
+  }
   if (OFFICIAL_BOT_PROFILE_ID === "human_doctrine_v3_1_conversation_mc_v1") {
     return chooseV31RulesBaselineCard(state);
   }

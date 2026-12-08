@@ -1,3 +1,4 @@
+import { newGameBotProfile } from "@/bots/gameBotProfile";
 import { createInitialGame } from "@/engine/game";
 import { createGameSettings } from "@/engine/rulesets/resolve";
 import type { GameState } from "@/engine/types";
@@ -25,5 +26,5 @@ export function saveSoloRules(storage: Pick<Storage, "setItem">, input: CustomRu
 }
 
 export function createSoloGame(random = Math.random, ruleset?: GameRulesetSnapshot): GameState {
-  return createInitialGame(random, createGameSettings(ruleset ? { ruleset } : {}));
+  return { ...createInitialGame(random, createGameSettings(ruleset ? { ruleset } : {})), botProfile: newGameBotProfile() };
 }
