@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createInitialGame } from "@/engine/game";
+import { createInitialGame, makeBid } from "@/engine/game";
 import { createSeededRandom } from "@/engine/random";
 import { toPlayerGameView } from "@/engine/views";
 import { POST as start } from "@/app/api/solo/sessions/route";
@@ -90,6 +90,20 @@ describe("Solo JWT routes", () => {
   });
   it("resynchronizes stale revisions without executing the action again", async () => {
     expect((await move(request({ expectedVersion: 99, intent: { type: "advance-bot" } }), context)).status).toBe(200);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("rejects surcoinche by the countering player's partner without committing the session", async () => {
+    let state = createInitialGame(createSeededRandom(7));
+    state = makeBid(state, 0, { action: "pass" });
+    state = makeBid(state, 1, { action: "bid", value: 80, trump: "hearts" });
+    state = makeBid(state, 2, { action: "coinche" });
+    state = makeBid(state, 3, { action: "pass" });
+    expect(state.currentPlayerId).toBe(0);
+    mocks.read.mockResolvedValue({ data: { id, engine_version: 1, state_version: 4, state }, error: null });
+    const response = await move(request({ expectedVersion: 4, intent: { type: "surcoinche", playerId: 0 } }), context);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "illegal_solo_action" });
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
