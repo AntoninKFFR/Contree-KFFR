@@ -57,6 +57,10 @@
       ],
       "@/lib/trainingDuoInvitationsApi": [
         "../../lib/trainingDuoInvitationsApi.ts"
+      ],
+      "@/lib/*": [
+        "./src/lib/*",
+        "../../lib/*"
       ]
     },
     "types": [

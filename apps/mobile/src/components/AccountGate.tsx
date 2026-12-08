@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { useAccount } from "@/auth/AccountProvider";
 import { Button, ErrorMessage, Screen, styles, useGameLayout } from "@/components/ui";
 import { tokens } from "@/theme/tokens";

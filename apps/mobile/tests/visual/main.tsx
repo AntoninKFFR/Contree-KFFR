@@ -1,3 +1,9 @@
+import "./club-fonts.css";
+import { ClubThemeProvider } from "../../src/theme/provider";
+import { soloEnvironment } from "./solo-environment";
+import { LeaderboardScreen, ProgressionScreen, HistoryScreen, RulesScreen, StatsScreen, SettingsScreen } from "../../src/club/pages";
+import { FriendsScreen } from "../../src/club/friends";
+import { AccountScreen } from "../../src/club/account-screen";
 import { NativeTraining } from "./training";
 import { SearchParamsContext , RouteContext } from "./router";
 import { Profiler, useState } from "react";
@@ -29,16 +35,16 @@ function Harness() {
     signOutIncomplete: status === "logout", error: status === "offline" ? "Connexion au serveur impossible. Vérifie ton réseau et réessaie." : null,
     reload: () => setStatus("ready"), signOut: () => { setRoute("login"); setStatus("ready"); },
     signIn: async () => { setRoute("home"); setStatus("ready"); return true; },
-  }}>
-    <SearchParamsContext.Provider value={search}><RouteContext.Provider value={(href) => { if (typeof href !== "string") { setSearch(Object.fromEntries(Object.entries(href.params ?? {}).map(([k, v]) => [k, String(v)]))); setRoute("training"); } else { if (href === "/training") setSearch({}); setRoute(href === "/training" ? "training" : href === "/profile" ? "profile" : href === "/solo" ? "solo" : href === "/multiplayer" ? "multiplayer" : "home"); } }}>
+  }}><ClubThemeProvider storage={soloEnvironment.storage}>
+    <SearchParamsContext.Provider value={search}><RouteContext.Provider value={(href) => { if (typeof href !== "string") { setSearch(Object.fromEntries(Object.entries(href.params ?? {}).map(([k, v]) => [k, String(v)]))); setRoute("training"); } else { if (href === "/training") setSearch({}); setRoute(href === "/" ? "home" : href.slice(1)); } }}>
       <View style={{ flex: 1, height: "100%" }}>
         <Profiler id="native-route" onRender={(_id, phase, duration) => { if (params.has("perf")) renders.push({ phase, duration }); }}><WindowGuard>
           {route === "login" ? <Login /> : <View style={{ flex: 1, minHeight: 0 }}>
-            {route === "training" ? <NativeTraining axis={search.axis} /> : route === "profile" ? <Profile /> : route === "solo" ? <Solo /> : route === "multiplayer" ? <Multiplayer /> : params.get("proposal") === "salon" ? <SalonProposal /> : <Home />}
+            {route === "account" ? <AccountScreen /> : route === "leaderboard" ? <LeaderboardScreen /> : route === "friends" ? <FriendsScreen /> : route === "progression" ? <ProgressionScreen /> : route === "history" ? <HistoryScreen /> : route === "rules" ? <RulesScreen /> : route === "stats" ? <StatsScreen /> : route === "settings" ? <SettingsScreen /> : route === "training" ? <NativeTraining axis={search.axis} /> : route === "profile" ? <Profile /> : route === "solo" ? <Solo /> : route === "multiplayer" ? <Multiplayer /> : params.get("proposal") === "salon" ? <SalonProposal /> : <Home />}
           </View>}
         </WindowGuard></Profiler>
       </View>
     </RouteContext.Provider></SearchParamsContext.Provider>
-  </VisualAccountContext.Provider>;
+  </ClubThemeProvider></VisualAccountContext.Provider>;
 }
 createRoot(document.getElementById("root")!).render(<Harness />);

@@ -33,6 +33,10 @@ if (scenario === "trick" || scenario === "last-trick") {
   }
 }
 const memory = new Map<string, string>();
+if (new URLSearchParams(location.search).get("theme") === "light") {
+  const prefs = clonePlayerPreferences(); prefs.visual.theme = "light";
+  memory.set(PLAYER_PREFERENCES_STORAGE_KEY, JSON.stringify(prefs));
+}
 if (localBackend) {
   const prefs = clonePlayerPreferences();
   prefs.gameplay.gameSpeed = "instant";
@@ -49,7 +53,7 @@ export const soloEnvironment = {
   uuid: () => START_KEY,
   storage: { getItem: async (key: string) => memory.get(key) ?? null, setItem: async (key: string, value: string) => { memory.set(key, value); } },
   fetcher: (async (_url, init) => {
-    if (localBackend) return fetch(_url, init);
+    if (localBackend) { const url = new URL(String(_url)); return fetch(localBackend.api && url.origin === "https://contree-kffr.vercel.app" ? localBackend.api + url.pathname + url.search : _url, init); }
     if (String(_url).includes("/api/multiplayer/") || String(_url).includes("/api/social/")) return multiplayerFetch(String(_url), init);
     requests.push({ method: init?.method ?? "GET", body: init?.body ? JSON.parse(String(init.body)) : null });
     if (scenario === "offline") throw new Error("fixture offline");

@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { Image } from "expo-image";
-import felt from "../../assets/felt-table.png";
+import felt from "../../assets/club-felt.png";
 import { tokens as t } from "@/theme/tokens";
 
 export function TableBackdrop() {

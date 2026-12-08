@@ -1,3 +1,4 @@
+import { tokens as t } from "@/theme/tokens";
 import { useInGameTraining, InGameOverlay, TrainingSummary } from "@/training/in-game";
 import type { InGameConfiguration } from "@/lib/training/inGameScheduler";
 import { soloWait } from "@/solo/performance";
@@ -83,14 +84,14 @@ export function SoloRoom({ training }: { training?: InGameConfiguration } = {}) 
           layers={presentation.layers} cardPresentations={presentation.cardPresentations} presented={presentation.presented} policy={presentation.policy} onCollect={presentation.collect} onLastTrick={() => setDialog("last")} />
         {presentation.resultReady && !pedagogy.paused ? <RoundCompletion game={game} disabled={!ready} onAction={() => game.phase === "game-over" ? setDialog("new") : send({ type: "start-next-round" })} onDetails={() => setDialog("details")} reduced={!isPreferenceAnimationEnabled(settings.preferences, "trick", settings.reduced)} /> : null}
       </> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 68, gap: 12 }}>
-        {!state.hydrated || state.busy || !settings.loaded ? <><ActivityIndicator color="#ead8a6" accessibilityLabel="Chargement Solo" /><Text style={styles.body}>Recherche de ta partie…</Text></> : <>
+        {!state.hydrated || state.busy || !settings.loaded ? <><ActivityIndicator color={t.colors.accent} accessibilityLabel="Chargement Solo" /><Text style={styles.body}>Recherche de ta partie…</Text></> : <>
           <Text accessibilityRole="header" style={styles.heading}>{session ? "Partie sauvegardée" : "Solo · Contrée KFFR"}</Text>
           <Text style={styles.body}>{session ? `Manche ${game?.roundNumber} · Nous ${game?.totalScore[0]} / Eux ${game?.totalScore[1]}` : "La table KFFR, face aux bots du jeu web."}</Text>
           {session && !state.requiresSync ? <TableButton label="Reprendre" primary onPress={() => controller?.resume()} /> : null}
           <TableButton label="Nouvelle partie" primary disabled={state.busy || !state.hydrated || !rules.loaded} onPress={() => session ? setDialog("new") : void controller?.start(rules.rules)} />
         </>}
       </View>}
-      {state.error ? <View style={{ position: "absolute", zIndex: 60, left: 64, right: 64, top: 48, backgroundColor: "#241910f5", borderColor: "#fca5a5", borderWidth: 1, borderRadius: 12, padding: 8, flexDirection: "row", alignItems: "center", gap: 8 }}><Text accessibilityRole="alert" style={[styles.body, { flex: 1 }]}>{state.error}</Text><TableButton label="Recharger" disabled={state.busy} onPress={() => { void controller?.load(); }} /></View> : null}
+      {state.error ? <View style={{ position: "absolute", zIndex: 60, left: 64, right: 64, top: 48, backgroundColor: "#241910f5", borderColor: t.colors.danger, borderWidth: 1, borderRadius: 12, padding: 8, flexDirection: "row", alignItems: "center", gap: 8 }}><Text accessibilityRole="alert" style={[styles.body, { flex: 1 }]}>{state.error}</Text><TableButton label="Recharger" disabled={state.busy} onPress={() => { void controller?.load(); }} /></View> : null}
       <View style={{ position: "absolute", left: 4, top: 4, zIndex: 50, width: 44 }}><TableButton label="←" accessibilityLabel="Quitter la table et revenir à l’accueil" onPress={() => setDialog("exit")} symbol chrome /></View>
       <View style={{ position: "absolute", right: 4, top: 4, zIndex: 50, width: 44 }}><TableButton label="☰" accessibilityLabel="Menu Partie" onPress={() => setDialog("menu")} symbol chrome /></View>
       <View style={{ position: "absolute", right: 4, bottom: 12, zIndex: 50, width: 44 }}><TableButton label="‹" accessibilityLabel="Menu KFFR" onPress={() => setDialog("menu")} symbol chrome /></View>

@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
-import { AppState, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { AppState, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import * as Orientation from "expo-screen-orientation";
 import { tokens } from "@/theme/tokens";
 

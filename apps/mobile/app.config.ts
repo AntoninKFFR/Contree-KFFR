@@ -6,7 +6,7 @@ const config: ExpoConfig = {
   version: "0.1.0",
   scheme: "kffrcontree",
   orientation: "landscape",
-  userInterfaceStyle: "dark",
+  userInterfaceStyle: "automatic",
   platforms: ["ios"],
   ios: {
     // Development identifier only; not registered with Apple or linked to EAS yet.

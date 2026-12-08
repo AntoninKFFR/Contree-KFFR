@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { SUIT_LABELS, SUIT_SYMBOLS } from "@/engine/cards";
 import type { Card } from "./contract";
 export const cardLabel = (card: Card) => `${card.rank} ${SUIT_LABELS[card.suit]}`;

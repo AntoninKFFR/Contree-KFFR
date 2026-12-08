@@ -5,7 +5,7 @@ import { DuoScreen } from "@/training/duo-screen";
 import { TrainingGameScreen } from "@/training/game-screen";
 import { parsePileCountMode } from "@/engine/training/pileCount";
 import { useLocalSearchParams } from "expo-router";
-import { Text } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { Screen, styles } from "@/components/ui";
 import { isPuzzleAxis } from "@/training/catalogue";
 import { PuzzleScreen } from "@/training/puzzle-screen";

@@ -1,9 +1,10 @@
+import { reveal } from "./pagination";
 import { expect, test, type Page } from "@playwright/test";
 
 const sizes = [{ width: 568, height: 320 }, { width: 667, height: 375 }, { width: 844, height: 390 }, { width: 932, height: 430 }];
 async function geometry(page: Page, connected: boolean | "home", left = 47, right = 47, bottom = 21) {
   await expect(page.getByTestId("game-screen")).toBeVisible();
-  await expect(page.getByTestId("game-screen").getByTestId("secondary-scroll")).toHaveCount(0);
+  await expect(page.getByTestId("game-screen").getByTestId("dialog-pages")).toHaveCount(0);
   const result = await page.evaluate(({ connected, left, right, bottom }) => {
     const errors: string[] = [];
     const viewport = { width: innerWidth, height: innerHeight };
@@ -61,17 +62,19 @@ for (const size of sizes) {
       await page.goto("/?screen=" + screen);
       await geometry(page, screen === "home" ? "home" : screen !== "login");
       if (screen === "home") {
-        await expect(page.getByTestId("game-header").getByLabel("KFFR Contrée")).toHaveCount(0);
-        await expect(page.getByTestId("home-brand").getByLabel("KFFR Contrée")).toBeVisible();
-        expect(await page.getByTestId("game-screen").innerText()).toMatch(/^Profil ›\s+Solo\s+Multijoueur\s+Entraînement$/);
+        await expect(page.getByTestId("game-header").getByLabel("KFFR Contrée")).toBeVisible();
+        const heights = await page.getByTestId("game-panel").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+        expect(heights).toHaveLength(3);
+        expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
+        await expect(page.getByRole("button", { name: "Mon classement", exact: true })).toBeVisible();
         await expect(page.getByRole("button", { name: "Solo", exact: true })).toBeEnabled();
         await expect(page.getByRole("button", { name: "Entraînement", exact: true })).toBeEnabled();
         for (const button of await page.getByRole("button", { name: /Bientôt disponible sur iPhone/ }).all()) await expect(button).toBeDisabled();
-        await page.getByRole("link", { name: "Voir mon profil" }).click();
+        await reveal(page, page.getByRole("link", { includeHidden: true, name: "Voir mon profil" })); await page.getByRole("link", { name: "Voir mon profil" }).click();
         await expect(page.getByTestId("game-navigation")).toHaveCount(0);
         await expect(page.getByLabel("Pseudo KFFR : Antonin KFFR")).toBeVisible();
         await geometry(page, true);
-        await page.getByRole("link", { name: "Retour à l’accueil" }).click();
+        await reveal(page, page.getByRole("link", { includeHidden: true, name: "Retour à l’accueil" })); await page.getByRole("link", { name: "Retour à l’accueil" }).click();
         await geometry(page, "home");
       }
       await page.screenshot({ path: info.outputPath(screen + ".png") });
@@ -91,12 +94,12 @@ for (const size of sizes) {
     for (const [index, username] of ["Un très long pseudo KFFR qui reste intégralement lisible", "WWWWWWWWWWWWWWWWWWWWWW"].entries()) {
       await page.goto("/?screen=profile&username=" + encodeURIComponent(username));
       await geometry(page, true);
-      await page.getByRole("button", { name: "Voir mon pseudo" }).click();
+      await reveal(page, page.getByRole("button", { includeHidden: true, name: "Voir mon pseudo" })); await page.getByRole("button", { name: "Voir mon pseudo" }).click();
       await expect(page.getByLabel("Pseudo KFFR : " + username)).toBeVisible();
-      await expect(page.getByTestId("secondary-scroll")).toBeVisible();
-      expect(await page.getByTestId("secondary-scroll").evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+      await expect(page.getByTestId("dialog-pages")).toBeVisible();
+      expect(await page.getByTestId("dialog-pages").evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
       await page.screenshot({ path: info.outputPath("long-username-" + index + ".png") });
-      await page.getByRole("button", { name: "Fermer" }).click();
+      await reveal(page, page.getByRole("button", { includeHidden: true, name: "Fermer" })); await page.getByRole("button", { name: "Fermer" }).click();
       await geometry(page, true);
     }
   });
@@ -129,13 +132,13 @@ test("asymmetric safe areas, rotation fallback and native form modal", async ({ 
   await expect(page.getByLabel("Pseudo KFFR : Antonin KFFR")).toBeVisible();
   await geometry(page, true, 0, 59);
   await page.goto("/?screen=login");
-  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  await reveal(page, page.getByRole("button", { includeHidden: true, name: "Se connecter", exact: true })); await page.getByRole("button", { name: "Se connecter", exact: true }).click();
   await expect(page.getByLabel("Adresse email")).toBeVisible();
-  await page.getByLabel("Adresse email").fill("qa@example.test");
-  await page.getByLabel("Mot de passe").fill("test-only");
+  await reveal(page, page.getByLabel("Adresse email")); await page.getByLabel("Adresse email").fill("qa@example.test");
+  await reveal(page, page.getByLabel("Mot de passe")); await page.getByLabel("Mot de passe").fill("test-only");
   await page.setViewportSize({ width: 844, height: 200 });
   await page.screenshot({ path: info.outputPath("login-reduced-height.png") });
-  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  await reveal(page, page.getByRole("button", { includeHidden: true, name: "Se connecter", exact: true })); await page.getByRole("button", { name: "Se connecter", exact: true }).click();
   await expect(page.getByRole("link", { name: "Voir mon profil" })).toBeVisible();
 });
 
@@ -204,6 +207,6 @@ test("real Reanimated press feedback follows live Reduce Motion and keyboard foc
   await expect(page.getByLabel("Adresse email")).toBeVisible();
   await page.getByLabel("Adresse email").focus();
   await page.screenshot({ path: info.outputPath("login-form-focus.png"), animations: "disabled" });
-  await page.getByRole("button", { name: "Fermer" }).click();
+  await reveal(page, page.getByRole("button", { includeHidden: true, name: "Fermer" })); await page.getByRole("button", { name: "Fermer" }).click();
   await geometry(page, false);
 });

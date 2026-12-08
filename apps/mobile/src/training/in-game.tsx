@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { DetailDialog, Button, styles } from "@/components/ui";
 import { gradeInGameExercise, type InGameAnswer, type InGameGrade } from "@/engine/training/inGame";
 import type { PlayerGameView } from "@/engine/views";

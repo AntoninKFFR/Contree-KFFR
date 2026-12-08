@@ -1,9 +1,11 @@
+import { PageFlow } from "@/components/page-flow";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, ScrollView, Text, View } from "react-native";
+import { AppState, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { Host, Slider } from "@expo/ui";
 import { useRouter } from "expo-router";
-import { Button, Screen, styles } from "@/components/ui";
+import { Button, DetailDialog, Screen, styles } from "@/components/ui";
 import { generatePileCountSeries, pileGeneratorVersion, type PileCountMode, type PileCountExercise } from "@/engine/training/pileCount";
 import { isPileCountModeUnlocked, pileCountSeriesSeed, recordPileCountSeries } from "@/lib/training/progress";
 import { continuousClock } from "./challenge";
@@ -15,6 +17,7 @@ export function PileScreen({ mode }: { mode: PileCountMode }) {
   const [series, setSeries] = useState<PileCountExercise[] | null>(null), [index, setIndex] = useState(0), [shown, setShown] = useState(0);
   const [phase, setPhase] = useState<"briefing" | "scrolling" | "answer" | "feedback" | "finished">("briefing"), phaseRef = useRef(phase);
   const [paused, pause] = useState(false), [delay, setDelay] = useState(1000), [answer, setAnswer] = useState(""), [score, setScore] = useState(0), [correct, setCorrect] = useState(false), [review, setReview] = useState(false);
+  const [help, setHelp] = useState(false);
   const [elapsed, setElapsed] = useState(0), [error, setError] = useState<string | null>(null), [saved, setSaved] = useState(false), [attempt, retry] = useState(0);
   const time = useRef(continuousClock()), start = useRef(0), total = useRef(0), seed = useRef(0), deadline = useRef(0), position = useRef(0);
   const exercise = series?.[index], manual = mode === "manual", cardDelay = mode === "beginner" ? 1500 : mode === "normal" ? 800 : delay;
@@ -64,13 +67,24 @@ export function PileScreen({ mode }: { mode: PileCountMode }) {
     const nextScore = score + Number(correct); setScore(nextScore); setAnswer(""); setReview(false);
     if (index === 9) { setTotalTime(total.current); phaseTo("finished"); } else { setIndex(index + 1); phaseTo("briefing"); }
   };
-  return <Screen title="Compter son tas" bottomInset headerAction={<Button label="‹ Catalogue" secondary onPress={() => router.replace("/training")} />}><ScrollView contentContainerStyle={{ paddingVertical: 12, gap: 16 }}><Text accessibilityRole="header" style={styles.heading}>Compter son tas · {PILE_NAMES[mode]}</Text><Text style={styles.body}>{PILE_DESCRIPTIONS[mode]}</Text>{error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}{!series && !error ? <Text style={styles.body}>Préparation des tas…</Text> : null}{phase === "finished" ? <><Text accessibilityRole="header" style={styles.heading}>Résultat : {score} / 10{manual ? ` · ${(totalTime / 1000).toFixed(1)} s` : ""}</Text><Text style={styles.body}>{saved ? mode === "free" ? "Série locale enregistrée, sans record en Libre." : "Progression et record local enregistrés selon les règles du mode." : "Enregistrement…"}</Text>{error ? <Button label="Réessayer" onPress={() => retry((n) => n + 1)} /> : null}<Button label="Retour aux modes" onPress={() => router.replace("/training")} /></> : exercise ? <>
-    <Text style={styles.body}>Tas {index + 1}/10 · Score {score}</Text><Trump suit={exercise.trump} /><Text style={styles.body}>Dix de der : {exercise.hasTenDeDer ? "oui" : "non"} · Belote : {exercise.hasBelote ? "oui" : "non"}</Text>
-    {phase === "briefing" ? <>{mode === "free" ? <><Text style={styles.body}>Vitesse : {(delay / 1000).toFixed(1)} s par carte</Text><Host matchContents><Slider value={delay} min={300} max={3000} step={100} onValueChange={(value) => { setDelay(value); void AsyncStorage.setItem(store.key + ":pile-speed", String(value)).catch(() => setError("Vitesse non sauvegardée sur cet appareil.")); }} /></Host></> : null}<Button label="Voir le tas" onPress={() => { position.current = 0; setShown(0); pause(false); start.current = time.current(); setElapsed(0); phaseTo("scrolling"); }} /></> : null}
-    {manual && phase !== "briefing" ? <Text style={styles.body}>Chronomètre : {(elapsed / 1000).toFixed(1)} s</Text> : null}
-    {phase === "scrolling" ? <><Text style={styles.body}>Carte {shown + 1}/{exercise.cards.length}</Text><Cards cards={[exercise.cards[shown]]} />{mode === "beginner" ? <Text style={styles.body}>{exercise.cardValues[shown]} points</Text> : null}{manual ? <View style={{ flexDirection: "row", gap: 12 }}><Button label="Carte précédente" secondary disabled={shown === 0} onPress={() => { position.current = Math.max(0, position.current - 1); setShown(position.current); }} /><Button label={shown === exercise.cards.length - 1 ? "Répondre" : "Carte suivante"} onPress={() => { if (position.current === exercise.cards.length - 1) phaseTo("answer"); else { position.current += 1; setShown(position.current); } }} /></View> : <Button label={paused ? "Reprendre le défilement" : "Pause"} secondary onPress={() => pause(!paused)} />}</> : null}
-    {phase === "answer" ? <NumberPad value={answer} onChange={setAnswer} onSubmit={submit} /> : null}
-    {phase === "feedback" ? <><Text accessibilityLiveRegion="polite" style={styles.heading}>{correct ? "Bonne réponse !" : "Réponse à revoir"}</Text><Text style={styles.body}>{exercise.cardPoints} points de cartes + {exercise.tenDeDerPoints} dix de der + {exercise.belotePoints} belote = {exercise.answer} points.</Text><Cards cards={exercise.cards} /><Button label={index === 9 ? "Voir le résultat" : "Tas suivant"} onPress={next} /></> : null}
-    {mode === "beginner" ? <><ValueGuide /><Button label={review ? "Masquer le tas" : "Revoir les cartes du tas"} secondary onPress={() => setReview(!review)} />{review ? <Cards cards={exercise.cards} /> : null}</> : null}
-  </> : null}</ScrollView></Screen>;
+  return <Screen title="Compter son tas" bottomInset headerAction={<Button label="‹ Catalogue" secondary onPress={() => router.replace("/training")} />}>
+    <View style={{ minHeight: 28, flexDirection: "row", justifyContent: "space-between", gap: 12 }}><Text style={styles.hint}>{PILE_NAMES[mode]} · Tas {index + 1}/10 · Score {score}</Text><Text style={styles.hint}>{manual && phase !== "briefing" ? `Chronomètre : ${(elapsed / 1000).toFixed(1)} s` : ""}</Text></View>
+    {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+    {!series && !error ? <Text style={styles.body}>Préparation des tas…</Text> : null}
+    {phase === "finished" ? <PageFlow><Text accessibilityRole="header" style={styles.heading}>Résultat : {score} / 10{manual ? ` · ${(totalTime / 1000).toFixed(1)} s` : ""}</Text><Text style={styles.body}>{saved ? mode === "free" ? "Série locale enregistrée, sans record en Libre." : "Progression et record local enregistrés selon les règles du mode." : "Enregistrement…"}</Text>{error ? <Button label="Réessayer" onPress={() => retry(n => n + 1)} /> : null}<Button label="Retour aux modes" onPress={() => router.replace("/training")} /></PageFlow>
+      : exercise ? <View style={{ flex: 1, minHeight: 0, flexDirection: "row", alignItems: "center", gap: 16 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 8 }}><Trump suit={exercise.trump} /><Text style={styles.hint}>Dix de der : {exercise.hasTenDeDer ? "oui" : "non"} · Belote : {exercise.hasBelote ? "oui" : "non"}</Text>
+          {phase === "scrolling" ? <><Text style={styles.body}>Carte {shown + 1}/{exercise.cards.length}</Text><Cards cards={[exercise.cards[shown]]} />{mode === "beginner" ? <Text style={styles.body}>{exercise.cardValues[shown]} points</Text> : null}</> : phase === "feedback" ? <Cards cards={exercise.cards} /> : <Text style={styles.body}>{PILE_DESCRIPTIONS[mode]}</Text>}
+          {mode === "beginner" ? <View style={{ flexDirection: "row", gap: 8 }}><Button label="Valeurs" secondary onPress={() => setHelp(true)} /><Button label="Revoir le tas" secondary onPress={() => setReview(true)} /></View> : null}
+        </View>
+        <View style={{ flex: 1, minWidth: 0, gap: 8 }}>
+          {phase === "briefing" ? <>{mode === "free" ? <><Text style={styles.body}>Vitesse : {(delay / 1000).toFixed(1)} s par carte</Text><Host matchContents><Slider value={delay} min={300} max={3000} step={100} onValueChange={value => { setDelay(value); void AsyncStorage.setItem(store.key + ":pile-speed", String(value)).catch(() => setError("Vitesse non sauvegardée sur cet appareil.")); }} /></Host></> : null}<Button label="Voir le tas" onPress={() => { position.current = 0; setShown(0); pause(false); start.current = time.current(); setElapsed(0); phaseTo("scrolling"); }} /></> : null}
+          {phase === "scrolling" ? manual ? <><Button label="Carte précédente" secondary disabled={shown === 0} onPress={() => { position.current = Math.max(0, position.current - 1); setShown(position.current); }} /><Button label={shown === exercise.cards.length - 1 ? "Répondre" : "Carte suivante"} onPress={() => { if (position.current === exercise.cards.length - 1) phaseTo("answer"); else { position.current += 1; setShown(position.current); } }} /></> : <Button label={paused ? "Reprendre le défilement" : "Pause"} secondary onPress={() => pause(!paused)} /> : null}
+          {phase === "answer" ? <NumberPad value={answer} onChange={setAnswer} onSubmit={submit} /> : null}
+          {phase === "feedback" ? <><Text accessibilityLiveRegion="polite" style={styles.heading}>{correct ? "Bonne réponse !" : "Réponse à revoir"}</Text><Text style={styles.body}>{exercise.cardPoints} points de cartes + {exercise.tenDeDerPoints} dix de der + {exercise.belotePoints} belote = {exercise.answer} points.</Text><Button label={index === 9 ? "Voir le résultat" : "Tas suivant"} onPress={next} /></> : null}
+        </View>
+      </View> : null}
+    <DetailDialog visible={help} title="Valeur des cartes" onClose={() => setHelp(false)}><ValueGuide /></DetailDialog>
+    <DetailDialog visible={review} title="Cartes du tas" onClose={() => setReview(false)}>{exercise ? <Cards cards={exercise.cards} /> : null}</DetailDialog>
+  </Screen>;
 }

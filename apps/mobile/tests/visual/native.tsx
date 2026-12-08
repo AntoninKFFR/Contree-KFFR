@@ -5,6 +5,10 @@ import type { TextProps } from "react-native";
 // RN Web implements these native contracts; its separate community types lag the SDK.
 const { Text: NativeText, StyleSheet, useWindowDimensions: dimensions } = Web as unknown as Pick<typeof import("react-native"), "Text" | "StyleSheet" | "useWindowDimensions">;
 export * from "react-native-web";
+// iOS resolves dynamic colors natively; the browser path uses CSS variables.
+export function DynamicColorIOS(_colors: { dark: string; light: string }) {
+  throw new Error("An iOS dynamic color must not be evaluated by the web renderer");
+}
 const factor = Number(new URLSearchParams(location.search).get("font") || "1");
 export function useWindowDimensions() { return { ...dimensions(), fontScale: factor }; }
 export const Text = forwardRef<ComponentRef<typeof NativeText>, TextProps>(function Text(props, ref) {

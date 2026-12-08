@@ -1,5 +1,6 @@
 import { createContext, use } from "react";
-import { StyleSheet, Text as NativeText, type TextProps } from "react-native";
+import { StyleSheet, type TextProps } from "react-native";
+import { ClubText as NativeText } from "@/components/club-text";
 export const SoloAppearance = createContext({ textSize: "normal", contrast: false, reduced: true, sound: () => {} });
 export function useSoloAppearance() { return use(SoloAppearance); }
 /** Solo-only typography; the validated Home/Profile/Auth are outside this scope. */

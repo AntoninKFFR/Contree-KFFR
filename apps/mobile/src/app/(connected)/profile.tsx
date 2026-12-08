@@ -1,11 +1,14 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { useAccount } from "@/auth/AccountProvider";
 import { AccountGate } from "@/components/AccountGate";
 import { Button, ErrorMessage, Screen, styles, Username, useGameLayout } from "@/components/ui";
+import { useRouter } from "expo-router";
 import { tokens } from "@/theme/tokens";
 
 export default function ProfileScreen() {
   const account = useAccount();
+  const router = useRouter();
   const { largeText } = useGameLayout();
   return <AccountGate bottomInset>
     <Screen bottomInset title="Mon profil" back>
@@ -18,12 +21,14 @@ export default function ProfileScreen() {
               <Username username={account.username} />
             </View>
           </View>
+          {!largeText ? <View style={{ flexDirection: "row", gap: 8 }}><Button label="Stats" accessibilityLabel="Statistiques détaillées" secondary onPress={() => router.push("/stats")} /><Button label="Progression" secondary onPress={() => router.push("/progression")} /></View> : null}
           <Button label={largeText ? "Actualiser" : "Actualiser le profil"} accessibilityLabel="Actualiser le profil" secondary onPress={account.reload} disabled={account.submitting} />
         </View>
         <View testID="game-panel" style={styles.panel}>
           {!largeText ? <Text accessibilityRole="header" style={styles.heading}>Ma session</Text> : null}
           {account.error ? <ErrorMessage message={account.error} />
             : !largeText ? <Text style={styles.body}>Déconnexion sur cet appareil uniquement.</Text> : null}
+          <Button label="Paramètres" secondary onPress={() => router.push("/settings")} />
           <Button label={account.submitting ? "Déconnexion…" : "Se déconnecter"} secondary onPress={account.signOut} disabled={account.submitting} />
         </View>
       </View>

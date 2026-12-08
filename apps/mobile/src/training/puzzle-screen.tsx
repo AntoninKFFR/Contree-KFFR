@@ -1,10 +1,11 @@
+import { PageFlow } from "@/components/page-flow";
 import { NumberExercise } from "./number-exercise";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase } from "@/lib/supabase";
 import { TrainingSeriesDelivery } from "./delivery";
-import { trainingPanel } from "./panel";
 import { useEffect, useRef, useState } from "react";
-import { AppState, ScrollView, Text, View } from "react-native";
+import { AppState, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { useRouter } from "expo-router";
 import { Button, Screen, styles } from "@/components/ui";
 import { useAccount } from "@/auth/AccountProvider";
@@ -63,20 +64,22 @@ export function PuzzleScreen({ axis, level }: { axis: PuzzleAxis; level: number 
     } catch (e) { setError((e as Error).message); }
   };
   const puzzle = run?.puzzle;
-  return <Screen title={puzzleTitle(axis)} bottomInset headerAction={<Button label="‹ Catalogue" secondary onPress={() => router.replace("/training")} />}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16, paddingVertical: 12, paddingBottom: 24 }}>
-    {axis !== "trick-value" ? <Text accessibilityRole="header" style={styles.heading}>{puzzleTitle(axis)} · {levelName(axis, level)}</Text> : null}
+  return <Screen title={puzzleTitle(axis)} bottomInset headerAction={<Button label="‹ Catalogue" secondary onPress={() => router.replace("/training")} />}>
+    <View style={{ minHeight: 28, flexDirection: "row", justifyContent: "space-between", gap: 12 }}><Text style={styles.hint}>{levelName(axis, level)}</Text><Text style={styles.hint}>{run ? `Question ${Math.min(10, run.index + 1)} / 10 · Score ${run.score}` : ""}</Text></View>
     {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
     {!run && !error ? <Text style={styles.body}>Préparation de la série…</Text> : null}
-    {run?.finished ? <View style={[trainingPanel, { flex: undefined, flexShrink: 0 }]}><Text accessibilityRole="header" style={styles.heading}>Résultat : {run.score} / 10</Text><Text style={styles.body}>{saved ? "Progression locale enregistrée." : saving ? "Enregistrement…" : "Progression non enregistrée."}</Text><Text style={styles.body}>{sync}</Text>{run.score >= 8 ? <Text style={styles.body}>Seuil de progression atteint : retrouve les niveaux débloqués dans le catalogue.</Text> : null}{error ? <Button label="Réessayer l’enregistrement" disabled={saving} onPress={() => retry((n) => n + 1)} /> : null}<Button label="Retour aux niveaux" disabled={saving} onPress={() => router.replace("/training")} /></View> : run && puzzle ? <>
-      <Text style={styles.body}>Question {run.index + 1} / 10 · Score {run.score}</Text>
-      {(puzzle.kind === "cards" || puzzle.kind === "voids") && studying ? <Observation exercise={puzzle.data} onAnswer={() => study(false)} /> : <>
-        {puzzle.kind === "number" ? <NumberExercise exercise={puzzle.data} value={answer} onChange={setAnswer} onSubmit={() => submit({ kind: "number", value: Number(answer) })} disabled={run.grade !== null} guide={level === 1} /> : null}
-        {puzzle.kind === "cards" ? <MemoryQuestion key={run.index} exercise={puzzle.data} disabled={run.grade !== null} onSubmit={submit} /> : null}
-        {puzzle.kind === "voids" ? <VoidsQuestion key={run.index} exercise={puzzle.data} disabled={run.grade !== null} onSubmit={submit} /> : null}
-        {puzzle.kind === "bidding" ? <BiddingQuestion key={run.index} exercise={puzzle.data} disabled={run.grade !== null} onSubmit={(value) => submit({ kind: "bidding", value })} /> : null}
-        {puzzle.kind === "reading" ? <ReadingQuestion key={run.index} exercise={puzzle.data} disabled={run.grade !== null} onSubmit={(value) => submit({ kind: "reading", value })} /> : null}
-        {run.grade !== null ? <View accessibilityLiveRegion="polite" style={[trainingPanel, { flex: undefined, flexShrink: 0 }]}><Text style={styles.heading}>{run.grade === 1 ? "Bonne réponse !" : "Réponse à revoir"} · {run.grade} point</Text><PuzzleCorrection puzzle={puzzle} />{axis !== "trick-value" || level !== 2 ? <Button label={run.index === 9 ? "Voir le résultat" : "Exercice suivant"} onPress={next} /> : null}</View> : null}
-      </>}
-    </> : null}
-  </ScrollView></Screen>;
+    <View style={{ flex: 1, minHeight: 0 }}>
+      {run?.finished ? <PageFlow><Text accessibilityRole="header" style={styles.heading}>Résultat : {run.score} / 10</Text><Text style={styles.body}>{saved ? "Progression locale enregistrée." : saving ? "Enregistrement…" : "Progression non enregistrée."}</Text><Text style={styles.body}>{sync}</Text>{run.score >= 8 ? <Text style={styles.body}>Seuil de progression atteint : retrouve les niveaux débloqués dans le catalogue.</Text> : null}{error ? <Button label="Réessayer l’enregistrement" disabled={saving} onPress={() => retry((n) => n + 1)} /> : null}<Button label="Retour aux niveaux" disabled={saving} onPress={() => router.replace("/training")} /></PageFlow>
+        : run && puzzle ? run.grade !== null ? <>
+          <Text accessibilityLiveRegion="polite" style={styles.heading}>{run.grade === 1 ? "Bonne réponse !" : "Réponse à revoir"} · {run.grade} point</Text>
+          <PageFlow><PuzzleCorrection puzzle={puzzle} /></PageFlow>
+          {axis !== "trick-value" || level !== 2 ? <Button label={run.index === 9 ? "Voir le résultat" : "Exercice suivant"} onPress={next} /> : null}
+        </> : (puzzle.kind === "cards" || puzzle.kind === "voids") && studying ? <Observation exercise={puzzle.data} onAnswer={() => study(false)} />
+        : puzzle.kind === "number" ? <NumberExercise exercise={puzzle.data} value={answer} onChange={setAnswer} onSubmit={() => submit({ kind: "number", value: Number(answer) })} disabled={false} guide={level === 1} />
+        : puzzle.kind === "cards" ? <MemoryQuestion key={run.index} exercise={puzzle.data} disabled={false} onSubmit={submit} />
+        : puzzle.kind === "voids" ? <VoidsQuestion key={run.index} exercise={puzzle.data} disabled={false} onSubmit={submit} />
+        : puzzle.kind === "bidding" ? <BiddingQuestion key={run.index} exercise={puzzle.data} disabled={false} onSubmit={(value) => submit({ kind: "bidding", value })} />
+        : <ReadingQuestion key={run.index} exercise={puzzle.data} disabled={false} onSubmit={(value) => submit({ kind: "reading", value })} /> : null}
+    </View>
+  </Screen>;
 }
