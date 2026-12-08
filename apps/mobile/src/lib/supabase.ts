@@ -2,7 +2,7 @@ import "react-native-url-polyfill/auto";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { localPreview } from "./localPreview";
+import { localPreview } from "../solo/localPreview";
 import { fetchWithTimeout } from "./fetchWithTimeout";
 
 const url = localPreview?.auth ?? process.env.EXPO_PUBLIC_SUPABASE_URL;

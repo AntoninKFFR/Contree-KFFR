@@ -16,7 +16,7 @@ import { fillEmptySeatsWithOfficialBots } from "@/lib/server/multiplayerService"
 import { advanceSoloState } from "@/lib/server/soloGame";
 import { resolveBotRating } from "@/lib/server/botRatings";
 import { ADVANCED_RULES_TACTICAL, ADVANCED_RULES_V5_STRATEGY, chooseStrategyBid, chooseStrategyCard } from "@/simulation/botRegistry";
-import { privatePreviewOrigin } from "@/apps/mobile/src/lib/localPreview";
+import { privatePreviewOrigin } from "@/apps/mobile/src/solo/localPreview";
 import { replayTacticalPosition } from "./helpers/tacticalReplay";
 
 vi.mock("server-only", () => ({}));

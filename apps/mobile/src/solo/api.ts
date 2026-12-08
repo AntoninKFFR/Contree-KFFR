@@ -1,7 +1,7 @@
 import { parseSoloResponse, SoloFailure, uuidPattern, type NativeSoloSession, type SoloIntent } from "./contract";
 import type { CustomRulesetInput } from "../../../../engine/rulesets/custom";
 
-import { localPreview } from "../lib/localPreview";
+import { localPreview } from "./localPreview";
 import { traceSolo, markSolo, type SoloTrace } from "./performance";
 
 // The dev-only LAN override is pinned at startup and shared with local authentication.
