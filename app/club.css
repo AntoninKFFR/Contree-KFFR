@@ -1,0 +1,49 @@
+@font-face { font-family: Inter; src: url('/fonts/Inter-Variable.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; font-variant-numeric: tabular-nums; }
+.coinche-brand-logo { display: inline-flex; align-items: center; gap: 5px; color: var(--text-primary); font-size: 23px; font-weight: 700; letter-spacing: -.6px; white-space: nowrap; }
+.coinche-brand-logo svg { width: 34px; height: 34px; flex: none; }
+.coinche-brand-logo--icon svg { width: 100%; height: 100%; }
+.coinche-global-header { background: var(--app-bg); box-shadow: none; backdrop-filter: none; border-color: var(--border); }
+.coinche-page-stack { gap: 24px; }
+.coinche-page-header--hero { border: 0; border-radius: 0; background: transparent; padding: 8px 0 20px; border-bottom: 1px solid var(--border); }
+.coinche-page-header h1 { font-size: clamp(26px, 3vw, 32px); font-weight: 600; line-height: 1.2; letter-spacing: -.7px; }
+.coinche-page-header-description { font-size: 14px; }
+.coinche-app-eyebrow { font-weight: 500; letter-spacing: .03em; text-transform: none; }
+.coinche-app-surface { box-shadow: none; }
+.coinche-app-page .font-black, .coinche-app-page .font-extrabold { font-weight: 600; }
+.coinche-app-page h2 { font-weight: 600; }
+.coinche-action { font-weight: 600; min-height: 44px; box-shadow: none; }
+.coinche-topnav-link, .coinche-topnav-dropdown-button { border-radius: 0; background: transparent; box-shadow: none; font-weight: 500; }
+.coinche-topnav-link--active { border-color: transparent; border-bottom: 2px solid var(--accent); background: transparent; color: var(--text-primary); }
+.coinche-segmented-item { border-radius: 0; background: transparent; border-color: transparent; border-bottom: 2px solid transparent; font-weight: 500; }
+.coinche-segmented-item[aria-pressed=true], .coinche-segmented-item[aria-selected=true] { border-color: transparent; border-bottom-color: var(--accent); background: transparent; }
+.coinche-home-page { max-width: 1000px; padding-top: 24px; }
+.club-home-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.club-home-heading h1 { font-size: 32px; font-weight: 600; letter-spacing: -.7px; }
+.club-home-heading p { color: var(--text-secondary); font-size: 13px; }
+.club-home-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px; margin-top: 12px; }
+.club-home-modes h2, .club-home-summary > h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.club-home-mode { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--border); }
+.club-home-mode:first-of-type { align-items: flex-start; flex-direction: column; padding-top: 16px; }
+.club-home-mode h3 { font-size: 19px; font-weight: 600; }
+.club-home-mode:first-of-type h3 { font-size: 26px; }
+.club-home-mode p { margin-top: 6px; color: var(--text-secondary); font-size: 13px; }
+.club-home-mode .coinche-action { flex: none; }
+.club-home-rules { display: inline-flex; min-height: 44px; align-items: center; margin-top: 12px; }
+.club-home-summary .home-progression { display: flex; flex-direction: column; gap: 0; margin: 0; }
+.club-home-summary .progression-card, .club-home-summary .weekly-missions-card { border: 0; border-radius: 0; border-top: 1px solid var(--border); background: transparent; padding: 20px 0; box-shadow: none; }
+.club-home-rating { min-height: 136px; padding: 16px 0 24px; display: flex; flex-direction: column; gap: 12px; }
+.club-home-rating strong { font-size: 32px; font-weight: 600; }
+.club-home-rating p { color: var(--text-secondary); }
+.club-home-rating a { min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+.coinche-dialog, .coinche-round-completion { border-radius: 7px; backdrop-filter: none; }
+.coinche-dialog-backdrop, .coinche-round-overlay { backdrop-filter: none; }
+.coinche-table-control { border-radius: 6px; border-color: #718a7877; background: #172b23e8; color: #f0eee6; box-shadow: none; }
+.coinche-game-table, .coinche-lobby-felt {
+  background-color: #244636;
+  background-image: radial-gradient(circle at 50% 46%, rgba(255,255,255,.04), transparent 44%), radial-gradient(circle at 20% 16%, rgba(255,255,255,.02), transparent 18%), radial-gradient(circle at 80% 76%, rgba(255,255,255,.016), transparent 22%), linear-gradient(180deg, rgba(255,255,255,.012), rgba(0,0,0,.022)), repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,255,255,.02) 2px 3px, transparent 3px 5px), repeating-linear-gradient(90deg, transparent 0 3px, rgba(0,0,0,.038) 3px 4px, transparent 4px 6px), linear-gradient(160deg, #244636, #172d22);
+  box-shadow: none;
+}
+.coinche-game-table::after, .coinche-lobby-felt::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.23) 100%); }
+@media (max-width: 700px) { .club-home-grid { grid-template-columns: 1fr; gap: 32px; } .club-home-heading h1 { font-size: 26px; } .club-home-mode { padding: 18px 0; } }
+@media (orientation: landscape) and (max-height: 500px) { .club-home-grid { grid-template-columns: 1.3fr 1fr; gap: 24px; } .coinche-home-page { padding-top: 0; } .club-home-mode { padding: 8px 0; } .club-home-mode:first-of-type { flex-direction: row; align-items: center; padding-top: 8px; } .club-home-mode:first-of-type h3 { font-size: 19px; } }

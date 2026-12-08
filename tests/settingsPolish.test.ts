@@ -43,8 +43,8 @@ describe("premium settings navigation", () => {
     expect(styles).toContain("--coinche-settings-light-surface: var(--surface)");
     expect(styles).toContain('.coinche-settings-panel button[aria-current="page"]');
     expect(styles).toContain(':root[data-theme="light"]');
-    expect(styles).toContain("--app-bg: #eeeade");
-    expect(styles).toContain("--text-primary: #17201a");
+    expect(styles).toContain("--club-bg: #F4F2EB");
+    expect(styles).toContain("--club-ink: #232C25");
   });
 
   it("bootstraps the persisted theme on the root before hydration", () => {

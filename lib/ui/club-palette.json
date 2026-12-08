@@ -1,0 +1,26 @@
+{
+  "dark": {
+    "bg": "#171C19",
+    "surface": "#222B25",
+    "line": "#3C5346",
+    "accent": "#A5B49B",
+    "onaccent": "#171C19",
+    "ink": "#EDE9DF",
+    "muted": "#ABB8AB",
+    "hover": "#29362D",
+    "success": "#A5C9A5",
+    "danger": "#E4A29D"
+  },
+  "light": {
+    "bg": "#F4F2EB",
+    "surface": "#E8EBE2",
+    "line": "#C6CFC3",
+    "accent": "#45634D",
+    "onaccent": "#FFFFFF",
+    "ink": "#232C25",
+    "muted": "#55655A",
+    "hover": "#DEE5DA",
+    "success": "#356342",
+    "danger": "#A13E39"
+  }
+}
