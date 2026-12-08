@@ -4,6 +4,7 @@ import { useAccount } from "@/auth/AccountProvider";
 import { AccountGate } from "@/components/AccountGate";
 import { Button, ErrorMessage, Screen, styles, Username, useGameLayout } from "@/components/ui";
 import { useRouter } from "expo-router";
+import { ProfileOverview } from "@/club/profile-overview";
 import { tokens } from "@/theme/tokens";
 
 export default function ProfileScreen() {
@@ -12,7 +13,21 @@ export default function ProfileScreen() {
   const { largeText } = useGameLayout();
   return <AccountGate bottomInset>
     <Screen bottomInset title="Mon profil" back>
-      <View style={styles.row}>
+      {!largeText ? <View style={{ flex: 1, minHeight: 0, gap: 8 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <View style={{ flex: 1, minWidth: 0 }}><Username username={account.username} /></View>
+          <Button label="Stats" accessibilityLabel="Statistiques détaillées" secondary onPress={() => router.push("/stats")} />
+          <Button label="Progression" secondary onPress={() => router.push("/progression")} />
+          <Button label="Compte" secondary onPress={() => router.push("/account")} />
+        </View>
+        <ProfileOverview />
+        {account.error ? <ErrorMessage message={account.error} /> : null}
+        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+          <Button label="Actualiser le profil" secondary onPress={account.reload} disabled={account.submitting} />
+          <Button label="Paramètres" secondary onPress={() => router.push("/settings")} />
+          <Button label={account.submitting ? "Déconnexion…" : "Se déconnecter"} secondary onPress={account.signOut} disabled={account.submitting} />
+        </View>
+      </View> : <View style={styles.row}>
         <View testID="game-panel" style={styles.panel}>
           <View style={local.identity}>
             {!largeText ? <View style={local.avatar} accessible={false}><Text style={local.initial}>{Array.from(account.username?.trim() || "♠")[0].toLocaleUpperCase("fr")}</Text></View> : null}
@@ -31,7 +46,7 @@ export default function ProfileScreen() {
           <Button label="Paramètres" secondary onPress={() => router.push("/settings")} />
           <Button label={account.submitting ? "Déconnexion…" : "Se déconnecter"} secondary onPress={account.signOut} disabled={account.submitting} />
         </View>
-      </View>
+      </View>}
     </Screen>
   </AccountGate>;
 }

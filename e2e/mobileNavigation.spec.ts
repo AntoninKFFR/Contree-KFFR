@@ -199,7 +199,7 @@ test("@mobile @navigation audio, theme, notifications and game controls survive 
   const audio = page.getByRole("dialog", { name: "Lecteur audio" }); await expectInsideSafeViewport(page, audio, safe);
   await page.keyboard.press("Escape"); await expect(audio).toHaveCount(0);
   await page.getByRole("switch", { name: "Activer le thème clair" }).click(); await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await burger(page).click(); await expect(nav(page)).toHaveCSS("background-color", "rgb(229, 227, 217)");
+  await burger(page).click(); await expect(nav(page)).toHaveCSS("background-color", "rgb(232, 235, 226)");
   await page.keyboard.press("Escape");
   const notifications = page.getByRole("button", { name: "Notifications", exact: true });
   await expect(notifications.locator(".social-notification-badge")).toHaveText("1"); await notifications.click();
