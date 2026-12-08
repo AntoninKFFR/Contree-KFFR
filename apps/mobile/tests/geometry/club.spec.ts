@@ -33,6 +33,7 @@ for (const size of sizes) for (const theme of ["dark", "light"]) test(`Club ${th
   for (const screen of screens) {
     await page.goto(`/?screen=${screen}&theme=${theme}&club=ready`);
     await expect(page.getByTestId("game-screen")).toBeVisible();
+    if (screen === "friends") await expect(page.getByText("Camille Club", { exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await fits(page);

@@ -54,6 +54,16 @@ export const soloEnvironment = {
   storage: { getItem: async (key: string) => memory.get(key) ?? null, setItem: async (key: string, value: string) => { memory.set(key, value); } },
   fetcher: (async (_url, init) => {
     if (localBackend) { const url = new URL(String(_url)); return fetch(localBackend.api && url.origin === "https://contree-kffr.vercel.app" ? localBackend.api + url.pathname + url.search : _url, init); }
+    const club = new URLSearchParams(location.search).get("club");
+    const path = new URL(String(_url)).pathname;
+    if (club && (path === "/api/social" || path === "/api/social/presence")) {
+      if (club === "error") return new Response("{}", { status: 503 });
+      const friend = { userId: "44444444-4444-4444-8444-000000000001", username: "Camille Club", level: 8, createdAt: "2026-12-01T12:00:00Z" };
+      const data = path.endsWith("presence") ? [{ user_id: friend.userId }] : {
+        friends: [friend], received: [], sent: [], counts: { friends: 1, received: 0, sent: 0 },
+      };
+      return new Response(JSON.stringify({ data }), { status: 200 });
+    }
     if (String(_url).includes("/api/multiplayer/") || String(_url).includes("/api/social/")) return multiplayerFetch(String(_url), init);
     requests.push({ method: init?.method ?? "GET", body: init?.body ? JSON.parse(String(init.body)) : null });
     if (scenario === "offline") throw new Error("fixture offline");

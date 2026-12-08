@@ -1,3 +1,4 @@
+import { reveal } from "../apps/mobile/tests/geometry/pagination";
 import { fixtureSupabaseOrigin } from "./helpers/supabaseFixture";
 import { test, expect, type Page, type WebSocketRoute } from "@playwright/test";
 import { memoryMultiplayerServer, TEST_ROOM_ID } from "../tests/helpers/nativeMultiplayerServer";
@@ -71,7 +72,7 @@ test("actual web and native controls share one authoritative fixture through HTT
   await expect(ios.getByTestId("multiplayer-game")).toHaveCount(0);
   await ios.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" }); document.dispatchEvent(new Event("visibilitychange")); });
   await expect(ios.getByTestId("multiplayer-game")).toBeVisible();
-  await ios.getByRole("button", { name: "Menu Multijoueur" }).click(); await ios.getByRole("button", { name: "Déclarer forfait", exact: true }).click(); await ios.getByRole("button", { name: "Confirmer le forfait" }).click();
+  await ios.getByRole("button", { name: "Menu Multijoueur" }).click(); await reveal(ios, ios.getByRole("button", { name: "Déclarer forfait", exact: true, includeHidden: true })); await ios.getByRole("button", { name: "Déclarer forfait", exact: true }).click(); await ios.getByRole("button", { name: "Confirmer le forfait" }).click();
   await expect(ios.getByTestId("solo-round-result")).toContainText("FORFAIT");
   await expect(pc.getByRole("heading", { name: /Victoire par abandon/ })).toBeVisible();
   expect(server.view("ios").game!.winnerTeam).toBe(server.view("web").game!.winnerTeam);
