@@ -62,6 +62,9 @@ for (const theme of ["dark", "light"] as const) {
     const logo = page.getByRole("link", { name: "Accueil — KFFR Contrée" });
     await expectInsideSafeViewport(page, logo, areas);
     await expectInsideSafeViewport(page, page.getByRole("button", { name: "Commencer la partie" }), areas);
+    await page.evaluate(() => { document.documentElement.dataset.rotationTest = "started"; });
+    // Keep game time still while comparing identical game states across layouts.
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 100)));
     await page.getByRole("button", { name: "Commencer la partie" }).click();
     await expect(page.getByRole("heading", { name: "Tournez votre téléphone" })).toBeVisible();
     await expectInsideSafeViewport(page, page.locator(".coinche-mobile-notice > div"), areas);
@@ -72,9 +75,6 @@ for (const theme of ["dark", "light"] as const) {
     await expect(page.getByRole("searchbox", { name: "Rechercher un paramètre" })).toHaveCSS("font-size", "16px");
     await page.keyboard.press("Escape");
 
-    await page.evaluate(() => { document.documentElement.dataset.rotationTest = "started"; });
-    // Keep game time still while comparing identical game states across layouts.
-    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 100)));
     let hand: string[] | null = null;
 
     for (const viewport of [{ width: 568, height: 320 }, { width: 844, height: 390 }]) {
