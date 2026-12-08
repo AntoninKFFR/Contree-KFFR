@@ -65,6 +65,7 @@ export function toPlayerGameView(
   const result = state.result ? cloneResult(state.result) : null;
 
   return {
+    ...(state.botProfile ? { botProfile: state.botProfile } : {}),
     settings: normalizeGameSettings(state.settings),
     playerNames: state.playerNames ? { ...state.playerNames } : undefined,
     phase: state.phase,

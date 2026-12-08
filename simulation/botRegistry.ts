@@ -247,6 +247,12 @@ export const ADVANCED_RULES_TACTICAL: BotStrategyDefinition = {
   card: { kind: "advanced-rules-tactical" },
 };
 
+export const ADVANCED_RULES_V5_STRATEGY: BotStrategyDefinition = {
+  ...ADVANCED_RULES_TACTICAL,
+  id: "advanced_rules_v5",
+  label: "V5",
+};
+
 export const STRATEGIC_BIDDING_EXPERIMENT: BotStrategyDefinition = {
   ...ADVANCED_RULES_TACTICAL, id: "advanced_rules_strategic_bidding",
   label: "Cartes E et enchères stratégiques", bidding: { kind: "strategic-bidding" },
@@ -280,6 +286,7 @@ export const ACTIVE_BOT_STRATEGIES: BotStrategyDefinition[] = [
   ADVANCED_RULES_CONSTRAINED,
   ADVANCED_RULES_CONSTRAINED_TRUMP,
   ADVANCED_RULES_TACTICAL,
+  ADVANCED_RULES_V5_STRATEGY,
   ADVANCED_RULES_STRATEGY,
   OFFICIAL_RULES_BASELINE_STRATEGY,
 ];

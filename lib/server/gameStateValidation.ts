@@ -1,4 +1,5 @@
 import "server-only";
+import { isGameBotProfile } from "@/bots/gameBotProfile";
 import { cardId } from "@/engine/cards";
 import type { Card, ContractMode, GameState, PlayerId, Rank, Suit, Trick } from "@/engine/types";
 import { normalizeGameSettings } from "@/engine/rulesets/resolve";
@@ -67,6 +68,9 @@ function validTrick(value: unknown, completed: boolean): value is Trick & { winn
 export function parseServerGameState(value: unknown): GameState {
   if (!object(value) || !PHASES.has(String(value.phase)) || !playerId(value.currentPlayerId)) {
     throw new Error("Stored game state is invalid.");
+  }
+  if (value.botProfile !== undefined && !isGameBotProfile(value.botProfile)) {
+    throw new Error("Stored bot profile is invalid.");
   }
   if (!object(value.hands)) throw new Error("Stored game hands are invalid.");
   if (value.contract !== null && value.contract !== undefined && !validContract(value.contract)) {

@@ -8,5 +8,5 @@
     "types": ["node"],
     "paths": { "@/engine/*": ["../../../../engine/*"] }
   },
-  "include": ["api.ts", "contract.ts", "controller.ts"]
+  "include": ["api.ts", "contract.ts", "controller.ts", "localPreview.ts"]
 }

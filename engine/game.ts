@@ -613,7 +613,7 @@ export function startNextRound(state: GameState, random = Math.random): GameStat
     return state;
   }
 
-  return createRoundState({
+  const next = createRoundState({
     random,
     settings: state.settings,
     playerNames: state.playerNames ?? createRandomPlayerNames(random),
@@ -623,6 +623,7 @@ export function startNextRound(state: GameState, random = Math.random): GameStat
     totalScore: state.totalScore,
     winnerTeam: null,
   });
+  return state.botProfile === undefined ? next : { ...next, botProfile: state.botProfile };
 }
 
 export function getDefaultTargetScore(scoringMode: GameSettings["scoringMode"]): number {

@@ -7,7 +7,7 @@ import { buildCustomRuleset } from "@/engine/rulesets/custom";
 import { authenticatedUserId, getSupabaseAdmin } from "./supabaseAdmin";
 import { parseServerGameState } from "./gameStateValidation";
 import { advanceSoloState, exactKeys, object, parseSoloIntent, SoloError } from "./soloGame";
-import { localTacticalPlaytest, releaseLocalBotReview } from "./localBotPlaytest";
+import { localTacticalPlaytest, newServerGameBotProfile, releaseLocalBotReview } from "./localBotPlaytest";
 import type { BotReviewScenarioV1 } from "@/bots/botReview";
 import { toPlayerGameView } from "@/engine/views";
 import type { GameState } from "@/engine/types";
@@ -58,7 +58,10 @@ export async function startSoloSession(request: Request): Promise<SoloServerSess
   let rules;
   try { rules = buildCustomRuleset(body.rules); } catch { throw new SoloError("invalid_solo_rules"); }
   await assertProgressionGameXpReady();
-  const state = createInitialGame(Math.random, createGameSettings({ ruleset: rules }));
+  const state: GameState = {
+    ...createInitialGame(Math.random, createGameSettings({ ruleset: rules })),
+    botProfile: newServerGameBotProfile(),
+  };
   const { data, error } = await getSupabaseAdmin().rpc("create_solo_game_session", {
     p_user_id: userId, p_start_key: body.startKey, p_state: state,
   });

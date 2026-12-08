@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createInitialGame, playableCardsForCurrentPlayer } from "@/engine/game";
 import { createSeededRandom } from "@/engine/random";
 import { createGameSettings } from "@/engine/rulesets/resolve";
@@ -10,6 +10,7 @@ import { createSoloController, type SoloState } from "../apps/mobile/src/solo/co
 import { applyGameAction } from "@/engine/actions";
 
 vi.mock("server-only", () => ({}));
+afterEach(() => vi.unstubAllEnvs());
 it("native transport completes real server-engine hands, rejects illegal cards and resumes the same authoritative version", async () => {
   const id = "14800000-0000-4000-8000-000000000001", nonce = "14800000-0000-4000-8000-000000000002";
   // A deliberately short ruleset is a server-side TEST fixture, not mobile rules.
@@ -79,4 +80,41 @@ it("a real all-pass server result can explicitly start the next round through th
   await controller.move({ type: "start-next-round" });
   expect(controller.state.session?.state.phase).toBe("bidding"); expect(controller.state.session?.state.roundNumber).toBe(2);
   expect(controller.state.session?.state.hand).toHaveLength(8); controller.dispose();
+});
+
+it("the native client consumes a redacted experimental E move and reloads the same version", async () => {
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("VERCEL", undefined);
+  vi.stubEnv("COINCHE_LOCAL_PLAYTEST", "tactical");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:56421");
+  const { replayTacticalPosition } = await import("./helpers/tacticalReplay");
+  let server = replayTacticalPosition(31971008, 3);
+  const id = "14800000-0000-4000-8000-000000000001";
+  let version = 0;
+  const api = createSoloApi(async (_url, init) => {
+    if (init?.method === "POST") {
+      const body = JSON.parse(String(init.body));
+      expect(body.expectedVersion).toBe(version);
+      server = advanceSoloState(server, parseSoloIntent(body.intent));
+      version++;
+    }
+    const state = toPlayerGameView(server, 0);
+    expect(state).not.toHaveProperty("hands");
+    expect(state.hand).toEqual(server.hands[0]);
+    return new Response(JSON.stringify({data: {id, version, state}}));
+  });
+  const control = createSoloController({
+    owner: "test", identity: () => ({user: {id: "test"}, access_token: "fixture"}),
+    storage: {getItem: async () => JSON.stringify({sessionId: id, startKey: null}), setItem: async () => {}},
+    api, uuid: () => id, onChange: () => {}, unauthorized: () => {},
+  });
+  try {
+    await control.load();
+    await control.move({type: "advance-bot"});
+    expect(control.state.session?.state.completedTricks.at(-1)?.cards.at(-1)?.card)
+      .toEqual({suit: "hearts", rank: "8"});
+    await control.load();
+    expect(control.state.session?.version).toBe(1);
+    expect(control.state.error).toBeNull();
+  } finally { control.dispose(); }
 });

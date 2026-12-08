@@ -240,7 +240,7 @@ export function applySingleBotTurn(state: GameState, players: RoomPlayerRow[], c
   });
 }
 
-export function applyTimedOutTurn(state: GameState, players: RoomPlayerRow[]): GameState {
+export function applyTimedOutTurn(state: GameState, players: RoomPlayerRow[], chooseCard = chooseBotCard): GameState {
   if (state.phase !== "bidding" && state.phase !== "playing") {
     throw new MultiplayerError("Aucune décision n'est attendue.", 409, "wrong_phase");
   }
@@ -253,7 +253,7 @@ export function applyTimedOutTurn(state: GameState, players: RoomPlayerRow[]): G
     : {
         type: "play-card",
         playerId: state.currentPlayerId,
-        card: chooseBotCard(state),
+        card: chooseCard(state),
       };
   return applyGameAction(state, automaticAction);
 }
@@ -263,8 +263,9 @@ export function applyTimedOutTurnIfExpired(
   state: GameState,
   players: RoomPlayerRow[],
   nowMs: number,
+  chooseCard = chooseBotCard,
 ): GameState | null {
-  return isTurnDeadlineExpired(room, nowMs) ? applyTimedOutTurn(state, players) : null;
+  return isTurnDeadlineExpired(room, nowMs) ? applyTimedOutTurn(state, players, chooseCard) : null;
 }
 
 export function applyAuthorizedAction(input: {

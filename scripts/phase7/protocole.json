@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "commit": "204d756ec249e718f362582ad02f4309ebcafd0d",
+  "arms": {"match": "A:E", "reference": "advanced_rules_v4", "candidate": "advanced_rules_v4_tactical", "bidding": "advanced-rules"},
+  "scoring": {"mode": "ffb", "target": 1000, "forcedOpening": null},
+  "bootstrap": {"replicates": 10000, "confidence": 0.95, "randomSeed": 7302047, "aggregateStratifiedByGroup": true},
+  "decision": {"classicNull": 0.5, "classicMinObserved": 0.52, "exactAlpha": 0.05, "announcementMargin": 0.05, "referenceRate": 0.5},
+  "runs": [
+    {"id": "7A-classique", "variant": "classic-reference", "pairs": 125, "seeds": [73210001, 73220001, 73230001, 73240001]},
+    {"id": "7B-annonces", "variant": "announcements", "pairs": 50, "seeds": [73251001, 73252001, 73253001, 73254001]}
+  ],
+  "smoke": [
+    {"id": "7A-classique", "variant": "classic-reference", "pairs": 1, "seeds": [73999001]},
+    {"id": "7B-annonces", "variant": "announcements", "pairs": 1, "seeds": [73999002]}
+  ]
+}
