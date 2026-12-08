@@ -35,7 +35,8 @@ export function NativeLobby({ room, busy, seatBusy, reservation, send, onRules, 
           style={({ pressed }) => [{ position: "absolute", zIndex: 1, width: 128, minHeight: 64, borderRadius: t.radius.md, borderWidth: mine || reserving ? 2 : 1, borderColor: mine || reserving || pressed ? t.colors.accent : t.colors.border, backgroundColor: reserving || pressed ? t.colors.raised : t.colors.surface, padding: 6, alignItems: "center", justifyContent: "center" }, offset]}>
           <View pointerEvents="none" style={{ alignItems: "center", width: "100%" }}>
           <Text numberOfLines={1} style={{ color: t.colors.text, fontWeight: "800", fontSize: 12 }}>{free ? "+ Place libre" : p.display_name}{mine ? " · Moi" : ""}</Text>
-          <Text numberOfLines={1} style={{ color: p.is_ready ? "#86efac" : "#e4d7b8", fontSize: 10 }}>{syncing ? "Actualisation…" : reserving ? "Réservation…" : free ? me ? "Changer de place" : "S’asseoir" : `${p.kind === "bot" ? "Bot" : p.is_connected ? "En ligne" : "Absent"} · ${p.is_ready ? "Prêt" : "Pas prêt"}${p.is_host ? " · Hôte" : ""}`}</Text>
+          <Text numberOfLines={1} style={{ color: p.is_ready ? t.colors.success : t.colors.muted, fontSize: 10 }}>{syncing ? "Actualisation…" : reserving ? "Réservation…" : free ? me ? "Changer de place" : "S’asseoir" : `${p.kind === "bot" ? "Bot" : p.is_connected ? "En ligne" : "Absent"} · ${p.is_ready ? "Prêt" : "Pas prêt"}`}</Text>
+          {p.is_host ? <Text style={{ color: t.colors.accent, fontSize: 10 }}>Hôte</Text> : null}
           </View>
         </Pressable>;
       })}
@@ -49,6 +50,6 @@ export function NativeLobby({ room, busy, seatBusy, reservation, send, onRules, 
       {largeText ? <TableButton label="Options" onPress={onMore} /> : null}
       {room.canClaimHost ? <TableButton label="Devenir hôte" disabled={busy} onPress={() => send({ type: "claim-host" })} /> : null}
     </View>
-    <Text style={{ color: "#d1c4a4", fontSize: 10 }}>{room.isHost ? "Les places libres seront confiées aux bots officiels au démarrage." : "La partie démarre lorsque les humains sont prêts et que l’hôte la lance."}</Text>
+    <Text style={{ color: "#EDE9DF", fontSize: 10 }}>{room.isHost ? "Les places libres seront confiées aux bots officiels au démarrage." : "La partie démarre lorsque les humains sont prêts et que l’hôte la lance."}</Text>
   </View>;
 }

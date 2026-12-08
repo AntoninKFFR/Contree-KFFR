@@ -2108,7 +2108,8 @@ summary:focus-visible {
   .coinche-game-scene[data-game-phase] .coinche-bubble-bottom { top: auto; bottom: calc(100% + 2px); }
   .coinche-scene-bidding { top: max(88px, calc(52px + (100% - var(--hand-height) - 196px) / 2)); width: min(560px, calc(100% - 128px)); }
   .coinche-scene-bidding .coinche-bidding-panel { padding: 0; border-radius: var(--radius-card); border-color: var(--bidding-border); background: var(--bidding-bg); color: var(--bidding-text); box-shadow: none; }
-  .coinche-scene-bidding .coinche-bidding-header { position: absolute; top: -18px; left: 8px; right: 32px; height: 14px; margin: 0; }
+  .coinche-scene-bidding .coinche-bidding-header { position: absolute; top: -18px; left: 8px; right: 32px; height: 14px; margin: 0; color: #EDE9DF; }
+  .coinche-scene-bidding .coinche-bidding-header .coinche-ui-kicker { color: #C6CFC3; }
   .coinche-scene-bidding .coinche-bidding-choice,
   .coinche-scene-bidding .coinche-bidding-secondary,
   .coinche-scene-bidding .coinche-bidding-chip { background: var(--bidding-soft); color: var(--bidding-text); border-color: var(--bidding-border); }
