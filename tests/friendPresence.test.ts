@@ -53,13 +53,13 @@ it("renders compact friend groups and keeps public search free of presence label
   const view = render(React.createElement(FriendsView, { state: "ready", snapshot, onlineIds: new Set(["zoe", "charlie"]), query: "David", searchResults: [{ userId: "david", username: "David" }], searchState: "ready", onRemove }));
   expect(screen.getByRole("heading", { name: "En ligne · 2" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Hors ligne · 2" })).toBeTruthy();
-  expect([...view.container.querySelectorAll(".friend-presence-name")].map((node) => node.textContent)).toEqual(["Charlie", "Zoé", "Alice", "Bob"]);
-  expect(view.container.querySelectorAll(".friend-presence-dot--online")).toHaveLength(2);
+  expect([...view.container.querySelectorAll(".friend-presence-row .club-friend-name strong")].map((node) => node.textContent)).toEqual(["Charlie", "Zoé", "Alice", "Bob"]);
+  expect(view.container.querySelectorAll(".friend-presence-row .club-friend-dot[data-online]")).toHaveLength(2);
   expect(view.container.querySelector(".friend-presence-scroll")).toBeTruthy();
   expect(view.container.querySelectorAll(".friend-presence-row .coinche-app-card")).toHaveLength(0);
-  expect(view.container.querySelector("li.coinche-social-row")?.textContent).toBe("DavidAjouter");
+  expect(view.container.querySelector("li.friends-search-row")?.textContent).toBe("DavidAjouter");
   fireEvent.click(screen.getByRole("button", { name: "Plus d’actions pour Charlie" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: "Supprimer de mes amis" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Retirer de mes amis" }));
   expect(onRemove).toHaveBeenCalledWith("charlie", "Charlie");
 });
 
