@@ -43,7 +43,7 @@ describe("progression presentation", () => {
     const bar=container.querySelector(".progression-card [role=progressbar]")!;
     expect(bar.getAttribute("aria-valuenow")).toBe(String(summary.xpIntoLevel));
     expect(bar.getAttribute("aria-valuemax")).toBe(String(summary.xpForNextLevel));
-    expect(container.querySelector(".home-progression-xp")?.textContent).toBe(`${formatProgressionNumber(summary.xpIntoLevel)} / ${formatXp(summary.xpForNextLevel)}`);
+    expect(screen.getByText(`${formatProgressionNumber(summary.xpIntoLevel)} / ${formatXp(summary.xpForNextLevel)}`, { normalizer: (text) => text })).toBeTruthy();
     expect(screen.queryByText(/XP au total/)).toBeNull();
   });
   it("Home loading keeps a status and no invented level", () => {

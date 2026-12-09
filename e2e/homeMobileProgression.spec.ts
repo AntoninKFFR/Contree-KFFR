@@ -59,13 +59,18 @@ for (const theme of ["dark", "light"] as const) {
         await expect(page.locator(".coinche-global-header .coinche-brand-logo svg rect")).toHaveCount(2);
         await expect(page.locator(".coinche-home-logo")).toHaveCount(0);
         if (viewport.width < 480) expect((await hero.boundingBox())!.height).toBeLessThanOrEqual(350);
-        if (profile === "anonymous") { await expect(page.locator("main .progression-card")).toHaveCount(0); await expect(page.locator(".weekly-missions-card")).toHaveCount(0); }
+        if (profile === "anonymous") { await expect(page.locator("main .progression-card")).toHaveCount(0); await expect(page.locator(".club-home-missions")).toHaveCount(0); }
         else {
           const summary=page.locator("main .progression-card");
           await expect(summary.getByRole("heading",{level:2})).toHaveText(`Niveau ${data.summary.level}`);
           await expect(summary.getByRole("progressbar")).toHaveAttribute("aria-valuenow",String(data.summary.xpIntoLevel));
           await expect(summary.getByRole("progressbar")).toHaveAttribute("aria-valuemax",String(data.summary.xpForNextLevel));
-          await expect(page.getByRole("list", {name:"Missions hebdomadaires"}).getByRole("listitem")).toHaveCount(3);
+          const disclosure = page.locator(".club-home-missions summary");
+          const list = page.getByRole("list", {name:"Missions hebdomadaires"});
+          await expect(list).toBeHidden();
+          await disclosure.click();
+          await expect(list.getByRole("listitem")).toHaveCount(3);
+          await disclosure.click();
           await expect(page.locator("main .progression-card").getByRole("link", {name:/Voir ma progression/})).toHaveAttribute("href","/progression");
         }
         if ([320,390,844,1440].includes(viewport.width)) await page.screenshot({path:info.outputPath(`home-${profile}-${theme}-${viewport.width}.png`),fullPage:true});
@@ -86,9 +91,13 @@ for (const theme of ["dark", "light"] as const) {
         await expect(summary.getByRole("status")).toHaveText("Impossible de charger ta progression. Réessaie.");
         data.setState("ready"); await summary.getByRole("button",{name:"Réessayer"}).click(); await expect(summary.getByRole("progressbar")).toBeVisible();
       } else if (state === "weekly-complete") {
+        await page.locator(".club-home-missions summary").click();
         const weekly=page.getByRole("list",{name:"Missions hebdomadaires"}); await expect(weekly.getByRole("listitem")).toHaveCount(3); await expect(weekly.getByText("✓ Terminé",{exact:true})).toHaveCount(3);
         for (const bar of await weekly.getByRole("progressbar").all()) { await expect(bar).toHaveAttribute("aria-valuenow","3"); await expect(bar).toHaveAttribute("aria-valuemax","3"); }
-      } else await expect(page.getByText("Les missions hebdomadaires sont momentanément indisponibles.")).toBeVisible();
+      } else {
+        await page.locator(".club-home-missions summary").click();
+        await expect(page.getByText("Les missions hebdomadaires sont momentanément indisponibles.")).toBeVisible();
+      }
       await expectNoPageHorizontalOverflow(page);
       await page.screenshot({path:info.outputPath(`home-${state}-${theme}-390.png`),fullPage:true});
     });
@@ -116,11 +125,12 @@ for (const theme of ["dark", "light"] as const) {
 
 test("@mobile @home-mobile long weekly titles keep counters and bars inside their rows",async({page})=>{
   await installHomeProgressionFixture(page); await setMobileViewport(page,{width:320,height:568}); await page.goto("/");
+  await page.locator(".club-home-missions summary").click();
   const weekly=page.getByRole("list",{name:"Missions hebdomadaires"}); await expect(weekly.getByRole("listitem")).toHaveCount(3);
   await weekly.getByRole("heading").first().evaluate(el=>{el.textContent="Terminer plusieurs séries d’entraînement et parties avec ses amis";});
   await expectNoPageHorizontalOverflow(page);
   for(const row of await weekly.getByRole("listitem").all()) {
     expect(await row.evaluate(el=>[...el.querySelectorAll("h3, span, [role=progressbar]")].every(child=>child.getBoundingClientRect().right<=el.getBoundingClientRect().right+1))).toBe(true);
-    await expect(row.locator(".home-weekly-heading > span")).toBeVisible();
+    await expect(row.locator(".club-home-mission-title > span")).toBeVisible();
   }
 });

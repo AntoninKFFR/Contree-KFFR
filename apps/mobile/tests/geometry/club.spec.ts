@@ -47,7 +47,7 @@ test("Club theme, pagination, account states and data errors remain actionable",
   await page.goto("/?club=ready");
   await page.getByRole("button", { name: "Passer au thème clair" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.getByRole("link", { name: "Classement", exact: true }).click();
+  await page.getByRole("button", { name: "Mon classement", exact: true }).click();
   await expect(page.getByText("Joueur Club 1", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Suivant", exact: true }).click();
   await expect(page.getByText("Joueur Club 5", { exact: true })).toBeVisible();

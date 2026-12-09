@@ -17,16 +17,16 @@ export function ProgressionBar({summary, mini = false}: {summary: ProgressionSum
 export function ProgressionLevelBadge({summary}: {summary: ProgressionSummary}) {
   return <span className="progression-level-badge">Niv. {summary.level}</span>;
 }
-export function ProgressionSummaryCard({summary, compact = false, link = true}: {summary: ProgressionSummary; compact?: boolean; link?: boolean}) {
-  return <AppSurface className={`progression-card ${compact ? "progression-card--compact" : ""}`}>
-    <div className={`${compact ? "home-progression-heading " : ""}flex flex-wrap items-center justify-between gap-3`}>
-      <div className={compact ? "home-progression-label" : undefined}><AppEyebrow>Progression</AppEyebrow><h2 className="mt-2 text-2xl font-black text-[var(--text-primary)]">Niveau {summary.level}</h2></div>
+export function ProgressionSummaryCard({summary, link = true}: {summary: ProgressionSummary; link?: boolean}) {
+  return <AppSurface className="progression-card">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><AppEyebrow>Progression</AppEyebrow><h2 className="mt-2 text-2xl font-black text-[var(--text-primary)]">Niveau {summary.level}</h2></div>
       <ProgressionLevelBadge summary={summary} />
     </div>
-    <div className={`${compact ? "home-progression-track " : ""}mt-4`}><ProgressionBar summary={summary} /></div>
-    <p className={`${compact ? "home-progression-xp " : ""}mt-2 font-bold text-[var(--text-primary)]`}>{formatProgressionNumber(summary.xpIntoLevel)} / {formatXp(summary.xpForNextLevel)}</p>
-    {!compact ? <div className="mt-2 text-sm text-[var(--text-secondary)]"><p>{formatXp(summary.xpRemaining)} avant le niveau {summary.level + 1}</p><p className="mt-1">{formatXp(summary.totalXp)} au total</p></div> : null}
-    {link ? <Link className={`${compact ? "home-progression-link " : ""}${appSecondaryActionClass} mt-4`} href="/progression">Voir ma progression <span aria-hidden="true" className="ml-2">→</span></Link> : null}
+    <div className="mt-4"><ProgressionBar summary={summary} /></div>
+    <p className="mt-2 font-bold text-[var(--text-primary)]">{formatProgressionNumber(summary.xpIntoLevel)} / {formatXp(summary.xpForNextLevel)}</p>
+    <div className="mt-2 text-sm text-[var(--text-secondary)]"><p>{formatXp(summary.xpRemaining)} avant le niveau {summary.level + 1}</p><p className="mt-1">{formatXp(summary.totalXp)} au total</p></div>
+    {link ? <Link className={`${appSecondaryActionClass} mt-4`} href="/progression">Voir ma progression <span aria-hidden="true" className="ml-2">→</span></Link> : null}
   </AppSurface>;
 }
 export function ProgressionStatusCard() {
@@ -44,5 +44,12 @@ export function ProfileProgressionCard() {
 export function HomeProgressionCard() {
   const {status, summary, userId} = useProgression();
   if (!userId) return null;
-  return <div className="home-progression grid gap-3">{status === "ready" && summary ? <><ProgressionSummaryCard compact summary={summary} /><WeeklyMissionsCard compact /></> : <ProgressionStatusCard />}</div>;
+  return <div className="club-home-progression">{status === "ready" && summary ? <>
+    <section className="progression-card club-home-level">
+      <div><h2>Niveau {summary.level}</h2><Link href="/progression">Voir ma progression <span aria-hidden="true">→</span></Link></div>
+      <ProgressionBar summary={summary} mini />
+      <p>{formatProgressionNumber(summary.xpIntoLevel)} / {formatXp(summary.xpForNextLevel)}<span>Niv. {summary.level + 1}</span></p>
+    </section>
+    <WeeklyMissionsCard compact />
+  </> : <ProgressionStatusCard />}</div>;
 }

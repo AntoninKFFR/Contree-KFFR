@@ -136,6 +136,7 @@ test("@progression-ui missions update together and a mission error keeps XP visi
 
 test("@progression-ui compact Home weekly at 320px and isolated weekly failure",async({page})=>{
  const data=await fixture(page,"dark");await page.setViewportSize({width:320,height:900});await page.goto("/");
+ await page.locator(".club-home-missions summary").click();
  const weekly=page.getByRole("list",{name:"Missions hebdomadaires"});await expect(weekly.getByRole("listitem")).toHaveCount(3);
  await expect(weekly.getByRole("heading").first()).toHaveText("Solo");await noOverflow(page);
  await page.getByRole("link",{name:/Voir ma progression/}).click();await expect(weekly.getByRole("listitem")).toHaveCount(3);

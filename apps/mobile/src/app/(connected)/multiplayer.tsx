@@ -2,7 +2,8 @@ import { tokens as t } from "@/theme/tokens";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Share, TextInput, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFocusEffect, useRouter } from "expo-router";
+import { TableBackdrop } from "@/components/table-art";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { AccountGate } from "@/components/AccountGate";
 import { DetailDialog, styles } from "@/components/ui";
 import { useAccount } from "@/auth/AccountProvider";
@@ -41,9 +42,10 @@ function SelectedMultiplayer() {
 }
 function Multiplayer({ id, onRoomChange: setId }: { id: string | null; onRoomChange: (id: string | null) => void }) {
   const router = useRouter(), account = useAccount(), settings = useSoloPreferences();
+  const { panel: requestedPanel } = useLocalSearchParams<{ panel?: string }>();
   const [saved, setSaved] = useState<string | null>(null);
   const service = useMultiplayerService(id);
-  const [dialog, setDialog] = useState<Dialog>(null), [code, setCode] = useState("");
+  const [dialog, setDialog] = useState<Dialog>(requestedPanel === "invitations" ? "invitations" : null), [code, setCode] = useState("");
   const [rules, setRules] = useState<CustomRulesetInput>({ presetId: "contree-kffr" });
   const [invitations, setInvitations] = useState<GameInvitation[]>([]), [friends, setFriends] = useState<InvitableFriend[]>([]);
   const [invitationId, setInvitationId] = useState<string | null>(null), accepted = useRef<string | null>(null);
@@ -142,7 +144,9 @@ function Multiplayer({ id, onRoomChange: setId }: { id: string | null; onRoomCha
   const received = invitations.filter((i) => i.inviteeId === owner && i.status === "pending");
   const body = (text: string) => <Text style={styles.body}>{text}</Text>;
   return <SoloAppearance value={{ textSize: settings.preferences.visual.textSize, contrast: settings.preferences.visual.highContrast, reduced: settings.reduced, sound: () => audio.sound("ui") }}>
-    <SafeAreaView testID="multiplayer-screen" style={{ flex: 1, backgroundColor: room?.game && state.active && settings.loaded ? "#244636" : t.colors.background }} edges={["top", "bottom", "left", "right"]}>
+    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    {room?.game && state.active && settings.loaded ? <TableBackdrop theme={settings.preferences.visual.tableTheme} /> : null}
+    <SafeAreaView testID="multiplayer-screen" style={{ flex: 1 }} edges={["top", "bottom", "left", "right"]}>
       <View testID="multiplayer-content" style={{ flex: 1 }} aria-hidden={dialog !== null} accessibilityElementsHidden={dialog !== null} importantForAccessibility={dialog ? "no-hide-descendants" : "auto"}>
         {room?.game && state.active && settings.loaded ? <>
           <NativeMultiplayerTable state={state} preferences={settings.preferences} reduced={settings.reduced} width={width} height={height} send={send} onCollected={setCollected}
@@ -157,7 +161,7 @@ function Multiplayer({ id, onRoomChange: setId }: { id: string | null; onRoomCha
             {saved ? <TableButton label="Rouvrir la dernière table de cet appareil" disabled={busy} onPress={() => setId(saved)} /> : null}
           </>}
         </View>}
-        <View style={{ position: "absolute", left: 4, top: 4, width: 44, zIndex: 60 }}><TableButton label="←" accessibilityLabel={id ? "Revenir aux salons" : "Revenir à l’accueil"} symbol chrome onPress={() => { if (id) { setId(null); setInvitationId(null); } else router.replace("/"); }} /></View>
+        <View style={{ position: "absolute", left: 4, top: 4, width: 44, zIndex: 60 }}><TableButton label="←" accessibilityLabel={id ? "Revenir aux salons" : "Retour"} symbol chrome onPress={() => { if (id) { setId(null); setInvitationId(null); } else if (router.canGoBack()) router.back(); else router.replace("/"); }} /></View>
         {!room?.game && !message ? <Text style={{ position: "absolute", top: 15, left: 58, right: 58, color: t.colors.accent, fontSize: 16, fontWeight: "900" }}>{title}</Text> : null}
         <View style={{ position: "absolute", right: 4, top: 4, width: 44, zIndex: 60 }}><TableButton label="☰" accessibilityLabel="Menu Multijoueur" symbol chrome onPress={() => setDialog("menu")} /></View>
         {message ? <View testID="multiplayer-notice" pointerEvents="box-none" style={{ position: "absolute", top: room?.game ? 50 : 4, left: 58, right: 58, zIndex: 70, minHeight: 44, paddingHorizontal: 8, paddingVertical: room?.game ? 8 : 0, borderRadius: 8, backgroundColor: t.colors.surface, borderColor: t.colors.danger, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 8 }}><View pointerEvents="none" style={{ flex: 1 }}><Text numberOfLines={room?.game ? undefined : 2} accessibilityRole="alert" style={{ color: t.colors.text, fontSize: 12 }}>{message}</Text></View><TableButton label={state.error ? "Recharger" : "OK"} onPress={() => { controller?.dismissSeatError(); if (state.error) void controller?.load(); service.setError(null); setNotice(null); }} /></View> : null}
@@ -179,6 +183,7 @@ function Multiplayer({ id, onRoomChange: setId }: { id: string | null; onRoomCha
         {notice ? body(notice) : null}{service.error ? body(service.error) : null}
       </DetailDialog>
     </SafeAreaView>
+    </View>
   </SoloAppearance>;
 }
 function TurnClock({ deadline }: { deadline: string }) {

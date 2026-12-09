@@ -32,7 +32,7 @@ export default function LoginScreen() {
     finally { setRegistering(false); }
   }
   return <AccountGate publicScreen>
-    <Screen bottomInset title="Bienvenue">
+    <Screen bottomInset title="Bienvenue" navigation={false}>
       <View style={styles.row} aria-hidden={visible} accessibilityElementsHidden={visible} importantForAccessibility={visible ? "no-hide-descendants" : "auto"}>
         <View style={local.welcome}>
           {!largeText ? <ClubSignature compact={compact} /> : <Text accessibilityRole="header" style={local.title}>À la table KFFR</Text>}

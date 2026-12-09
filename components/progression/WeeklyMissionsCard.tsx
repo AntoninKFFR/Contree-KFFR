@@ -26,18 +26,30 @@ function ResetLabel({at,serverNow}: {at: string; serverNow: string}) {
 }
 export function WeeklyMissionsCard({compact = false}: {compact?: boolean}) {
   const {status,weeklySnapshot,weeklyError} = useProgression();
-  const missions = [...(weeklySnapshot?.missions ?? [])];
-  if (compact) missions.sort((a,b) => Number(a.completed)-Number(b.completed));
-  return <AppSurface className={`weekly-missions-card${compact ? " weekly-missions-card--compact" : ""}`}><h2 className="font-black text-[var(--text-primary)]">Cette semaine</h2>
+  const missions = weeklySnapshot?.missions ?? [];
+  if (compact) return <details className="club-home-missions">
+    <summary><span>Cette semaine</span>{weeklySnapshot && !weeklyError ? <small>{missions.filter(m => m.completed).length} / {missions.length} terminées</small> : null}</summary>
+    {weeklyError || !weeklySnapshot ? <p>Les missions hebdomadaires sont momentanément indisponibles.</p> : <>
+      <ul aria-label="Missions hebdomadaires">
+        {[...missions].sort((a, b) => Number(a.completed) - Number(b.completed)).map(mission => <li key={mission.key}>
+          <div className="club-home-mission-title"><h3>{weeklyMissionCopy[mission.key].title}</h3>
+            <span>{mission.completed ? "✓ Terminé" : `${mission.progress} / ${mission.target}`}</span></div>
+          <WeeklyProgressBar mission={mission} mini />
+        </li>)}
+      </ul>
+      <ResetLabel at={weeklySnapshot.nextResetAt} serverNow={weeklySnapshot.serverNow} />
+    </>}
+  </details>;
+  return <AppSurface className="weekly-missions-card"><h2 className="font-black text-[var(--text-primary)]">Cette semaine</h2>
     {status !== "ready" ? <p className="mt-3 text-sm text-[var(--text-secondary)]">Chargement des missions hebdomadaires…</p>
       : weeklyError || !weeklySnapshot ? <p className="mt-3 text-sm text-[var(--text-secondary)]">Les missions hebdomadaires sont momentanément indisponibles.</p>
-        : <><ResetLabel at={weeklySnapshot.nextResetAt} serverNow={weeklySnapshot.serverNow} /><ul aria-label="Missions hebdomadaires" className={compact ? "home-weekly-list mt-3 grid gap-3 sm:grid-cols-3" : "mt-4 grid gap-4 md:grid-cols-3"}>
-          {missions.map(m => <li key={m.key} className={compact ? "home-weekly-row min-w-0" : "min-w-0 rounded-2xl border border-[var(--border)] p-4"}>
-            <div className={`${compact ? "home-weekly-heading " : ""}flex flex-wrap items-center justify-between gap-2`}><h3 className="text-sm font-bold text-[var(--text-primary)]">{weeklyMissionCopy[m.key].title}</h3>
-              <span className={m.completed ? "text-xs font-bold text-[var(--accent)]" : "text-xs text-[var(--text-secondary)]"}>{m.completed && compact ? "✓ Terminé" : `${m.progress} / ${m.target}`}</span></div>
-            {!compact ? <p className="mt-2 text-sm text-[var(--text-secondary)]">{weeklyMissionCopy[m.key].description.replace("{target}",String(m.target))}</p> : null}
-            <div className={`${compact ? "home-weekly-track " : ""}mt-3`}><WeeklyProgressBar mission={m} mini={compact} /></div>
-            {!compact ? <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm font-bold"><span className="text-[var(--text-primary)]">+{formatXp(m.rewardXp)}</span>{m.completed ? <span className="text-[var(--accent)]">✓ Terminé</span> : null}</div> : null}
+        : <><ResetLabel at={weeklySnapshot.nextResetAt} serverNow={weeklySnapshot.serverNow} /><ul aria-label="Missions hebdomadaires" className="mt-4 grid gap-4 md:grid-cols-3">
+          {missions.map(m => <li key={m.key} className="min-w-0 rounded-2xl border border-[var(--border)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-[var(--text-primary)]">{weeklyMissionCopy[m.key].title}</h3>
+              <span className={m.completed ? "text-xs font-bold text-[var(--accent)]" : "text-xs text-[var(--text-secondary)]"}>{m.progress} / {m.target}</span></div>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">{weeklyMissionCopy[m.key].description.replace("{target}",String(m.target))}</p>
+            <div className="mt-3"><WeeklyProgressBar mission={m} /></div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm font-bold"><span className="text-[var(--text-primary)]">+{formatXp(m.rewardXp)}</span>{m.completed ? <span className="text-[var(--accent)]">✓ Terminé</span> : null}</div>
           </li>)}
         </ul></>}
   </AppSurface>;

@@ -2,7 +2,6 @@ import { tokens as t } from "@/theme/tokens";
 import { formatBidLabel, formatFinalContract } from "@/lib/solo/tableAnnouncements";
 import { SoloText as Text } from "./appearance";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Image } from "expo-image";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { tableSeatsFor } from "@/lib/solo/tableSeats";
 import { currentTrickLeaderId, playedCardKey, type CardPresentation, type TrickLayer, type PresentedTrick } from "@/lib/trickPresentation";
@@ -13,7 +12,6 @@ import { SUIT_SYMBOLS } from "@/engine/cards";
 import { getPublicRoundPoints } from "@/engine/contractProgress";
 import { playerName, teamName } from "@/engine/players";
 import type { PlayedCard, PlayerId } from "@/engine/types";
-import felt from "../../assets/club-felt.png";
 import { NativeBidding } from "./bidding";
 import { NativeHand } from "./hand";
 import { CardFace, cardLabel } from "./card-face";
@@ -69,12 +67,9 @@ export function SoloScene({ session, width, height, preferences, reduced, human,
 }) {
   const game = session.state, geometry = soloSceneGeometry(width, height, game.phase === "bidding"), seats = tableSeatsFor(game), us = game.viewerPlayerId % 2 as 0 | 1, them = (1 - us) as 0 | 1, live = getPublicRoundPoints(game);
   const contractText = game.contract ? `${formatContractLabel(game.contract)}${game.contract.status === "coinched" ? " · Coinché" : game.contract.status === "surcoinched" ? " · Surcoinché" : ""}` : "Annonces";
-  const colors = { "classic-green": "#0d5b3c", "midnight-blue": "#17345a", burgundy: "#742f3b", "dark-neutral": "#343a3a" };
   const playDelay = isPreferenceAnimationEnabled(preferences, "card-play", reduced) ? Math.min(240, policy.delayMs) : 0;
   const obscured = resultVisible ?? (game.phase === "finished" || game.phase === "game-over");
-  return <View testID="solo-card-table" aria-hidden={obscured} accessibilityElementsHidden={obscured} importantForAccessibility={obscured ? "no-hide-descendants" : "auto"} pointerEvents={obscured ? "none" : "auto"} style={{ flex: 1, overflow: "hidden", backgroundColor: colors[preferences.visual.tableTheme] }}>
-    {preferences.visual.tableTheme === "classic-green" ? <Image source={felt} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : null}
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: preferences.visual.tableTheme === "classic-green" ? "transparent" : "#00000020" }]} />
+  return <View testID="solo-card-table" aria-hidden={obscured} accessibilityElementsHidden={obscured} importantForAccessibility={obscured ? "no-hide-descendants" : "auto"} pointerEvents={obscured ? "none" : "auto"} style={{ flex: 1, overflow: "hidden" }}>
     {layers.map((layer, i) => {
       const collecting = layer.kind === "completed" && presented && policy.autoCollect && policy.delayMs > 0 && isPreferenceAnimationEnabled(preferences, "trick", reduced);
       const winner = presented ? (presented.trick.winnerId - game.viewerPlayerId + 4) % 4 : undefined;

@@ -10,7 +10,7 @@ export function AccountGate({ children, publicScreen = false, bottomInset = fals
   const account = useAccount();
   const { largeText } = useGameLayout();
   if (account.configured && !account.loading && !account.signOutRequired && (publicScreen || account.session)) return children;
-  return <Screen bottomInset={publicScreen || bottomInset} title="Mon compte">
+  return <Screen bottomInset={publicScreen || bottomInset} title="Mon compte" navigation={false}>
     <View testID="game-panel" style={[styles.panel, { alignSelf: "center", width: "100%", maxWidth: 760 }, largeText && { flexDirection: "row", alignItems: "center" }]}>
       <View style={[{ gap: 10 }, largeText && { flex: 1 }]}>
         {!account.configured ? <>

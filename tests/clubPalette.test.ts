@@ -32,6 +32,6 @@ describe("validated Club B1 cross-platform contract", () => {
     expect(css).toContain("background-color: #244636");
     for (const part of ["50% 46%", "20% 16%", "80% 76%", "transparent 0 2px", "transparent 0 3px", "linear-gradient(160deg, #244636, #172d22)", "transparent 48%, rgba(0,0,0,.23) 100%"])
       expect(css).toContain(part);
-    expect(readFileSync("apps/mobile/src/solo/scene.tsx", "utf8")).toContain('"../../assets/club-felt.png"');
+    expect(readFileSync("apps/mobile/src/components/table-art.tsx", "utf8")).toContain('"../../assets/club-felt.png"');
   });
 });

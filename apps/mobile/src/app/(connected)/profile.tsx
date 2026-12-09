@@ -2,58 +2,75 @@ import { StyleSheet, View } from "react-native";
 import { ClubText as Text } from "@/components/club-text";
 import { useAccount } from "@/auth/AccountProvider";
 import { AccountGate } from "@/components/AccountGate";
-import { Button, ErrorMessage, Screen, styles, Username, useGameLayout } from "@/components/ui";
+import { Button, ErrorMessage, Screen, Username, styles, useGameLayout } from "@/components/ui";
 import { useRouter } from "expo-router";
-import { ProfileOverview } from "@/club/profile-overview";
-import { tokens } from "@/theme/tokens";
+import { getMyRatingSummary } from "@/lib/rating/queries";
+import { getMyProgression } from "@/lib/progression/queries";
+import { useClubResource } from "@/club/resource";
+import { tokens as t } from "@/theme/tokens";
+
+const number = new Intl.NumberFormat("fr-FR");
 
 export default function ProfileScreen() {
+  return <AccountGate bottomInset><Profile /></AccountGate>;
+}
+
+function Profile() {
   const account = useAccount();
   const router = useRouter();
   const { largeText } = useGameLayout();
-  return <AccountGate bottomInset>
-    <Screen bottomInset title="Mon profil" back>
-      {!largeText ? <View style={{ flex: 1, minHeight: 0, gap: 8 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ flex: 1, minWidth: 0 }}><Username username={account.username} /></View>
-          <Button label="Stats" accessibilityLabel="Statistiques détaillées" secondary onPress={() => router.push("/stats")} />
-          <Button label="Progression" secondary onPress={() => router.push("/progression")} />
-          <Button label="Compte" secondary onPress={() => router.push("/account")} />
-        </View>
-        <ProfileOverview />
-        {account.error ? <ErrorMessage message={account.error} /> : null}
-        <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
-          <Button label="Actualiser le profil" secondary onPress={account.reload} disabled={account.submitting} />
-          <Button label="Paramètres" secondary onPress={() => router.push("/settings")} />
-          <Button label={account.submitting ? "Déconnexion…" : "Se déconnecter"} secondary onPress={account.signOut} disabled={account.submitting} />
-        </View>
-      </View> : <View style={styles.row}>
-        <View testID="game-panel" style={styles.panel}>
-          <View style={local.identity}>
-            {!largeText ? <View style={local.avatar} accessible={false}><Text style={local.initial}>{Array.from(account.username?.trim() || "♠")[0].toLocaleUpperCase("fr")}</Text></View> : null}
-            <View style={local.name}>
-              {!largeText ? <Text style={local.eyebrow}>JOUEUR KFFR</Text> : null}
-              <Username username={account.username} />
-            </View>
-          </View>
-          {!largeText ? <View style={{ flexDirection: "row", gap: 8 }}><Button label="Stats" accessibilityLabel="Statistiques détaillées" secondary onPress={() => router.push("/stats")} /><Button label="Progression" secondary onPress={() => router.push("/progression")} /></View> : null}
-          <Button label={largeText ? "Actualiser" : "Actualiser le profil"} accessibilityLabel="Actualiser le profil" secondary onPress={account.reload} disabled={account.submitting} />
-        </View>
-        <View testID="game-panel" style={styles.panel}>
-          {!largeText ? <Text accessibilityRole="header" style={styles.heading}>Ma session</Text> : null}
+  const progression = useClubResource(getMyProgression);
+  const rating = useClubResource(getMyRatingSummary);
+  const progress = progression.data;
+  const elo = rating.data;
+
+  function retry() {
+    if (progression.error) progression.refresh();
+    if (rating.error) rating.refresh();
+    if (account.error) account.reload();
+  }
+
+  return <Screen bottomInset title="Mon profil" back>
+    <View testID="game-panel" style={local.panel}>
+      <View style={local.row}>
+        <View style={local.name}><Username username={account.username} /></View>
+        <Button label={largeText ? "Modifier" : "Modifier le pseudo"} accessibilityLabel="Modifier le pseudo" secondary onPress={() => router.navigate("/account")} />
+      </View>
+      <View style={local.metrics}>
+        <Metric label="Niveau" value={progress ? number.format(progress.level) : "—"} />
+        <Metric label="XP total" value={progress ? number.format(progress.totalXp) : "—"} />
+        <Metric label="Elo" value={elo ? number.format(elo.rating) : "—"} />
+        <Metric label="Parties Elo" value={elo ? number.format(elo.ratedGames) : "—"} />
+        <Metric label="Victoires" value={elo ? number.format(elo.wins) : "—"} />
+      </View>
+      <View style={local.row}>
+        <View style={local.name}>
           {account.error ? <ErrorMessage message={account.error} />
-            : !largeText ? <Text style={styles.body}>Déconnexion sur cet appareil uniquement.</Text> : null}
-          <Button label="Paramètres" secondary onPress={() => router.push("/settings")} />
-          <Button label={account.submitting ? "Déconnexion…" : "Se déconnecter"} secondary onPress={account.signOut} disabled={account.submitting} />
+            : <Text style={styles.hint} accessibilityLiveRegion="polite">
+              {rating.error || progression.error ? "Données indisponibles"
+                : rating.loading || progression.loading ? "Chargement…"
+                : elo?.isRanked ? `#${number.format(elo.position!)} · ${elo.rank}`
+                : elo ? `${elo.placementGames} / 5 parties de placement` : null}
+            </Text>}
         </View>
-      </View>}
-    </Screen>
-  </AccountGate>;
+        {account.error || rating.error || progression.error ? <Button label="Réessayer" secondary onPress={retry} disabled={account.submitting} /> : null}
+        <Button label={account.submitting ? "Déconnexion…" : "Se déconnecter"} secondary onPress={account.signOut} disabled={account.submitting} />
+      </View>
+    </View>
+  </Screen>;
 }
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return <View style={local.metric}>
+    <Text style={styles.hint}>{label}</Text>
+    <Text style={styles.heading}>{value}</Text>
+  </View>;
+}
+
 const local = StyleSheet.create({
-  identity: { flexDirection: "row", alignItems: "center", gap: tokens.spacing.sm },
-  name: { flex: 1, minWidth: 0, gap: tokens.spacing.xxs },
-  eyebrow: { ...tokens.type.eyebrow, color: tokens.colors.muted },
-  avatar: { width: 52, height: 52, borderRadius: tokens.radius.round, borderWidth: 1, borderColor: tokens.colors.accent, backgroundColor: tokens.colors.inset, boxShadow: tokens.shadow.panel, alignItems: "center", justifyContent: "center" },
-  initial: { ...tokens.type.heading, color: tokens.colors.accent },
+  panel: { flex: 1, minHeight: 0, width: "100%", maxWidth: 720, alignSelf: "center", justifyContent: "space-evenly", gap: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  name: { flex: 1, minWidth: 0 },
+  metrics: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8, paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.colors.border },
+  metric: { minWidth: 48, gap: 2 },
 });

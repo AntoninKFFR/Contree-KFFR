@@ -20,11 +20,11 @@ export function Brand({ placement = "header" }: { placement?: "header" | "table"
     <Text style={{ color: tokens.colors.text, fontSize: placement === "table" ? 28 : 19, fontWeight: "700" }}>KFFR</Text>
   </View>;
 }
-export function Screen({ children, bottomInset = false, title = "KFFR Contrée", back = false, profileLink = false, minimalHeader = false, headerAction }: {
-  children: ReactNode; bottomInset?: boolean; title?: string; back?: boolean; profileLink?: boolean; minimalHeader?: boolean; headerAction?: ReactNode;
+export function Screen({ children, bottomInset = false, title = "KFFR Contrée", back = false, profileLink = false, minimalHeader = false, headerAction, navigation = true }: {
+  children: ReactNode; bottomInset?: boolean; title?: string; back?: boolean; profileLink?: boolean; minimalHeader?: boolean; headerAction?: ReactNode; navigation?: boolean;
 }) {
   const theme = useClubTheme();
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
   const router = useRouter();
   const [menu, showMenu] = useState(false);
   const [focusedLink, setFocusedLink] = useState<"back" | "profile" | null>(null);
@@ -32,22 +32,23 @@ export function Screen({ children, bottomInset = false, title = "KFFR Contrée",
     <SafeAreaView testID="game-screen" style={styles.screen} edges={bottomInset ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}>
       <View testID="game-header" style={styles.header}>
         <View style={styles.headerSide}>
-          {back ? <Link href="/" replace asChild><Pressable accessibilityRole="link" accessibilityLabel="Retour à l’accueil" onFocus={() => setFocusedLink("back")} onBlur={() => setFocusedLink(null)} style={StyleSheet.flatten([styles.headerButton, focusedLink === "back" && tokens.focus])}><Text style={styles.headerLink}>‹ Accueil</Text></Pressable></Link>
+          {back ? <Pressable accessibilityRole="button" accessibilityLabel="Retour" onPress={() => router.canGoBack() ? router.back() : router.replace("/")} onFocus={() => setFocusedLink("back")} onBlur={() => setFocusedLink(null)} style={[styles.headerButton, focusedLink === "back" && tokens.focus]}><Text style={styles.headerLink}>‹ Retour</Text></Pressable>
             : minimalHeader ? <Brand /> : <Text style={styles.headerTitle}>{title}</Text>}
         </View>
-        {!minimalHeader ? fontScale <= 1.3 ? <Brand /> : null : <View style={{ flexDirection: "row", gap: 12 }}>
-          {(fontScale > 1.3 ? [] : width < 740 ? [["Accueil", "/"]] as const : [ ["Accueil", "/"], ["Classement", "/leaderboard"], ["Amis", "/friends"] ] as const).map(([label, path]) => <Pressable key={path} accessibilityRole="link" onPress={() => router.push(path)} style={styles.headerButton}><Text style={{ ...tokens.type.caption, color: tokens.colors.muted }}>{label}</Text></Pressable>)}
-        </View>}
+        {!minimalHeader && fontScale <= 1.3 ? <Brand /> : null}
         <View style={[styles.headerSide, styles.headerRight]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><Pressable accessibilityRole="button" accessibilityLabel={theme.theme === "dark" ? "Passer au thème clair" : "Passer au thème sombre"} onPress={() => theme.setTheme(theme.theme === "dark" ? "light" : "dark")} style={styles.headerButton}><Text style={styles.headerLink}>{theme.theme === "dark" ? "☼" : "☾"}</Text></Pressable>
           {profileLink ? <Link href="/profile" asChild><Pressable accessibilityRole="link" accessibilityLabel="Voir mon profil" onFocus={() => setFocusedLink("profile")} onBlur={() => setFocusedLink(null)} style={StyleSheet.flatten([styles.headerButton, focusedLink === "profile" && tokens.focus])}><Text style={styles.headerLink}>Profil ›</Text></Pressable></Link>
             : headerAction ?? (back ? <Text accessibilityRole="header" style={styles.headerTitle}>{title}</Text> : null)}
-          <Pressable accessibilityRole="button" accessibilityLabel="Menu KFFR" onPress={() => showMenu(true)} style={styles.headerButton}><Text style={styles.headerLink}>☰</Text></Pressable>
+          {navigation ? <Pressable accessibilityRole="button" accessibilityLabel="Menu KFFR" onPress={() => showMenu(true)} style={styles.headerButton}><Text style={styles.headerLink}>☰</Text></Pressable> : null}
           </View>
         </View>
       </View>
-      <DetailDialog visible={menu} title="Menu KFFR" onClose={() => showMenu(false)}>
-        {([ ["Profil", "/profile"], ["Mon compte", "/account"], ["Statistiques", "/stats"], ["Classement", "/leaderboard"], ["Amis", "/friends"], ["Historique", "/history"], ["Progression", "/progression"], ["Entraînement", "/training"], ["Règles", "/rules"], ["Paramètres", "/settings"] ] as const).map(([label, path]) => <Button key={path} label={label} secondary onPress={() => { showMenu(false); router.push(path); }} />)}
+      <DetailDialog visible={menu} title="Menu KFFR" onClose={() => showMenu(false)} compact>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {([["Profil", "/profile"], ["Classement", "/leaderboard"], ["Règles", "/rules"], ["Paramètres", "/settings"]] as const).map(([label, path]) =>
+            <View key={path} style={{ flexBasis: "47%", flexGrow: 1 }}><Button label={label} secondary onPress={() => { showMenu(false); router.navigate(path); }} /></View>)}
+        </View>
       </DetailDialog>
       <KeyboardAvoidingView testID="game-content" style={styles.content} behavior={Platform.OS === "ios" ? "padding" : undefined}>{children}</KeyboardAvoidingView>
     </SafeAreaView>
@@ -73,19 +74,20 @@ export function Button({ label, onPress, disabled = false, secondary = false, ac
 }
 
 /** Landscape modal with explicit pages; no screen or modal scroll containers. */
-export function DetailDialog({ visible, title, onClose, children, reduceMotion = false }: { visible: boolean; title: string; onClose: () => void; children: ReactNode; reduceMotion?: boolean }) {
+export function DetailDialog({ visible, title, onClose, children, reduceMotion = false, compact = false }: { visible: boolean; title: string; onClose: () => void; children: ReactNode; reduceMotion?: boolean; compact?: boolean }) {
   const reducedMotion = useMotionPreference() || reduceMotion;
   return <Modal visible={visible} transparent animationType={reducedMotion ? "none" : "fade"} presentationStyle="overFullScreen"
     supportedOrientations={["landscape-left", "landscape-right"]} onRequestClose={onClose}>
     <WindowGuard>
       <SafeAreaView style={styles.modalSafe} edges={["top", "bottom", "left", "right"]}>
         <KeyboardAvoidingView style={styles.modalKeyboard} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <View style={styles.dialog} accessibilityViewIsModal>
+          <View style={[styles.dialog, compact ? styles.compactDialog : styles.pagedDialog]} accessibilityViewIsModal>
             <View style={styles.dialogHeader}>
               <Text accessibilityRole="header" style={[styles.heading, { flex: 1 }]}>{title}</Text>
               <Button label="Fermer" secondary onPress={onClose} />
             </View>
-            <PageFlow testID="dialog-pages" contentContainerStyle={styles.dialogContent}>{children}</PageFlow>
+            {compact ? <View testID="dialog-content" style={[styles.dialogContent, { paddingVertical: tokens.spacing.sm }]}>{children}</View>
+              : <PageFlow testID="dialog-pages" contentContainerStyle={styles.dialogContent}>{children}</PageFlow>}
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -154,7 +156,9 @@ export const styles = StyleSheet.create({
   error: { ...tokens.type.caption, color: tokens.colors.danger },
   modalSafe: { flex: 1, backgroundColor: tokens.colors.scrim, padding: tokens.spacing.xs },
   modalKeyboard: { flex: 1, justifyContent: "center", alignItems: "center" },
-  dialog: { width: "100%", maxWidth: 720, flex: 1, minHeight: 0, borderRadius: tokens.radius.lg, borderCurve: "continuous", backgroundColor: tokens.colors.surface, borderWidth: 1, borderColor: tokens.colors.border, boxShadow: tokens.shadow.panel },
+  dialog: { width: "100%", maxWidth: 720, minHeight: 0, borderRadius: tokens.radius.lg, borderCurve: "continuous", backgroundColor: tokens.colors.surface, borderWidth: 1, borderColor: tokens.colors.border, boxShadow: tokens.shadow.panel },
+  pagedDialog: { flex: 1 },
+  compactDialog: { maxWidth: 480 },
   dialogHeader: { flexDirection: "row", alignItems: "center", padding: tokens.spacing.xs, paddingLeft: tokens.spacing.md, gap: tokens.spacing.sm, borderBottomWidth: 1, borderColor: tokens.colors.hairline },
   dialogContent: { paddingHorizontal: tokens.spacing.sm, paddingVertical: 4, gap: tokens.spacing.xs },
 });

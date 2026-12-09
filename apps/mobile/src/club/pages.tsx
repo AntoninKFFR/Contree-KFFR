@@ -44,7 +44,7 @@ export function LeaderboardScreen() {
   const resource = useClubResource(async client => ({ entries: await getRatingLeaderboard(client, { limit: count + 1, offset: page * count }), me: await getMyRatingSummary(client) }), `${page}:${count}`);
   return <ClubPage title="Classement"><View style={{ flex: 1, minHeight: 0, gap: 4 }}>
     <Text style={styles.heading}>Classement Elo</Text><Text style={styles.hint}>{resource.data?.me.isRanked ? `Ta position : #${resource.data.me.position} · ${resource.data.me.rating} Elo` : "Contrée classique · 5 parties de placement"}</Text>
-    <DataState resource={resource} /><View style={{ flex: 1, minHeight: 0 }}>{resource.data?.entries.slice(0, count).map(entry => <View key={entry.position} style={{ flexDirection: "row", minHeight: 44, alignItems: "center", gap: 12, borderBottomWidth: 1, borderColor: t.colors.border }}>
+    <DataState resource={resource} /><View style={{ flex: 1, minHeight: 0 }}>{resource.data?.entries.slice(0, count).map(entry => <View key={entry.username} style={{ flexDirection: "row", minHeight: 44, alignItems: "center", gap: 12, borderBottomWidth: 1, borderColor: t.colors.border }}>
       <Text style={[styles.hint, { width: 32 }]}>#{entry.position}</Text><Text style={[styles.body, { flex: 1 }]}>{entry.username}</Text><Text style={styles.hint}>{entry.rank}</Text><Text style={{ ...t.type.label, color: t.colors.text, minWidth: 60, textAlign: "right" }}>{entry.rating}</Text>
     </View>)}{resource.data?.entries.length === 0 ? <Text style={styles.body}>Aucun joueur classé pour le moment.</Text> : null}</View>
     <Pager page={page} onChange={change} next={(resource.data?.entries.length ?? 0) > count} />
@@ -95,7 +95,7 @@ export function RulesScreen() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><Button label="‹ Chapitre" secondary disabled={chapter === 0} onPress={() => { choose(chapter - 1); turn(0); }} /><Text style={[styles.heading, { flex: 1, textAlign: "center" }]}>{section.title}</Text><Button label="Chapitre ›" secondary disabled={chapter === sections.length - 1} onPress={() => { choose(chapter + 1); turn(0); }} /></View>
       <View style={{ flex: 1, justifyContent: "center", gap: 8 }}><Text style={styles.body}>{paragraphs[Math.min(index, paragraphs.length - 1)]}</Text>{tab === "Conventions" ? <Text style={styles.hint}>Doctrine KFFR Advanced Rules V4.1</Text> : null}</View>
       <Pager page={index} onChange={turn} next={index < paragraphs.length - 1} />
-    </View>}{tab === "Conventions" ? <Button label="S’entraîner aux annonces" secondary onPress={() => router.push("/training")} /> : null}
+    </View>}{tab === "Conventions" ? <Button label="S’entraîner aux annonces" secondary onPress={() => router.navigate({ pathname: "/training/[axis]", params: { axis: "bidding", level: "1" } })} /> : null}
   </ClubPage>;
 }
 export function StatsScreen() {

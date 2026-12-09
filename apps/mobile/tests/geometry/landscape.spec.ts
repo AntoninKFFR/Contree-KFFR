@@ -74,7 +74,7 @@ for (const size of sizes) {
         await expect(page.getByTestId("game-navigation")).toHaveCount(0);
         await expect(page.getByLabel("Pseudo KFFR : Antonin KFFR")).toBeVisible();
         await geometry(page, true);
-        await reveal(page, page.getByRole("link", { includeHidden: true, name: "Retour à l’accueil" })); await page.getByRole("link", { name: "Retour à l’accueil" }).click();
+        await page.getByRole("button", { name: "Retour", exact: true }).click();
         await geometry(page, "home");
       }
       await page.screenshot({ path: info.outputPath(screen + ".png") });

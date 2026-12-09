@@ -39,7 +39,7 @@ describe("KFFR branding", () => {
     const homeSource = readFileSync("app/page.tsx", "utf8");
     const shellSource = readFileSync("components/ui/AppShell.tsx", "utf8");
 
-    expect(markup.match(/club-home-mode/g)).toHaveLength(4);
+    expect(markup.match(/<article class="club-home-mode(?: |")/g)).toHaveLength(3);
     expect(markup).toContain("Mon classement");
     expect(markup).not.toMatch(/[♣♦♠♥]/);
     expect(homeSource).not.toMatch(/radial-gradient|blur-3xl|drop-shadow/);

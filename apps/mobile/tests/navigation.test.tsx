@@ -12,6 +12,8 @@ import Login from "../src/app/login";
 import ConnectedLayout from "../src/app/(connected)/_layout";
 import Home from "../src/app/(connected)/index";
 import Profile from "../src/app/(connected)/profile";
+import Account from "../src/app/(connected)/account";
+import Rules from "../src/app/(connected)/rules";
 import Multiplayer from "../src/app/(connected)/multiplayer";
 import Solo from "../src/app/(connected)/solo";
 import { soloFixture, SESSION_ID, START_KEY } from "./solo-fixtures";
@@ -112,7 +114,7 @@ beforeEach(() => {
   });
 });
 afterEach(async () => { await rendered?.unmount(); await cleanup(); jest.restoreAllMocks(); jest.useRealTimers(); });
-const routes = { _layout: RootLayout, login: Login, "(connected)/_layout": ConnectedLayout, "(connected)/index": Home, "(connected)/profile": Profile, "(connected)/solo": Solo, "(connected)/multiplayer": Multiplayer, "(connected)/training/_layout": TrainingLayout, "(connected)/training/index": TrainingHub, "(connected)/training/[axis]": TrainingExercise };
+const routes = { _layout: RootLayout, login: Login, "(connected)/_layout": ConnectedLayout, "(connected)/index": Home, "(connected)/profile": Profile, "(connected)/account": Account, "(connected)/rules": Rules, "(connected)/solo": Solo, "(connected)/multiplayer": Multiplayer, "(connected)/training/_layout": TrainingLayout, "(connected)/training/index": TrainingHub, "(connected)/training/[axis]": TrainingExercise };
 async function flush() { await act(async () => { await jest.advanceTimersByTimeAsync(50); }); }
 async function revealTestId(id: string) {
   for (let i = 0; i < 30 && !screen.queryByTestId(id); i++) {
@@ -127,6 +129,26 @@ async function open(url = "/") { rendered = await renderRouter(routes, { initial
 async function openProfile() { await fireEvent.press(screen.getByRole("link", { name: "Voir mon profil" })); await flush(); }
 
 describe("native navigation with the shared account controller", () => {
+  test("profile edit and menu destinations return to the previous native screen", async () => {
+    fixture();
+    await open();
+    await openProfile();
+    expect(rendered.getPathname()).toBe("/profile");
+    await fireEvent.press(screen.getByRole("button", { name: "Modifier le pseudo" }));
+    await flush();
+    expect(rendered.getPathname()).toBe("/account");
+    await fireEvent.press(screen.getByRole("button", { name: /^Retour$/ }));
+    await flush();
+    expect(rendered.getPathname()).toBe("/profile");
+    await fireEvent.press(screen.getByRole("button", { name: "Menu KFFR" }));
+    await flush();
+    await fireEvent.press(screen.getByRole("button", { name: /^Règles$/ }));
+    await flush();
+    expect(rendered.getPathname()).toBe("/rules");
+    await fireEvent.press(screen.getByRole("button", { name: /^Retour$/ }));
+    await flush();
+    expect(rendered.getPathname()).toBe("/profile");
+  });
   test.each(["success", "requiresSync", "conflict", "wrong-ack", "http-error", "background"])("native seat touch confirms the actual player or a visible refusal: %s", async (scenario) => {
     jest.useFakeTimers();
     jest.spyOn(console, "debug").mockImplementation(() => {});
@@ -353,13 +375,13 @@ describe("native navigation with the shared account controller", () => {
     await flush();
     expect(rendered.getPathname()).toBe("/profile");
     expect(screen.queryByTestId("game-navigation")).toBeNull();
-    await fireEvent.press(screen.getByRole("link", { name: "Retour à l’accueil" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Retour$/ }));
     await flush();
     expect(rendered.getPathname()).toBe("/");
     await openProfile();
     expect(screen.queryByLabelText("Onglet Accueil")).toBeNull();
     expect(screen.queryByLabelText("Onglet Profil")).toBeNull();
-    await fireEvent.press(screen.getByRole("link", { name: "Retour à l’accueil" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Retour$/ }));
     await flush();
     expect(rendered.getPathname()).toBe("/");
     expect(f.client.auth.onAuthStateChange).toHaveBeenCalledTimes(1);
@@ -459,7 +481,7 @@ describe("native navigation with the shared account controller", () => {
     expect(screen.getByText("Pseudo indisponible")).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("Impossible de charger ton pseudo. Réessaie.");
     f.profile.mockResolvedValue({ data: { username: "Alice KFFR" }, error: null });
-    await fireEvent.press(screen.getByRole("button", { name: "Actualiser le profil" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Réessayer$/ }));
     await flush();
     expect(rendered.getPathname()).toBe("/profile");
     expect(screen.getByLabelText("Pseudo KFFR : Alice KFFR")).toBeVisible();
@@ -478,7 +500,8 @@ describe("native navigation with the shared account controller", () => {
     await open(); await openProfile();
     let finish!: (result: { data: { username: string }; error: null }) => void;
     f.profile.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
-    await fireEvent.press(screen.getByRole("button", { name: "Actualiser le profil" }));
+    await act(() => lifecycle("background"));
+    await act(() => lifecycle("active"));
     await flush();
     expect(screen.queryByText("Alice KFFR")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Déconnecter cet appareil" }));
