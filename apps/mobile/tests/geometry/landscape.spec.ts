@@ -91,7 +91,7 @@ for (const size of sizes) {
   }
   test("long username and modal at " + size.width, async ({ page }, info) => {
     await page.setViewportSize(size);
-    for (const [index, username] of ["Un très long pseudo KFFR qui reste intégralement lisible", "WWWWWWWWWWWWWWWWWWWWWW"].entries()) {
+    for (const [index, username] of ["Un très long pseudo KFFR qui reste intégralement lisible", "W".repeat(36)].entries()) {
       await page.goto("/?screen=profile&username=" + encodeURIComponent(username));
       await geometry(page, true);
       await reveal(page, page.getByRole("button", { includeHidden: true, name: "Voir mon pseudo" })); await page.getByRole("button", { name: "Voir mon pseudo" }).click();

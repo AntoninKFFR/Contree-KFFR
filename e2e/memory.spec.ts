@@ -23,7 +23,7 @@ async function preload(page: Page) {
 test("@smoke memory hub exposes all four axes", async ({ page }) => {
   const monitor = monitorBrowserErrors(page);
   await page.goto("/training");
-  await expect(page.getByText("Mémoriser", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mémoriser", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Compter son tas" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Compter son tas en mode Débutant" })).toBeVisible();
   for (const label of ["Cartes maîtresses", "Maîtresses en main", "Cartes tombées", "Mémoire d’un pli"]) {
