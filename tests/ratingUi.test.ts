@@ -16,7 +16,7 @@ const card = (summary: RatingSummary) => renderToStaticMarkup(React.createElemen
 const noop = () => undefined;
 const board = (entries: React.ComponentProps<typeof LeaderboardView>["entries"], page = 0, hasNext = false) =>
   renderToStaticMarkup(React.createElement(LeaderboardView, {
-    state: "ready", entries, page, hasNext, onNext: noop, onPrevious: noop, onRetry: noop,
+    state: "ready", entries, page, hasNext, username: "Alice", filtered: false, onNext: noop, onPrevious: noop, onRetry: noop,
   }));
 
 describe("rating UI", () => {
@@ -46,7 +46,7 @@ describe("rating UI", () => {
     expect(html).toContain('aria-valuenow="12"');
     expect(html).toContain("Mise à jour du classement en cours");
     expect(html).toContain('role="status"');
-    expect(html).toContain('%2Franks%2Fsait-jouer.png');
+    expect(html).toContain('data-rank-family="sait-jouer"');
   });
 
   it("keeps true Elo for a player without a public username", () => {
@@ -66,11 +66,12 @@ describe("rating UI", () => {
     ]);
     expect(html.match(/#1/g)).toHaveLength(2);
     expect(html.match(/#2/g)).toHaveLength(1);
+    expect(html.match(/data-personal-rank="true"/g)).toHaveLength(1);
     expect(html).not.toContain("user_id");
     expect(html).not.toContain("email");
     expect(html).not.toContain("Victoires");
-    expect(html).toContain('%2Franks%2Fcapot-de-capi.png');
-    expect(html).toContain('%2Franks%2Fsait-jouer.png');
+    expect(html).toContain('data-rank-family="capot-de-capi"');
+    expect(html).toContain('data-rank-family="sait-jouer"');
   });
 
   it("shows empty state and usable pagination controls", () => {

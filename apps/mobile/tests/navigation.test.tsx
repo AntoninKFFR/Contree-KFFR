@@ -12,6 +12,8 @@ import Login from "../src/app/login";
 import ConnectedLayout from "../src/app/(connected)/_layout";
 import Home from "../src/app/(connected)/index";
 import Profile from "../src/app/(connected)/profile";
+import Account from "../src/app/(connected)/account";
+import Rules from "../src/app/(connected)/rules";
 import Multiplayer from "../src/app/(connected)/multiplayer";
 import Solo from "../src/app/(connected)/solo";
 import { soloFixture, SESSION_ID, START_KEY } from "./solo-fixtures";
@@ -112,13 +114,41 @@ beforeEach(() => {
   });
 });
 afterEach(async () => { await rendered?.unmount(); await cleanup(); jest.restoreAllMocks(); jest.useRealTimers(); });
-const routes = { _layout: RootLayout, login: Login, "(connected)/_layout": ConnectedLayout, "(connected)/index": Home, "(connected)/profile": Profile, "(connected)/solo": Solo, "(connected)/multiplayer": Multiplayer, "(connected)/training/_layout": TrainingLayout, "(connected)/training/index": TrainingHub, "(connected)/training/[axis]": TrainingExercise };
+const routes = { _layout: RootLayout, login: Login, "(connected)/_layout": ConnectedLayout, "(connected)/index": Home, "(connected)/profile": Profile, "(connected)/account": Account, "(connected)/rules": Rules, "(connected)/solo": Solo, "(connected)/multiplayer": Multiplayer, "(connected)/training/_layout": TrainingLayout, "(connected)/training/index": TrainingHub, "(connected)/training/[axis]": TrainingExercise };
 async function flush() { await act(async () => { await jest.advanceTimersByTimeAsync(50); }); }
+async function revealTestId(id: string) {
+  for (let i = 0; i < 30 && !screen.queryByTestId(id); i++) {
+    const next = screen.queryAllByRole("button", { name: "Suivant" }).filter(b => !b.props.accessibilityState?.disabled).at(-1);
+    if (!next) break;
+    await fireEvent.press(next); await flush();
+  }
+  expect(screen.getByTestId(id)).toBeVisible();
+}
 let rendered: Awaited<ReturnType<typeof renderRouter>>;
 async function open(url = "/") { rendered = await renderRouter(routes, { initialUrl: url }); await flush(); return rendered; }
 async function openProfile() { await fireEvent.press(screen.getByRole("link", { name: "Voir mon profil" })); await flush(); }
 
 describe("native navigation with the shared account controller", () => {
+  test("profile edit and menu destinations return to the previous native screen", async () => {
+    fixture();
+    await open();
+    await openProfile();
+    expect(rendered.getPathname()).toBe("/profile");
+    await fireEvent.press(screen.getByRole("button", { name: "Modifier le pseudo" }));
+    await flush();
+    expect(rendered.getPathname()).toBe("/account");
+    await fireEvent.press(screen.getByRole("button", { name: /^Retour$/ }));
+    await flush();
+    expect(rendered.getPathname()).toBe("/profile");
+    await fireEvent.press(screen.getByRole("button", { name: "Menu KFFR" }));
+    await flush();
+    await fireEvent.press(screen.getByRole("button", { name: /^Règles$/ }));
+    await flush();
+    expect(rendered.getPathname()).toBe("/rules");
+    await fireEvent.press(screen.getByRole("button", { name: /^Retour$/ }));
+    await flush();
+    expect(rendered.getPathname()).toBe("/profile");
+  });
   test.each(["success", "requiresSync", "conflict", "wrong-ack", "http-error", "background"])("native seat touch confirms the actual player or a visible refusal: %s", async (scenario) => {
     jest.useFakeTimers();
     jest.spyOn(console, "debug").mockImplementation(() => {});
@@ -286,7 +316,7 @@ describe("native navigation with the shared account controller", () => {
     expect(f.client.auth.onAuthStateChange).toHaveBeenCalledTimes(1);
   });
 
-  test("principal screens never scroll, while keyboard entry scrolls in its separate modal", async () => {
+  test("principal screens and keyboard dialogs never scroll", async () => {
     const f = fixture();
     await open();
     expect(screen.container.queryAll((element) => /ScrollView$/.test(element.type))).toHaveLength(0);
@@ -295,7 +325,7 @@ describe("native navigation with the shared account controller", () => {
     await act(() => f.emit(null)); await flush();
     expect(screen.container.queryAll((element) => /ScrollView$/.test(element.type))).toHaveLength(0);
     await fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
-    expect(screen.getByTestId("secondary-scroll")).toBeVisible();
+    expect(screen.getByTestId("dialog-pages")).toBeVisible();
     await fireEvent.changeText(screen.getByLabelText("Mot de passe"), "test-only");
     await fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
     await fireEvent.press(screen.getByRole("button", { name: "Se connecter" }));
@@ -345,13 +375,13 @@ describe("native navigation with the shared account controller", () => {
     await flush();
     expect(rendered.getPathname()).toBe("/profile");
     expect(screen.queryByTestId("game-navigation")).toBeNull();
-    await fireEvent.press(screen.getByRole("link", { name: "Retour à l’accueil" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Retour$/ }));
     await flush();
     expect(rendered.getPathname()).toBe("/");
     await openProfile();
     expect(screen.queryByLabelText("Onglet Accueil")).toBeNull();
     expect(screen.queryByLabelText("Onglet Profil")).toBeNull();
-    await fireEvent.press(screen.getByRole("link", { name: "Retour à l’accueil" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Retour$/ }));
     await flush();
     expect(rendered.getPathname()).toBe("/");
     expect(f.client.auth.onAuthStateChange).toHaveBeenCalledTimes(1);
@@ -451,7 +481,7 @@ describe("native navigation with the shared account controller", () => {
     expect(screen.getByText("Pseudo indisponible")).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("Impossible de charger ton pseudo. Réessaie.");
     f.profile.mockResolvedValue({ data: { username: "Alice KFFR" }, error: null });
-    await fireEvent.press(screen.getByRole("button", { name: "Actualiser le profil" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Réessayer$/ }));
     await flush();
     expect(rendered.getPathname()).toBe("/profile");
     expect(screen.getByLabelText("Pseudo KFFR : Alice KFFR")).toBeVisible();
@@ -470,7 +500,8 @@ describe("native navigation with the shared account controller", () => {
     await open(); await openProfile();
     let finish!: (result: { data: { username: string }; error: null }) => void;
     f.profile.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
-    await fireEvent.press(screen.getByRole("button", { name: "Actualiser le profil" }));
+    await act(() => lifecycle("background"));
+    await act(() => lifecycle("active"));
     await flush();
     expect(screen.queryByText("Alice KFFR")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Déconnecter cet appareil" }));
@@ -503,7 +534,7 @@ describe("native navigation with the shared account controller", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Menu Partie" }));
     // A raw whitespace child renders on web but causes an actual iOS native
     // "Text strings must be rendered within a <Text>" error in the menu.
-    for (const scroll of screen.getAllByTestId("secondary-scroll")) {
+    for (const scroll of screen.getAllByTestId("dialog-pages")) {
       expect(scroll.children.filter((child) => typeof child === "string")).toEqual([]);
     }
     await fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
@@ -549,7 +580,8 @@ describe("native navigation with the shared account controller", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Menu Partie" }));
     await fireEvent.press(screen.getByRole("button", { name: "Paramètres" }));
     await fireEvent.press(screen.getByRole("button", { name: "Affichage" }));
-    await fireEvent(screen.getByTestId("Tapis de jeu"), "valueChange", "midnight-blue");
+    await revealTestId("Tapis de jeu");
+    await fireEvent.press(screen.getByTestId("Tapis de jeu"));
     await fireEvent.press(screen.getByRole("button", { name: "Fermer" }));
     // An unrelated visual preference must not restart the 1200ms bot delay.
     await act(async () => { await jest.advanceTimersByTimeAsync(600); }); await flush();
@@ -668,9 +700,22 @@ describe("native training navigation and persistence", () => {
     jest.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, status: 200, text: async () => JSON.stringify({ data: {} }) } as Response);
     await open(); await fireEvent.press(screen.getByRole("button", { name: "Entraînement" })); await flush();
     expect(rendered.getPathname()).toBe("/training");
-    expect(screen.getAllByRole("button", { name: /^Commencer / })).toHaveLength(17);
+    expect(screen.getByTestId("training-catalogue")).toBeVisible();
+    const names = new Set<string>();
+    for (const category of ["Calculer", "Mémoriser", "Déduire", "Annoncer"]) {
+      await fireEvent.press(screen.getByRole("tab", { name: category }));
+      for (let page = 0; page < 4; page++) {
+        screen.queryAllByRole("button", { name: /^Choisir / }).forEach(button => names.add(button.props.accessibilityLabel));
+        const next = screen.getByRole("button", { name: "Suivant" });
+        if (next.props.accessibilityState?.disabled) break;
+        await fireEvent.press(next);
+      }
+    }
+    expect(names.size).toBe(17);
+    await fireEvent.press(screen.getByRole("tab", { name: "Calculer" }));
     expect(screen.queryByTestId("game-navigation")).toBeNull();
-    expect(screen.getByRole("button", { name: "Commencer Survie" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Choisir Survie" })).toBeDisabled();
+    await fireEvent.press(screen.getByRole("button", { name: "Choisir Valeur d’un pli" }));
     await fireEvent.press(screen.getByRole("button", { name: "Commencer Valeur d’un pli" })); await flush();
     for (let i = 0; i < 10; i++) {
       await fireEvent.press(screen.getByRole("button", { name: "0" }));

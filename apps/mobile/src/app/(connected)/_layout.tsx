@@ -1,10 +1,11 @@
-import { Tabs, useNavigation } from "expo-router";
+import { useNavigation } from "expo-router";
+import { Stack } from "expo-router/stack";
 import { CommonActions } from "expo-router/react-navigation";
 import { useEffect, useRef } from "react";
 import { useAccount } from "@/auth/AccountProvider";
 import { tokens } from "@/theme/tokens";
 
-export const unstable_settings = { anchor: "index" };
+export const unstable_settings = { initialRouteName: "index" };
 
 export default function ConnectedLayout() {
   const { navigationIdentity } = useAccount();
@@ -23,16 +24,15 @@ export default function ConnectedLayout() {
     }
   }, [navigationIdentity, navigation]);
   return (
-    <Tabs backBehavior="initialRoute" tabBar={() => null} screenOptions={{
-      // The routes are kept for auth/session navigation; no bottom tab bar anywhere.
+    <Stack screenOptions={{
       headerShown: false,
-      sceneStyle: { backgroundColor: tokens.colors.background },
+      contentStyle: { backgroundColor: tokens.colors.background },
     }}>
-      <Tabs.Screen name="index" options={{ title: "Accueil" }} />
-      <Tabs.Screen name="profile" options={{ title: "Profil" }} />
-      <Tabs.Screen name="solo" options={{ title: "Solo" }} />
-      <Tabs.Screen name="multiplayer" options={{ title: "Multijoueur" }} />
-      <Tabs.Screen name="training" options={{ title: "Entraînement" }} />
-    </Tabs>
+      <Stack.Screen name="index" options={{ title: "Accueil" }} />
+      <Stack.Screen name="profile" options={{ title: "Profil" }} />
+      <Stack.Screen name="solo" options={{ title: "Solo" }} />
+      <Stack.Screen name="multiplayer" options={{ title: "Multijoueur" }} />
+      <Stack.Screen name="training" options={{ title: "Entraînement" }} />
+    </Stack>
   );
 }

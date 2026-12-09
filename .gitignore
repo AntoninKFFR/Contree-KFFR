@@ -24,3 +24,5 @@ training-*.log
 /.local-bot-playtest/
 
 /benchmarks-local/
+
+/.club-local/

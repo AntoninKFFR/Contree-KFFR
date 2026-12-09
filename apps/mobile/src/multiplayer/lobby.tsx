@@ -1,9 +1,9 @@
-import { Image } from "expo-image";
+import { tokens as t } from "@/theme/tokens";
+import { TableBackdrop } from "@/components/table-art";
 import { useRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { SoloText as Text } from "../solo/appearance";
 import { TableButton } from "../solo/table-controls";
-import felt from "../../assets/solo-felt.png";
 import type { MultiplayerRoomView, RoomIntent } from "./contract";
 import type { SeatReservation } from "./controller";
 
@@ -16,12 +16,10 @@ export function NativeLobby({ room, busy, seatBusy, reservation, send, onRules, 
   const me = room.players.find((p) => p.seat_index === room.viewerSeatIndex);
   const ready = room.players.every((p) => p.kind !== "human" || p.is_ready);
   return <View testID="multiplayer-lobby" style={{ flex: 1, gap: 6 }}>
-    <View style={{ flex: 1, minHeight: 148, borderRadius: 24, borderWidth: 1, borderColor: "#ead8a64d", overflow: "hidden", backgroundColor: "#0d5b3c" }}>
-      <Image pointerEvents="none" source={felt} contentFit="cover" style={StyleSheet.absoluteFill} cachePolicy="memory-disk" accessible={false} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#04301f80" }]} />
+    <View style={{ flex: 1, minHeight: 148, borderRadius: t.radius.lg, borderWidth: 1, borderColor: t.colors.border, overflow: "hidden", backgroundColor: "#244636" }}>
+      <TableBackdrop />
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", paddingHorizontal: 132 }]}>
-        <Text style={{ color: "#ead8a6", fontWeight: "900", textAlign: "center", fontSize: 12 }}>CONTRÉE KFFR</Text>
-        <Text style={{ color: "#ffffffb3", textAlign: "center", fontSize: 10 }}>{room.room.target_score} points</Text>
+        <Text style={{ color: "#EDE9DF", textAlign: "center", fontSize: 10 }}>{room.room.target_score} points</Text>
       </View>
       {Object.entries(lobbySeats).map(([position, seat]) => {
         const p = room.players.find((p) => p.seat_index === seat)!;
@@ -34,10 +32,11 @@ export function NativeLobby({ room, busy, seatBusy, reservation, send, onRules, 
           hitSlop={4} pressRetentionOffset={16}
           accessibilityLabel={`Place ${seat + 1} : ${free ? "libre, s'asseoir" : p.display_name}${mine ? ", moi" : ""}${p.is_host ? ", hôte" : ""}`}
           onPress={() => { if (requestLock.current) return; requestLock.current = true; void send({ type: "join-seat", seatIndex: seat }).finally(() => { requestLock.current = false; }); }}
-          style={({ pressed }) => [{ position: "absolute", zIndex: 1, width: 128, minHeight: 64, borderRadius: 12, borderWidth: mine || reserving ? 2 : 1, borderColor: mine || reserving || pressed ? "#ead8a6" : "#ffffff40", backgroundColor: reserving || pressed ? "#285442" : "#071b15ed", opacity: !free && !mine ? .8 : 1, padding: 6, alignItems: "center", justifyContent: "center" }, offset]}>
+          style={({ pressed }) => [{ position: "absolute", zIndex: 1, width: 128, minHeight: 64, borderRadius: t.radius.md, borderWidth: mine || reserving ? 2 : 1, borderColor: mine || reserving || pressed ? t.colors.accent : t.colors.border, backgroundColor: reserving || pressed ? t.colors.raised : t.colors.surface, padding: 6, alignItems: "center", justifyContent: "center" }, offset]}>
           <View pointerEvents="none" style={{ alignItems: "center", width: "100%" }}>
-          <Text numberOfLines={1} style={{ color: "#f5f1e7", fontWeight: "800", fontSize: 12 }}>{free ? "+ Place libre" : p.display_name}{mine ? " · Moi" : ""}</Text>
-          <Text numberOfLines={1} style={{ color: p.is_ready ? "#86efac" : "#e4d7b8", fontSize: 10 }}>{syncing ? "Actualisation…" : reserving ? "Réservation…" : free ? me ? "Changer de place" : "S’asseoir" : `${p.kind === "bot" ? "Bot" : p.is_connected ? "En ligne" : "Absent"} · ${p.is_ready ? "Prêt" : "Pas prêt"}${p.is_host ? " · Hôte" : ""}`}</Text>
+          <Text numberOfLines={1} style={{ color: t.colors.text, fontWeight: "800", fontSize: 12 }}>{free ? "+ Place libre" : p.display_name}{mine ? " · Moi" : ""}</Text>
+          <Text numberOfLines={1} style={{ color: p.is_ready ? t.colors.success : t.colors.muted, fontSize: 10 }}>{syncing ? "Actualisation…" : reserving ? "Réservation…" : free ? me ? "Changer de place" : "S’asseoir" : `${p.kind === "bot" ? "Bot" : p.is_connected ? "En ligne" : "Absent"} · ${p.is_ready ? "Prêt" : "Pas prêt"}`}</Text>
+          {p.is_host ? <Text style={{ color: t.colors.accent, fontSize: 10 }}>Hôte</Text> : null}
           </View>
         </Pressable>;
       })}
@@ -51,6 +50,6 @@ export function NativeLobby({ room, busy, seatBusy, reservation, send, onRules, 
       {largeText ? <TableButton label="Options" onPress={onMore} /> : null}
       {room.canClaimHost ? <TableButton label="Devenir hôte" disabled={busy} onPress={() => send({ type: "claim-host" })} /> : null}
     </View>
-    <Text style={{ color: "#d1c4a4", fontSize: 10 }}>{room.isHost ? "Les places libres seront confiées aux bots officiels au démarrage." : "La partie démarre lorsque les humains sont prêts et que l’hôte la lance."}</Text>
+    <Text style={{ color: t.colors.muted, fontSize: 10 }}>{room.isHost ? "Les places libres seront confiées aux bots officiels au démarrage." : "La partie démarre lorsque les humains sont prêts et que l’hôte la lance."}</Text>
   </View>;
 }

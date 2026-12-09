@@ -200,6 +200,7 @@ test("@mobile @pwa-final-qa friend search survives keyboard and orientation", as
   await installFriendsMobileFixture(page, { count: 1 });
   await setMobileViewport(page, { width: 390, height: 844 }); await page.goto("/friends");
   await expect(page.locator(".friend-presence-row")).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
   const search = page.getByRole("textbox", { name: "Pseudo", exact: true }); await search.fill("Ali");
   await expect(page.locator(".friends-search-row").first()).toBeVisible();
   await search.focus(); await setMobileViewport(page, { width: 390, height: 380 });

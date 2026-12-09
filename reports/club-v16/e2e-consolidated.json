@@ -1,0 +1,29 @@
+{
+  "total": {
+    "passed": 922
+  },
+  "projects": {
+    "mobile": {
+      "passed": 401
+    },
+    "mobile-webkit": {
+      "passed": 401
+    },
+    "multiplayer": {
+      "passed": 4
+    },
+    "progression-ui": {
+      "passed": 14
+    },
+    "smoke": {
+      "passed": 92
+    },
+    "social": {
+      "passed": 4
+    },
+    "training-duo": {
+      "passed": 6
+    }
+  },
+  "unresolved": []
+}

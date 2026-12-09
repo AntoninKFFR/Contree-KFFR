@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./supabaseFixture";
 import { expect, type Page } from "@playwright/test";
 import { emptyTrainingProgress, recordTrickValueSeries, recordMemorySeries, recordOpponentVoidsSeries, recordBiddingSeries, recordBidReadingSeries, recordPileCountSeries, TRAINING_PROGRESS_KEY } from "../../components/training/progress";
 import { MEMORY_AXIS_IDS, MEMORY_LEVELS } from "../../engine/training/memory";
@@ -30,7 +31,7 @@ export async function installTrainingMobileFixture(page: Page, { theme = "dark",
   await page.addInitScript(({ key, progress }) => localStorage.setItem(key, JSON.stringify(progress)), { key: TRAINING_PROGRESS_KEY, progress });
   // UI captures include the existing offline-sync message; account writes are covered by DB E2E.
   await page.route("**/api/training/series", (route) => route.fulfill({ status: 503, json: { error: "Offline UI fixture" } }));
-  await page.route("http://127.0.0.1:54321/**", async (route) => {
+  await page.route(fixtureSupabaseOrigin + "/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (!path.endsWith("/training_records") && !path.endsWith("/get_friends_training_leaderboard")) { await route.fallback(); return; }
     const data = records === "multiple" && path.endsWith("/training_records")

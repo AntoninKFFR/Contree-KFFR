@@ -1,5 +1,5 @@
 /* Network-only application. The sole cache entry is a public, data-free offline screen. */
-const OFFLINE_CACHE = "kffr-offline-v1-4d484406e35f9206";
+const OFFLINE_CACHE = "kffr-offline-v1-7ff0540c8f2eb44e";
 const OFFLINE_DOCUMENT = "/pwa-offline.html";
 
 self.addEventListener("install", (event) => {

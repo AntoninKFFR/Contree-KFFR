@@ -165,3 +165,17 @@ export async function getRatingLeaderboard(
   if (error) throw error;
   return parseLeaderboard(data);
 }
+
+/** Reuse the published, ordered leaderboard projection for searches across pages. */
+export async function scanRatingLeaderboard(
+  supabase: SupabaseClient,
+  signal: AbortSignal,
+  visit: (rows: LeaderboardEntry[], offset: number) => false | void,
+): Promise<void> {
+  for (let offset = 0; ; offset += LEADERBOARD_MAX_LIMIT) {
+    signal.throwIfAborted();
+    const rows = await getRatingLeaderboard(supabase, { limit: LEADERBOARD_MAX_LIMIT, offset });
+    signal.throwIfAborted();
+    if (visit(rows, offset) === false || rows.length < LEADERBOARD_MAX_LIMIT) return;
+  }
+}

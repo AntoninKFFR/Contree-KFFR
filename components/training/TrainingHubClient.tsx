@@ -101,6 +101,7 @@ export function TrainingHubClient() {
     <AppPageHeader eyebrow="Entraînement" title="Entraînement" description="Progresse dans tous les aspects de la Contrée. Calcul, mémoire, lecture du jeu et enchères." />
     {account?.signedIn === false ? <p className="text-sm text-[var(--text-secondary)]">Connecte-toi pour synchroniser tes records. Les annonces restent locales.</p> : null}
     {account?.failed ? <p className="text-sm text-[var(--text-secondary)]">Records du compte indisponibles pour le moment.</p> : null}
+    <nav aria-label="Compétences d’entraînement" className="club-section-nav"><a href="#calculer">Calculer</a><a href="#memoriser">Mémoriser</a><a href="#deduire">Déduire</a><a href="#annoncer">Annoncer</a></nav>
     <div className="training-catalogue">
       <section aria-labelledby="calculer"><TrainingSectionHeader kicker="01 · Les fondamentaux" title="Calculer" id="calculer" description="Compte les points, puis relève des défis lorsque tes bases sont solides." />
         <div className="training-card-grid max-w-xl">

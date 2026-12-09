@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import type { TrickValueExercise } from "@/engine/training/trickValue";
-import { Button, styles } from "@/components/ui";
+import { Button, DetailDialog, styles } from "@/components/ui";
 import { NumberPad, PlayedCards, Trump, ValueGuide } from "./primitives";
 export function NumberExercise({ exercise, value, onChange, onSubmit, disabled, guide = false }: { exercise: TrickValueExercise; value: string; onChange: (v: string) => void; onSubmit: () => void; disabled: boolean; guide?: boolean }) {
   const { width, height, fontScale } = useWindowDimensions(), [help, showHelp] = useState(false);
@@ -14,5 +15,5 @@ export function NumberExercise({ exercise, value, onChange, onSubmit, disabled, 
       {guide ? <Button label={help ? "Masquer l’aide" : "Aide des valeurs"} secondary onPress={() => showHelp(!help)} /> : null}
     </View>
     <View style={landscape ? { width: width < 700 ? 200 : 280 } : { width: "100%" }}><NumberPad label="Points" value={value} onChange={onChange} onSubmit={onSubmit} disabled={disabled} /></View>
-  </View>{guide && help ? <ValueGuide /> : null}</View>;
+  </View><DetailDialog visible={guide && help} title="Valeur des cartes" onClose={() => showHelp(false)}><ValueGuide /></DetailDialog></View>;
 }

@@ -16,7 +16,7 @@ test("@smoke bidding hub, conventions, complete local series and correction", as
   const submissions: string[] = [];
   page.on("request", (request) => { if (request.url().includes("/api/training/series") && request.method() === "POST") submissions.push(request.url()); });
   await page.goto("/training");
-  await expect(page.getByText("Annoncer", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Annoncer", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Faire son annonce" })).toBeVisible();
   await page.locator("article").filter({ has: page.getByRole("heading", { name: "Faire son annonce" }) }).getByRole("link", { name: "Voir les conventions" }).click();
   await expect(page.getByRole("heading", { name: "Conventions d’annonces" })).toBeVisible();

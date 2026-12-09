@@ -9,6 +9,7 @@ import { SocialPresenceHeartbeat } from "@/components/social/SocialPresenceHeart
 import { ProgressionProvider } from "@/components/progression/ProgressionProvider";
 import { MobileInstallGate } from "@/components/pwa/MobileInstallGate";
 import "./globals.css";
+import "./club.css";
 
 export const metadata: Metadata = {
   title: {
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#071c17",
+  themeColor: "#171C19",
 };
 
 const themeBootstrap = `(()=>{try{const raw=localStorage.getItem("coinche:player-preferences:v1");const value=raw?JSON.parse(raw):null;document.documentElement.dataset.theme=value?.visual?.theme==="light"?"light":"dark"}catch{document.documentElement.dataset.theme="dark"}})()`;

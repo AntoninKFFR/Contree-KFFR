@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./supabaseFixture";
 import type { Page } from "@playwright/test";
 import { CONTREE_KFFR_RULESET } from "../../engine/rulesets/presets";
 import type { MultiplayerRoomView, RoomIntent } from "../../lib/roomTypes";
@@ -53,7 +54,7 @@ export async function installMultiplayerMobileFixture(page: Page, options: Lobby
       saved.user.user_metadata.username = "";
       localStorage.setItem("sb-127-auth-token", JSON.stringify(saved));
     });
-    await page.route("http://127.0.0.1:54321/**", async (route) => {
+    await page.route(fixtureSupabaseOrigin + "/**", async (route) => {
       if (!new URL(route.request().url()).pathname.endsWith("/profiles")) { await route.fallback(); return; }
       await profileReady;
       await route.fulfill({ status: 200, json: [{ id: fixture.user.id, username: options.missingUsername ? null : LONG_MULTIPLAYER_NAME }], headers: {

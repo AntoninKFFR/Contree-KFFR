@@ -1,5 +1,7 @@
+import { PageFlow } from "@/components/page-flow";
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { useAccount } from "@/auth/AccountProvider";
 import { Button, styles } from "@/components/ui";
 import { parseTrainingDuoInvitations, parseDuoInvitationJoined, parseDuoInvitationSent, parseDuoInvitationDeclined, type TrainingDuoInvitation } from "@/lib/trainingDuoInvitationsApi";
@@ -31,5 +33,5 @@ export function DuoInvitations({ sessionId, onJoined }: { sessionId?: string; on
     } catch (e) { if (!operation.signal.aborted) setNotice((e as Error).message); }
     finally { if (!operation.signal.aborted) setBusy(false); }
   }
-  return <View style={{ gap: 8 }}><Text accessibilityRole="header" style={styles.heading}>Invitations Duo</Text>{notice ? <Text style={styles.body}>{notice}</Text> : null}{invitations.map((i) => <View key={i.id}><Text style={styles.body}>{i.username} · Niveau {i.level}</Text><Button label="Accepter l’invitation Duo" disabled={busy} onPress={() => { void act(`/api/training/duo/invitations/${encodeURIComponent(i.id)}/join`, "join"); }} /><Button label="Décliner" secondary disabled={busy} onPress={() => { void act(`/api/training/duo/invitations/${encodeURIComponent(i.id)}/decline`, "decline"); }} /></View>)}{sessionId ? <>{friends.length ? friends.map((friend) => <Button key={friend.userId} label={`Inviter ${friend.username}`} secondary disabled={busy} onPress={() => { void act(`/api/training/duo/sessions/${encodeURIComponent(sessionId)}/invitations`, "invite", { inviteeId: friend.userId }); }} />) : <Text style={styles.body}>Aucun ami à inviter pour le moment. Partage le code de session.</Text>}</> : <Button label="Actualiser les invitations" secondary disabled={busy} onPress={() => reload((n) => n + 1)} />}</View>;
+  return <PageFlow><Text accessibilityRole="header" style={styles.heading}>Invitations Duo</Text>{notice ? <Text style={styles.body}>{notice}</Text> : null}{invitations.map((i) => <View key={i.id}><Text style={styles.body}>{i.username} · Niveau {i.level}</Text><Button label="Accepter l’invitation Duo" disabled={busy} onPress={() => { void act(`/api/training/duo/invitations/${encodeURIComponent(i.id)}/join`, "join"); }} /><Button label="Décliner" secondary disabled={busy} onPress={() => { void act(`/api/training/duo/invitations/${encodeURIComponent(i.id)}/decline`, "decline"); }} /></View>)}{sessionId ? <>{friends.length ? friends.map((friend) => <Button key={friend.userId} label={`Inviter ${friend.username}`} secondary disabled={busy} onPress={() => { void act(`/api/training/duo/sessions/${encodeURIComponent(sessionId)}/invitations`, "invite", { inviteeId: friend.userId }); }} />) : <Text style={styles.body}>Aucun ami à inviter pour le moment. Partage le code de session.</Text>}</> : <Button label="Actualiser les invitations" secondary disabled={busy} onPress={() => reload((n) => n + 1)} />}</PageFlow>;
 }

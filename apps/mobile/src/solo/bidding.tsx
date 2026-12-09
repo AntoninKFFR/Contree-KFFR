@@ -1,3 +1,4 @@
+import { tokens as t } from "@/theme/tokens";
 import { SoloText as Text } from "./appearance";
 import { useState } from "react";
 import { View } from "react-native";
@@ -33,7 +34,7 @@ export function NativeBidding({ game, canBid, width, height, handHeight, top, pr
   const valueColumnWidth = Math.max(236, (panelWidth - 10) * 5 / 8);
   const choice = (label: string, onPress: () => void, selected = false, disabled = !canBid, accessibilityLabel = label, symbol = false) => <TableButton key={accessibilityLabel} label={label} onPress={onPress} selected={selected} disabled={disabled} accessibilityLabel={accessibilityLabel} symbol={symbol} reduced={reduced} style={{ flex: 1 }} />;
   return <View testID="solo-bidding" onLayout={(event) => setPanelHeight(event.nativeEvent.layout.height)} style={{ position: "absolute", width: panelWidth, left: (width - panelWidth) / 2, top: actionOnly ? 52 + (height - handHeight - 52) / 2 - panelHeight / 2 : top, zIndex: 30 }}>
-    <View style={{ position: "absolute", top: -18, left: 8, right: 8, flexDirection: "row", gap: 5, alignItems: "center" }}><Text style={{ color: "#cbb989", fontSize: 8, fontWeight: "800" }}>ENCHÈRES</Text><Text style={{ color: "#f5f1e7", fontWeight: "900", fontSize: 12 }}>{canBid ? "À toi de parler" : "Les autres joueurs annoncent…"}</Text>{contract && width > 650 ? <Text numberOfLines={1} style={{ color: "#ead8a6", fontSize: 10, flexShrink: 1 }}>{formatContractLabel(contract)}</Text> : null}</View>
+    <View style={{ position: "absolute", top: -18, left: 8, right: 8, flexDirection: "row", gap: 5, alignItems: "center" }}><Text style={{ color: "#cbb989", fontSize: 8, fontWeight: "800" }}>ENCHÈRES</Text><Text style={{ color: t.colors.text, fontWeight: "900", fontSize: 12 }}>{canBid ? "À toi de parler" : "Les autres joueurs annoncent…"}</Text>{contract && width > 650 ? <Text numberOfLines={1} style={{ color: t.colors.accent, fontSize: 10, flexShrink: 1 }}>{formatContractLabel(contract)}</Text> : null}</View>
     <View style={{ backgroundColor: "#0c201bf5", borderColor: "#ead8a659", borderWidth: 1, borderRadius: 16, gap: 4, boxShadow: "0 12px 32px #0006" }}>
       {!actionOnly ? <View style={{ flexDirection: "row", gap: 8 }}>
         <View style={{ width: valueColumnWidth, gap: 4 }}>
@@ -48,7 +49,7 @@ export function NativeBidding({ game, canBid, width, height, handHeight, top, pr
           <View style={{ flex: 2, gap: 4 }}>{[0, 1].map((row) => <View key={row} style={{ flexDirection: "row", gap: 4 }}>{SUITS.slice(row * 2, row * 2 + 2).map((suit) => choice(SUIT_SYMBOLS[suit] + "\uFE0E", () => setMode({ kind: "suit", suit }), mode.kind === "suit" && mode.suit === suit, !canBid || !chooseMode, `Atout ${SUIT_LABELS[suit]}`, true))}</View>)}</View>
           {!specialBelow && (rules.bidding.allowNoTrump || rules.bidding.allowAllTrump) ? <View style={{ flex: 1, gap: 4 }}>{rules.bidding.allowNoTrump ? choice("SA", () => setMode({ kind: "no-trump" }), mode.kind === "no-trump", !canBid || !chooseMode, "Atout Sans Atout") : null}{rules.bidding.allowAllTrump ? choice("TA", () => setMode({ kind: "all-trump" }), mode.kind === "all-trump", !canBid || !chooseMode, "Atout Tout Atout") : null}</View> : null}
         </View>
-      </View> : <Text style={{ color: "#f5f1e7", fontSize: 12, padding: 8 }}>{contract?.status === "coinched" ? "Contrat contré : passer ou surcontrer." : "Passer ou contrer le contrat."}</Text>}
+      </View> : <Text style={{ color: t.colors.text, fontSize: 12, padding: 8 }}>{contract?.status === "coinched" ? "Contrat contré : passer ou surcontrer." : "Passer ou contrer le contrat."}</Text>}
       <View style={{ flexDirection: "row", gap: 4 }}>
         {specialBelow && !actionOnly && rules.bidding.allowNoTrump ? <TableButton label="SA" accessibilityLabel="Atout Sans Atout" selected={mode.kind === "no-trump"} disabled={!canBid || !chooseMode} onPress={() => setMode({ kind: "no-trump" })} /> : null}
         {specialBelow && !actionOnly && rules.bidding.allowAllTrump ? <TableButton label="TA" accessibilityLabel="Atout Tout Atout" selected={mode.kind === "all-trump"} disabled={!canBid || !chooseMode} onPress={() => setMode({ kind: "all-trump" })} /> : null}
@@ -59,6 +60,6 @@ export function NativeBidding({ game, canBid, width, height, handHeight, top, pr
         {canBid && canSurcoinche(game.viewerPlayerId, contract, rules.bidding) ? choice("Surcontrer", () => special("surcoinche")) : null}
       </View>
     </View>
-    <DetailDialog reduceMotion={reduced} visible={Boolean(pending)} title="Confirmation d’enchère" onClose={() => setPending(null)}><Text style={{ color: "#f5f1e7", fontSize: 16 }}>{pending ? bidConfirmationMessage(pending.action, contract, mode) : ""}</Text><TableButton label="Confirmer" primary onPress={() => { if (pending) onIntent(pending.intent); setPending(null); }} /><TableButton label="Annuler" onPress={() => setPending(null)} /></DetailDialog>
+    <DetailDialog reduceMotion={reduced} visible={Boolean(pending)} title="Confirmation d’enchère" onClose={() => setPending(null)}><Text style={{ color: t.colors.text, fontSize: 16 }}>{pending ? bidConfirmationMessage(pending.action, contract, mode) : ""}</Text><TableButton label="Confirmer" primary onPress={() => { if (pending) onIntent(pending.intent); setPending(null); }} /><TableButton label="Annuler" onPress={() => setPending(null)} /></DetailDialog>
   </View>;
 }

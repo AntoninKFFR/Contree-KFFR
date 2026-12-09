@@ -28,7 +28,7 @@ async function answer(page: Page, exercise: OpponentVoidsExercise, correct: bool
 test("@smoke deduction hub and locked routes keep the existing training paths", async ({ page }) => {
   const monitor = monitorBrowserErrors(page);
   await page.goto("/training");
-  await expect(page.getByText("Déduire", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Déduire", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Jeu des autres" })).toBeVisible();
   for (const label of ["Valeur d’un pli", "Compter son tas", "Cartes maîtresses", "Maîtresses en main", "Cartes tombées", "Mémoire d’un pli", "Survie", "Blitz"]) {
     await expect(page.getByRole("heading", { name: label })).toBeVisible();

@@ -22,7 +22,7 @@ for (const theme of ["dark", "light"] as const) {
         await expect(page.locator("main.coinche-app-page > div")).toBeVisible();
         await expect(page.locator(".coinche-global-header")).toHaveCSS("height", "56px");
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-        const background = theme === "dark" ? "rgb(6, 18, 13)" : "rgb(238, 234, 222)";
+        const background = theme === "dark" ? "rgb(23, 28, 25)" : "rgb(244, 242, 235)";
         await expect(page.locator("html")).toHaveCSS("background-color", background);
         await expect(page.locator("body")).toHaveCSS("background-color", background);
         await expectNoPageHorizontalOverflow(page);
@@ -53,6 +53,7 @@ for (const theme of ["dark", "light"] as const) {
   test(`@mobile ${theme} simulated safe areas, dynamic resize, menus and dialogs`, async ({ page }) => {
     const errors = monitorBrowserErrors(page);
     await setMobileViewport(page, { width: 390, height: 844 });
+    await page.clock.install();
     await page.goto("/solo");
     if (theme === "light") await page.getByRole("switch", { name: "Activer le thème clair" }).click();
     const areas = { top: 47, bottom: 34, left: 44, right: 0 };
@@ -61,6 +62,9 @@ for (const theme of ["dark", "light"] as const) {
     const logo = page.getByRole("link", { name: "Accueil — KFFR Contrée" });
     await expectInsideSafeViewport(page, logo, areas);
     await expectInsideSafeViewport(page, page.getByRole("button", { name: "Commencer la partie" }), areas);
+    await page.evaluate(() => { document.documentElement.dataset.rotationTest = "started"; });
+    // Keep game time still while comparing identical game states across layouts.
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 100)));
     await page.getByRole("button", { name: "Commencer la partie" }).click();
     await expect(page.getByRole("heading", { name: "Tournez votre téléphone" })).toBeVisible();
     await expectInsideSafeViewport(page, page.locator(".coinche-mobile-notice > div"), areas);
@@ -76,8 +80,9 @@ for (const theme of ["dark", "light"] as const) {
     for (const viewport of [{ width: 568, height: 320 }, { width: 844, height: 390 }]) {
       for (const sides of [{ left: 44, right: 0 }, { left: 0, right: 44 }]) {
         const landscapeAreas = { top: 0, bottom: 34, ...sides };
-        await setMobileViewport(page, viewport);
+        await page.setViewportSize(viewport);
         await simulateSafeAreas(page, landscapeAreas);
+        await page.clock.runFor(40);
         await expect(page.locator(".coinche-game-scene")).toBeVisible();
         await expect(page.locator(".coinche-scene-hand-card")).toHaveCount(8);
         const cards = await page.locator(".coinche-scene-hand-card").allTextContents();
@@ -102,7 +107,8 @@ for (const theme of ["dark", "light"] as const) {
         await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
       }
     }
-    await setMobileViewport(page, { width: 390, height: 844 });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.runFor(40);
     await simulateSafeAreas(page, areas);
     await expect(page.getByRole("heading", { name: "Tournez votre téléphone" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Commencer la partie" })).toHaveCount(0);
@@ -118,11 +124,13 @@ for (const theme of ["dark", "light"] as const) {
     await expectInsideSafeViewport(page, page.getByRole("dialog", { name: "Lecteur audio" }), areas);
     await expectNoPageHorizontalOverflow(page);
     await page.keyboard.press("Escape");
-    await setMobileViewport(page, { width: 844, height: 390 });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.clock.runFor(40);
     await simulateSafeAreas(page, { top: 0, bottom: 34, left: 0, right: 44 });
     await expect(page.locator(".coinche-scene-hand-card")).toHaveCount(8);
     expect(await page.locator(".coinche-scene-hand-card").allTextContents()).toEqual(hand);
-    expect(await page.evaluate(() => performance.getEntriesByType("navigation").length)).toBe(1);
+    await expect(page.locator("html")).toHaveAttribute("data-rotation-test", "started");
+    await page.clock.resume();
     await page.goto("/training");
     // The root gate's neutral hydration shell can precede the actual page mount.
     await expect(page.locator("main.coinche-app-page > div")).toBeVisible();

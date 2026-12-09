@@ -15,14 +15,16 @@ describe("KFFR branding", () => {
     const compact = renderToStaticMarkup(React.createElement(KffrLogo, { variant: "compact" }));
 
     for (const markup of [full, compact]) {
-      expect(markup.match(/alt="KFFR Contrée"/g)).toHaveLength(1);
+      expect(markup.match(/aria-label="KFFR Contrée"/g)).toHaveLength(1);
       expect(markup.match(/aria-hidden="true"/g)).toHaveLength(1);
-      expect(markup).toContain("coinche-brand-logo__image--dark");
-      expect(markup).toContain("coinche-brand-logo__image--light");
+      expect(markup.match(/<rect /g)).toHaveLength(2);
+      expect(markup).toContain('viewBox="0 0 40 40"');
+      expect(markup).toContain("KFFR");
+      expect(markup).not.toContain("<img");
     }
-    expect(full).toContain("kffr-logo-dark.png");
-    expect(full).toContain("kffr-logo-light.png");
-    expect(compact).toContain("kffr-wordmark-light.png");
+    for (const asset of ["kffr-logo-dark.png", "kffr-logo-light.png", "kffr-wordmark-light.png"]) {
+      expect(readFileSync("public/brand/" + asset).byteLength).toBeGreaterThan(0);
+    }
   });
 
   it("keeps favicon metadata assets local and sized for browsers", () => {
@@ -32,16 +34,17 @@ describe("KFFR branding", () => {
     expect(readFileSync("app/apple-icon.png").byteLength).toBeLessThan(100_000);
   });
 
-  it("uses the full KFFR logo instead of playing cards as the home hero visual", () => {
+  it("uses three real game modes and a restrained account summary", () => {
     const markup = renderToStaticMarkup(React.createElement(ProgressionProvider, null, React.createElement(HomePage)));
     const homeSource = readFileSync("app/page.tsx", "utf8");
     const shellSource = readFileSync("components/ui/AppShell.tsx", "utf8");
 
-    expect(markup.match(/coinche-brand-logo--full/g)).toHaveLength(1);
+    expect(markup.match(/<article class="club-home-mode(?: |")/g)).toHaveLength(3);
+    expect(markup).toContain("Mon classement");
     expect(markup).not.toMatch(/[♣♦♠♥]/);
     expect(homeSource).not.toMatch(/radial-gradient|blur-3xl|drop-shadow/);
     expect(shellSource).not.toMatch(/blur-3xl|backdrop-blur/);
-    expect(markup).toContain("La contrée, en solo ou entre amis");
+    expect(markup).toContain("Jouer");
     expect(homeSource).not.toContain("AuthStatus");
     expect(markup).not.toContain("Connecté :");
     expect(markup).toContain("Jouer en solo");

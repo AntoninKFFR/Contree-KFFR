@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./supabaseFixture";
 import type { Page } from "@playwright/test";
 import { withEquipment, cosmeticsFixture } from "../../tests/helpers/profileCosmetics";
 import { getProgression } from "../../lib/progression/formulaV1";
@@ -17,7 +18,7 @@ export async function installMobileNavigationFixture(page: Page, { authenticated
     if (!preserve || !localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(preferences));
   }, { key: PLAYER_PREFERENCES_STORAGE_KEY, preferences, preserve: preservePreferencesOnReload });
   const summary = getProgression(xp);
-  await page.route("http://127.0.0.1:54321/**", async (route) => {
+  await page.route(fixtureSupabaseOrigin + "/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     const data = path.endsWith("/profiles") ? [{ id: room.user.id, username }]
       : path.endsWith("/get_my_progression") ? { total_xp: xp }

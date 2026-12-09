@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./supabaseFixture";
 import { expect, test as base, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -72,7 +73,7 @@ export const test = base.extend<{ qa: QaMonitor }>({
     const touches: { label: string; width: number; height: number }[] = [];
     const businessRequest = (url: string) => {
       const parsed = new URL(url);
-      return parsed.pathname.startsWith("/api/") || parsed.origin === "http://127.0.0.1:54321";
+      return parsed.pathname.startsWith("/api/") || parsed.origin === fixtureSupabaseOrigin;
     };
     page.on("requestfailed", request => {
       const failure = request.failure()?.errorText ?? "unknown";

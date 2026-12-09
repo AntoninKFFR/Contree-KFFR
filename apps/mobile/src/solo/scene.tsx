@@ -1,9 +1,8 @@
+import { tokens as t } from "@/theme/tokens";
 import { formatBidLabel, formatFinalContract } from "@/lib/solo/tableAnnouncements";
 import { SoloText as Text } from "./appearance";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Image } from "expo-image";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { BlurView } from "expo-blur";
 import { tableSeatsFor } from "@/lib/solo/tableSeats";
 import { currentTrickLeaderId, playedCardKey, type CardPresentation, type TrickLayer, type PresentedTrick } from "@/lib/trickPresentation";
 import { isPreferenceAnimationEnabled } from "@/lib/preferences/presentation";
@@ -13,7 +12,6 @@ import { SUIT_SYMBOLS } from "@/engine/cards";
 import { getPublicRoundPoints } from "@/engine/contractProgress";
 import { playerName, teamName } from "@/engine/players";
 import type { PlayedCard, PlayerId } from "@/engine/types";
-import felt from "../../assets/solo-felt.png";
 import { NativeBidding } from "./bidding";
 import { NativeHand } from "./hand";
 import { CardFace, cardLabel } from "./card-face";
@@ -69,12 +67,9 @@ export function SoloScene({ session, width, height, preferences, reduced, human,
 }) {
   const game = session.state, geometry = soloSceneGeometry(width, height, game.phase === "bidding"), seats = tableSeatsFor(game), us = game.viewerPlayerId % 2 as 0 | 1, them = (1 - us) as 0 | 1, live = getPublicRoundPoints(game);
   const contractText = game.contract ? `${formatContractLabel(game.contract)}${game.contract.status === "coinched" ? " · Coinché" : game.contract.status === "surcoinched" ? " · Surcoinché" : ""}` : "Annonces";
-  const colors = { "classic-green": "#0d5b3c", "midnight-blue": "#17345a", burgundy: "#742f3b", "dark-neutral": "#343a3a" };
   const playDelay = isPreferenceAnimationEnabled(preferences, "card-play", reduced) ? Math.min(240, policy.delayMs) : 0;
   const obscured = resultVisible ?? (game.phase === "finished" || game.phase === "game-over");
-  return <View testID="solo-card-table" aria-hidden={obscured} accessibilityElementsHidden={obscured} importantForAccessibility={obscured ? "no-hide-descendants" : "auto"} pointerEvents={obscured ? "none" : "auto"} style={{ flex: 1, overflow: "hidden", backgroundColor: colors[preferences.visual.tableTheme] }}>
-    {preferences.visual.tableTheme === "classic-green" ? <Image source={felt} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /> : null}
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: preferences.visual.tableTheme === "classic-green" ? "#04301f5e" : "#00000020", boxShadow: "inset 0 0 90px #00000061" }]} />
+  return <View testID="solo-card-table" aria-hidden={obscured} accessibilityElementsHidden={obscured} importantForAccessibility={obscured ? "no-hide-descendants" : "auto"} pointerEvents={obscured ? "none" : "auto"} style={{ flex: 1, overflow: "hidden" }}>
     {layers.map((layer, i) => {
       const collecting = layer.kind === "completed" && presented && policy.autoCollect && policy.delayMs > 0 && isPreferenceAnimationEnabled(preferences, "trick", reduced);
       const winner = presented ? (presented.trick.winnerId - game.viewerPlayerId + 4) % 4 : undefined;
@@ -104,13 +99,12 @@ export function RoundCompletion({ game, disabled, onAction, onDetails, reduced, 
   const us = game.viewerPlayerId % 2 as 0 | 1, them = (1 - us) as 0 | 1;
   const winner = game.roundScore[0] === game.roundScore[1] ? null : game.roundScore[0] > game.roundScore[1] ? 0 : 1;
   return <View style={[StyleSheet.absoluteFill, { zIndex: 40, alignItems: "center", justifyContent: "center", padding: 16 }]} pointerEvents="box-none" accessibilityViewIsModal>
-    <BlurView intensity={12} tint="dark" style={StyleSheet.absoluteFill} />
     <View style={[StyleSheet.absoluteFill, { backgroundColor: "#000000b8" }]} />
-    <Animated.View testID="solo-round-result" entering={reduced ? undefined : FadeIn.duration(220)} style={{ width: "100%", maxWidth: 448, borderRadius: 16, borderWidth: 1, borderColor: positive ? "#ead8a673" : "#fca5a559", backgroundColor: "#0b1c15ed", padding: 16, flexDirection: "row", gap: 16 }}>
+    <Animated.View testID="solo-round-result" entering={reduced ? undefined : FadeIn.duration(220)} style={{ width: "100%", maxWidth: 448, borderRadius: 16, borderWidth: 1, borderColor: positive ? t.colors.border : t.colors.border, backgroundColor: t.colors.surface, padding: 16, flexDirection: "row", gap: 16 }}>
       <View style={{ flex: 1, gap: 8, alignItems: "stretch" }}>
-        <Text style={{ color: positive ? "#ead8a6" : "#fca5a5", fontWeight: "900", fontSize: 12, textAlign: "center", letterSpacing: 2 }}>{finalResult ? `${game.winnerTeam === us ? "VICTOIRE" : "DÉFAITE"}${game.endReason === "forfeit" ? " · FORFAIT" : ""}` : result ? success ? "CONTRAT RÉUSSI ✓" : "CONTRAT CHUTÉ" : "MANCHE TERMINÉE"}</Text>
-        {result ? <Text style={{ color: "#f3ead2", textAlign: "center", fontSize: 18, fontWeight: "900" }}>{result.contract.kind === "capot" ? "Capot" : result.contract.kind === "generale" ? "Générale" : result.contract.value} {mode?.kind === "suit" ? SUIT_SYMBOLS[mode.suit] : mode?.kind === "no-trump" ? "SA" : "TA"} — {playerName(result.contract.playerId, game.playerNames)}</Text> : null}
-        <View style={{ borderWidth: 1, borderColor: "#ffffff1a", borderRadius: 12, padding: 10, backgroundColor: "#ffffff0f", gap: 4 }}><Text style={{ color: "#f5f1e7", textAlign: "center", fontWeight: "900", fontSize: 24 }}>{finalResult ? game.totalScore[us] : game.roundScore[us]} — {finalResult ? game.totalScore[them] : game.roundScore[them]}</Text><Text style={{ color: "#ffffffb3", textAlign: "center", fontWeight: "700", fontSize: 12 }}>{finalResult ? `${teamName(game.winnerTeam ?? 0, game.playerNames)} remportent la partie` : winner === null ? "Score de manche partagé" : `${teamName(winner, game.playerNames)} remportent la manche`}</Text><Text style={{ borderTopWidth: 1, borderColor: "#ffffff1a", paddingTop: 8, color: "#e7d7aebf", fontWeight: "700", textAlign: "center", fontSize: 12 }}>Partie : {game.totalScore[us]} — {game.totalScore[them]}</Text></View>
+        <Text style={{ color: positive ? t.colors.accent : t.colors.danger, fontWeight: "900", fontSize: 12, textAlign: "center", letterSpacing: 2 }}>{finalResult ? `${game.winnerTeam === us ? "VICTOIRE" : "DÉFAITE"}${game.endReason === "forfeit" ? " · FORFAIT" : ""}` : result ? success ? "CONTRAT RÉUSSI ✓" : "CONTRAT CHUTÉ" : "MANCHE TERMINÉE"}</Text>
+        {result ? <Text style={{ color: t.colors.text, textAlign: "center", fontSize: 18, fontWeight: "900" }}>{result.contract.kind === "capot" ? "Capot" : result.contract.kind === "generale" ? "Générale" : result.contract.value} {mode?.kind === "suit" ? SUIT_SYMBOLS[mode.suit] : mode?.kind === "no-trump" ? "SA" : "TA"} — {playerName(result.contract.playerId, game.playerNames)}</Text> : null}
+        <View style={{ borderWidth: 1, borderColor: t.colors.border, borderRadius: 12, padding: 10, backgroundColor: t.colors.raised, gap: 4 }}><Text style={{ color: t.colors.text, textAlign: "center", fontWeight: "900", fontSize: 24 }}>{finalResult ? game.totalScore[us] : game.roundScore[us]} — {finalResult ? game.totalScore[them] : game.roundScore[them]}</Text><Text style={{ color: t.colors.muted, textAlign: "center", fontWeight: "700", fontSize: 12 }}>{finalResult ? `${teamName(game.winnerTeam ?? 0, game.playerNames)} remportent la partie` : winner === null ? "Score de manche partagé" : `${teamName(winner, game.playerNames)} remportent la manche`}</Text><Text style={{ borderTopWidth: 1, borderColor: t.colors.border, paddingTop: 8, color: t.colors.muted, fontWeight: "700", textAlign: "center", fontSize: 12 }}>Partie : {game.totalScore[us]} — {game.totalScore[them]}</Text></View>
       </View>
       <View style={{ flex: 1, paddingTop: 42, gap: 48 }}><TableButton label={actionLabel ?? (game.phase === "game-over" ? "Nouvelle partie" : "Manche suivante")} primary paper disabled={disabled} onPress={onAction} reduced={reduced} /><TableButton label="Détails" onPress={onDetails} /></View>
     </Animated.View>

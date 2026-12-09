@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./helpers/supabaseFixture";
 import { cosmeticsFixture } from "../tests/helpers/profileCosmetics";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -17,7 +18,7 @@ async function fixture(page: Page, theme: "dark" | "light", signedIn = true) {
     localStorage.setItem("coinche:player-preferences:v1",JSON.stringify({version:1,visual:{theme}}));
     if (signedIn) localStorage.setItem("sb-127-auth-token",JSON.stringify({access_token:token,refresh_token:"fixture",token_type:"bearer",expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,user}));
   },{theme,signedIn,user,token});
-  await page.route("http://127.0.0.1:54321/**", async (route) => {
+  await page.route(fixtureSupabaseOrigin + "/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     let data: unknown = [];
     if (path.endsWith("/auth/v1/user")) data = user;
@@ -135,6 +136,7 @@ test("@progression-ui missions update together and a mission error keeps XP visi
 
 test("@progression-ui compact Home weekly at 320px and isolated weekly failure",async({page})=>{
  const data=await fixture(page,"dark");await page.setViewportSize({width:320,height:900});await page.goto("/");
+ await page.locator(".club-home-missions summary").click();
  const weekly=page.getByRole("list",{name:"Missions hebdomadaires"});await expect(weekly.getByRole("listitem")).toHaveCount(3);
  await expect(weekly.getByRole("heading").first()).toHaveText("Solo");await noOverflow(page);
  await page.getByRole("link",{name:/Voir ma progression/}).click();await expect(weekly.getByRole("listitem")).toHaveCount(3);

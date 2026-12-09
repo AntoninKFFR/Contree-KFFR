@@ -47,6 +47,7 @@ export default defineConfig({
     // .web implementations, just as Metro does. No animation mock in captures.
     { find: /^react-native-reanimated$/, replacement: file("../../node_modules/react-native-reanimated/src/index.ts") },
     { find: /^react-native-worklets$/, replacement: file("../../node_modules/react-native-worklets/src/index.ts") },
+    { find: "@/lib", replacement: file("../../../../lib") },
     { find: "@", replacement: file("../../src") },
   ] },
   esbuild: { jsx: "automatic" },

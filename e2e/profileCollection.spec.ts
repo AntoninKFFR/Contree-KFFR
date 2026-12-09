@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./helpers/supabaseFixture";
 import { test, expect, type Page } from "@playwright/test";
 import { cosmeticsFixture } from "../tests/helpers/profileCosmetics";
 import type { CosmeticSlot, CosmeticKey } from "../lib/profileCosmetics";
@@ -41,7 +42,7 @@ async function fixture(page: Page, theme: "light" | "dark", level = 40) {
     for (const item of snapshot.items)
       if (item.slot === slot) item.equipped = item.key === key;
   };
-  await page.route("http://127.0.0.1:54321/**", async (route) => {
+  await page.route(fixtureSupabaseOrigin + "/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     let data: unknown = [];
     if (path.endsWith("/auth/v1/user")) data = user;

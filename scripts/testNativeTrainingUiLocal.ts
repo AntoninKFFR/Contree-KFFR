@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { chromium, expect } from "@playwright/test";
+import { chromium, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { reveal } from "../apps/mobile/tests/geometry/pagination";
 import type { TrainingDuoView } from "@/lib/trainingDuoTypes";
 const configPath = process.env.NATIVE_TRAINING_LOCAL_CONFIG;
 if (!configPath) throw Error("A disposable loopback configuration is required.");
@@ -14,6 +15,16 @@ const users: string[] = [], sessions: string[] = [];
 const browser = await chromium.launch(); const directory = "apps/mobile/docs/training-153/captures"; mkdirSync(directory, { recursive: true });
 const suffix = randomUUID().slice(0, 8), evidence: unknown[] = [];
 if (process.env.NATIVE_TRAINING_UI_GAME_ONLY === "1") evidence.push(...JSON.parse(readFileSync("apps/mobile/docs/training-153/ui-local-integration.json", "utf8")).scenarios.filter((s: { direction?: string }) => s.direction));
+async function nativeButton(page: Page, name: string) {
+  await reveal(page, page.getByRole("button", { name, exact: true, includeHidden: true }));
+  return page.getByRole("button", { name, exact: true });
+}
+
+async function nativeText(page: Page, text: string) {
+  await reveal(page, page.getByText(text, { exact: true }));
+  await expect(page.getByText(text, { exact: true })).toBeVisible();
+}
+
 async function identity(label: string) {
   const email = `native-ui-${label}-${suffix}@example.test`, password = `Local-${randomUUID()}-Test`;
   const created = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { username: `Ui${label}${suffix}` } });
@@ -43,36 +54,37 @@ try {
       let view: TrainingDuoView;
       if (direction === "native-web") {
         const created = native.waitForResponse((r) => r.url().endsWith("/api/training/duo/sessions") && r.request().method() === "POST");
-        await native.getByRole("button", { name: "Créer une session Duo", exact: true }).click(); view = (await (await created).json()).data;
+        await (await nativeButton(native, "Créer une session Duo")).click(); view = (await (await created).json()).data;
         await web.getByRole("textbox", { name: "Code de session", exact: true }).fill(view.session.code!); await web.getByRole("button", { name: "Rejoindre", exact: true }).click();
       } else {
         await web.getByLabel("Niveau", { exact: true }).selectOption("3");
         const created = web.waitForResponse((r) => r.url().endsWith("/api/training/duo/sessions") && r.request().method() === "POST");
         await web.getByRole("button", { name: "Créer le duo", exact: true }).click(); view = (await (await created).json()).data;
-        await native.getByRole("textbox", { name: "Code de session Duo", exact: true }).fill(view.session.code!); await native.getByRole("button", { name: "Rejoindre par code", exact: true }).click();
+        await reveal(native, native.getByRole("textbox", { name: "Code de session Duo", exact: true, includeHidden: true }));
+        await native.getByRole("textbox", { name: "Code de session Duo", exact: true }).fill(view.session.code!); await (await nativeButton(native, "Rejoindre par code")).click();
       }
       assert.ok(view.session.id); sessions.push(view.session.id);
       await expect(web.getByRole("heading", { name: "Salon duo", exact: true })).toBeVisible();
       await expect(web.locator("[aria-label=Participants]")).toContainText(nativeIdentity.user.user_metadata.username);
-      await Promise.all([native.getByRole("button", { name: "Je suis prêt", exact: true }).click(), web.getByRole("button", { name: "Je suis prêt", exact: true }).click()]);
-      if (direction === "native-web") await native.getByRole("button", { name: "Commencer à deux", exact: true }).click();
+      await Promise.all([(await nativeButton(native, "Je suis prêt")).click(), web.getByRole("button", { name: "Je suis prêt", exact: true }).click()]);
+      if (direction === "native-web") await (await nativeButton(native, "Commencer à deux")).click();
       else await web.getByRole("button", { name: "Démarrer", exact: true }).click();
       for (let i = 0; i < 10; i++) {
-        await expect(native.getByText(`Question ${i + 1} / 10`, { exact: true })).toBeVisible();
+        await nativeText(native, `Question ${i + 1} / 10`);
         await expect(web.getByRole("heading", { name: `Exercice ${i + 1} / 10`, exact: true })).toBeVisible();
         if (i === 0) { await native.screenshot({ path: `${directory}/duo-${direction}-native-question.png` }); await web.screenshot({ path: `${directory}/duo-${direction}-web-question.png` }); }
-        await native.getByRole("button", { name: "Valider : aucune affirmation", exact: true }).click();
-        await expect(native.getByText("Ta réponse est enregistrée. En attente de l’autre joueur.", { exact: true })).toBeVisible();
+        await (await nativeButton(native, "Valider : aucune affirmation")).click();
+        await nativeText(native, "Ta réponse est enregistrée. En attente de l’autre joueur.");
         await expect(web.getByRole("checkbox").first()).toBeEnabled();
         await expect(web.getByRole("heading", { name: "Correction", exact: true })).toHaveCount(0);
         await web.getByRole("checkbox").first().check(); await web.getByRole("button", { name: "Valider", exact: true }).click();
-        await expect(native.getByText("Ce que promet la doctrine", { exact: true })).toBeVisible();
+        await nativeText(native, "Ce que promet la doctrine");
         await expect(web.getByRole("heading", { name: "Correction", exact: true })).toBeVisible();
         if (i === 0) { await native.screenshot({ path: `${directory}/duo-${direction}-native-correction.png` }); await web.screenshot({ path: `${directory}/duo-${direction}-web-correction.png` }); }
-        if (i === 4) { await native.reload(); await expect(native.getByText("Ce que promet la doctrine", { exact: true })).toBeVisible(); }
-        await Promise.all([native.getByRole("button", { name: "Prêt pour la suite", exact: true }).click(), web.getByRole("button", { name: i === 9 ? "Prêt pour le résultat" : "Prêt pour la question suivante", exact: true }).click()]);
+        if (i === 4) { await native.reload(); await nativeText(native, "Ce que promet la doctrine"); }
+        await Promise.all([(await nativeButton(native, "Prêt pour la suite")).click(), web.getByRole("button", { name: i === 9 ? "Prêt pour le résultat" : "Prêt pour la question suivante", exact: true }).click()]);
       }
-      await expect(native.getByText("Série terminée", { exact: true })).toBeVisible(); await expect(web.getByRole("heading", { name: "Résultat", exact: true })).toBeVisible();
+      await nativeText(native, "Série terminée"); await expect(web.getByRole("heading", { name: "Résultat", exact: true })).toBeVisible();
       await native.screenshot({ path: `${directory}/duo-${direction}-native-result.png` }); await web.screenshot({ path: `${directory}/duo-${direction}-web-result.png` });
       assert.deepEqual(errors, []);
       evidence.push({ direction, questions: 10, level: view.session.level, nativeViewport: { width: 844, height: 390 }, webViewport: { width: 1280, height: 800 }, nativeRenderer: "actual React Native Web components; not physical iPhone", backend: "real local Next.js, Supabase Auth/Postgres/Realtime", independentControls: true, privateUntilBothAnswer: true, reloadResumedCorrection: true });
@@ -87,8 +99,8 @@ try {
     const game = await gameContext.newPage(); let moves = 0;
     game.on("request", (r) => { if (r.method() === "POST" && r.url().includes("/api/solo/sessions/")) moves++; });
     await game.goto(visual + "/?screen=training&axis=game&multi=live");
-    await game.getByRole("button", { name: "Ouvrir la table d’entraînement", exact: true }).click();
-    await game.getByRole("button", { name: "Nouvelle partie", exact: true }).click();
+    await (await nativeButton(game, "Ouvrir la table d’entraînement")).click();
+    await (await nativeButton(game, "Nouvelle partie")).click();
     const deadline = Date.now() + 90000;
     const paused = game.getByText("La partie est en pause pour cette question.", { exact: true });
     while (!await paused.isVisible() && Date.now() < deadline) {
@@ -100,10 +112,12 @@ try {
     await expect(paused).toBeVisible();
     const atPause = moves; await game.waitForTimeout(1000); assert.equal(moves, atPause, "No bot or forced-card mutation during pedagogical pause");
     await game.screenshot({ path: directory + "/native-game-paused-844.png" });
-    await game.getByRole("button", { name: "0", exact: true }).click(); await game.getByRole("button", { name: "Valider", exact: true }).click();
-    await expect(game.getByText(/Bonne réponse !|Réponse à revoir/)).toBeVisible();
+    await (await nativeButton(game, "0")).click(); await (await nativeButton(game, "Valider")).click();
+    const correction = game.getByText(/Bonne réponse !|Réponse à revoir/);
+    await reveal(game, correction);
+    await expect(correction).toBeVisible();
     await game.screenshot({ path: directory + "/native-game-correction-844.png" });
-    await game.getByRole("button", { name: "Reprendre la partie", exact: true }).click(); await expect(paused).toHaveCount(0);
+    await (await nativeButton(game, "Reprendre la partie")).click(); await expect(paused).toHaveCount(0);
     const resumeDeadline = Date.now() + 15000;
     while (moves === atPause && Date.now() < resumeDeadline) { const control = game.getByRole("button", { name: /^Jouer / }).and(game.locator(":visible:not([aria-disabled=true]):not([disabled])")).first(); if (await control.count()) await control.click({ timeout: 500 }).catch(() => {}); await game.waitForTimeout(100); }
     assert.ok(moves > atPause, "The authoritative game resumes after correction");

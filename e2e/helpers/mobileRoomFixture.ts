@@ -1,3 +1,4 @@
+import { fixtureSupabaseOrigin } from "./supabaseFixture";
 import type { Page } from "@playwright/test";
 import { createSoloGame } from "../../app/solo/soloGameInitialization";
 import { toPlayerGameView } from "../../engine/views";
@@ -12,7 +13,7 @@ export async function installMobileRoomFixture(page: Page, { seedSession = true 
   const user = { id: userId, aud: "authenticated", role: "authenticated", email: "mobile@example.test", created_at: createdAt, app_metadata: {}, user_metadata: { username: "Mobile fixture" } };
   const encoded = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const token = `${encoded({ alg: "HS256", typ: "JWT" })}.${encoded({ sub: userId, exp: Math.floor(Date.now() / 1000) + 3600, role: "authenticated" })}.fixture`;
-  await page.routeWebSocket(/ws:\/\/127\.0\.0\.1:54321\//, (socket) => {
+  await page.routeWebSocket(fixtureSupabaseOrigin.replace(/^http/, "ws") + "/**", (socket) => {
     socket.onMessage((message) => {
       const payload = JSON.parse(String(message));
       if (Array.isArray(payload)) {
@@ -26,7 +27,7 @@ export async function installMobileRoomFixture(page: Page, { seedSession = true 
   if (seedSession) await page.addInitScript(({ user, token }) => localStorage.setItem("sb-127-auth-token", JSON.stringify({
     access_token: token, refresh_token: "fixture", token_type: "bearer", expires_at: Math.floor(Date.now() / 1000) + 3600, expires_in: 3600, user,
   })), { user, token });
-  await page.route("http://127.0.0.1:54321/**", async (route) => {
+  await page.route(fixtureSupabaseOrigin + "/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     const data = path.endsWith("/auth/v1/user") ? user
       : path.endsWith("/profiles") ? [{ id: userId, username: "Mobile fixture" }]

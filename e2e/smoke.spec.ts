@@ -170,7 +170,7 @@ test.describe("@smoke public production readiness", () => {
     await playButton.click();
     await expect(soloLink).toHaveCount(0);
     await playButton.click();
-    await page.getByRole("heading", { name: "La contrée, en solo ou entre amis" }).click();
+    await page.getByRole("heading", { name: "Jouer", exact: true }).click();
     await expect(soloLink).toHaveCount(0);
     await playButton.focus();
     await page.keyboard.press("Enter");
@@ -495,7 +495,7 @@ test.describe("@smoke public production readiness", () => {
         const currentTheme = await page.locator("html").getAttribute("data-theme");
         if (currentTheme !== theme) await page.getByRole("switch", { name: theme === "light" ? "Activer le thème clair" : "Activer le thème sombre" }).click();
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-        await expect(page.getByRole("link", { name: /Voir les règles/ })).toHaveCSS("color", theme === "dark" ? "rgb(222, 216, 201)" : "rgb(36, 53, 43)");
+        await expect(page.getByRole("link", { name: /Voir les règles/ })).toHaveCSS("color", theme === "dark" ? "rgb(237, 233, 223)" : "rgb(35, 44, 37)");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
         await page.screenshot({ path: `test-results/home-${theme}-${viewport.width}.png`, fullPage: true });
         if (viewport.width < 1120) {
@@ -507,18 +507,17 @@ test.describe("@smoke public production readiness", () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
         await page.goto("/multiplayer");
         await expect(page.getByRole("heading", { name: "Une table, quatre places" })).toBeVisible();
-        await expect(page.locator(".coinche-page-header--hero")).toHaveCSS("background-color", theme === "dark" ? "rgb(16, 34, 25)" : "rgb(246, 242, 232)");
-        await expect(page.locator(".coinche-ui-kicker").first()).toHaveCSS("color", theme === "dark" ? "rgb(203, 185, 137)" : "rgb(115, 83, 38)");
+        await expect(page.locator(".coinche-page-header--hero")).toHaveCSS("background-color", theme === "dark" ? "rgba(0, 0, 0, 0)" : "rgba(0, 0, 0, 0)");
+        await expect(page.locator(".coinche-ui-kicker").first()).toHaveCSS("color", theme === "dark" ? "rgb(171, 184, 171)" : "rgb(85, 101, 90)");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
         await page.screenshot({ path: `test-results/multiplayer-${theme}-${viewport.width}.png`, fullPage: true });
         await page.goto("/solo");
         await startSoloGame(page);
         const bidding = page.locator(".coinche-bidding-panel");
         await expect(bidding).toBeVisible();
-        const immersive = viewport.width < 1120 && viewport.height <= 500 && viewport.width > viewport.height;
-        await expect(bidding).toHaveCSS("background-color", immersive ? "rgba(12, 32, 27, 0.96)" : theme === "dark" ? "rgb(9, 24, 17)" : "rgb(255, 253, 247)");
-        await expect(bidding.getByRole("button", { name: "Annoncer" })).toHaveCSS("background-color", theme === "dark" ? "rgb(234, 216, 166)" : "rgb(36, 55, 45)");
-        await expect(bidding.getByRole("button", { name: "Passer" })).toHaveCSS("color", immersive || theme === "dark" ? "rgb(245, 241, 231)" : "rgb(23, 32, 26)");
+        await expect(bidding).toHaveCSS("background-color", theme === "dark" ? "rgb(34, 43, 37)" : "rgb(232, 235, 226)");
+        await expect(bidding.getByRole("button", { name: "Annoncer" })).toHaveCSS("background-color", theme === "dark" ? "rgb(165, 180, 155)" : "rgb(69, 99, 77)");
+        await expect(bidding.getByRole("button", { name: "Passer" })).toHaveCSS("color", theme === "dark" ? "rgb(237, 233, 223)" : "rgb(35, 44, 37)");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
         await page.screenshot({ path: `test-results/theme-${theme}-${viewport.width}.png`, fullPage: true });
       }
@@ -577,9 +576,9 @@ test.describe("@smoke public production readiness", () => {
     await expect(page.getByRole("navigation", { name: "Navigation des règles" })).toBeInViewport();
     await page.getByRole("switch", { name: "Activer le thème clair" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await expect(page.locator(".coinche-app-page")).toHaveCSS("background-color", "rgb(238, 234, 222)");
+    await expect(page.locator(".coinche-app-page")).toHaveCSS("background-color", "rgb(244, 242, 235)");
     await expect(page.locator("#variante-contrats")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(page.locator("#variante-contrats")).toHaveCSS("border-bottom-color", "rgba(38, 65, 49, 0.16)");
+    await expect(page.locator("#variante-contrats")).toHaveCSS("border-bottom-color", "rgb(198, 207, 195)");
     monitor.assertClean();
   });
 
@@ -587,8 +586,8 @@ test.describe("@smoke public production readiness", () => {
     const monitor = monitorBrowserErrors(page);
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "La contrée, en solo ou entre amis" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Se connecter" })).toHaveAttribute("href", "/login");
+    await expect(page.getByRole("heading", { name: "Jouer", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Se connecter", exact: true })).toHaveAttribute("href", "/login");
     await expect(page.getByRole("link", { name: "Jouer en solo" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Multijoueur" })).toHaveAttribute("href", "/multiplayer");
     await expect(page.getByText(/^Connecté :/)).toHaveCount(0);
@@ -695,7 +694,7 @@ test.describe("@smoke public production readiness", () => {
     const surface = dialog.locator(".coinche-dialog");
     await expect(dialog.locator(".coinche-settings-panel")).toBeVisible();
     await expect(dialog.locator(".coinche-settings-panel")).toHaveCSS("background-color", "rgb(9, 23, 17)");
-    await expect(dialog.getByRole("button", { name: "JEU", exact: true })).toHaveCSS("background-color", "rgba(234, 216, 166, 0.12)");
+    await expect(dialog.getByRole("button", { name: "JEU", exact: true })).toHaveCSS("background-color", "rgb(41, 54, 45)");
     await expect(dialog.getByRole("searchbox", { name: "Rechercher un paramètre" })).toHaveCSS("background-color", "rgba(0, 0, 0, 0.2)");
     await expect(dialog.getByText(/Rythme de la table :/).locator("..")).toHaveCSS("background-color", "rgba(255, 255, 255, 0.043)");
     await expect(dialog.getByRole("button", { name: "Réinitialiser mes paramètres" })).toBeVisible();
@@ -743,26 +742,26 @@ test.describe("@smoke public production readiness", () => {
     await expect(dialog.getByText("Apparence", { exact: true })).toHaveCount(0);
     await expect(dialog.getByRole("button", { name: "Clair", exact: true })).toHaveCount(0);
     await expect(dialog.getByRole("button", { name: "Sombre", exact: true })).toHaveCount(0);
-    await expect(dialog.locator(".coinche-settings-panel")).toHaveCSS("background-color", "rgb(238, 234, 222)");
-    await expect(dialog.getByRole("navigation", { name: "Sections des paramètres" })).toHaveCSS("background-color", "rgb(238, 234, 222)");
-    await expect(dialog.getByRole("button", { name: "AFFICHAGE", exact: true })).toHaveCSS("background-color", "rgba(121, 85, 31, 0.1)");
+    await expect(dialog.locator(".coinche-settings-panel")).toHaveCSS("background-color", "rgb(244, 242, 235)");
+    await expect(dialog.getByRole("navigation", { name: "Sections des paramètres" })).toHaveCSS("background-color", "rgb(244, 242, 235)");
+    await expect(dialog.getByRole("button", { name: "AFFICHAGE", exact: true })).toHaveCSS("background-color", "rgb(222, 229, 218)");
     await dialog.getByRole("button", { name: "Fermer les préférences" }).click();
 
     for (const path of ["/", "/rules", "/solo", "/multiplayer"]) {
       await page.goto(path);
       await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-      await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 234, 222)");
+      await expect(page.locator("body")).toHaveCSS("background-color", "rgb(244, 242, 235)");
     }
     await page.goto("/solo");
     await expect(page.getByRole("switch", { name: "Activer le thème sombre" })).toBeVisible();
     await startSoloGame(page);
     await expect(page.locator(".coinche-game-table")).toBeVisible();
-    await expect(page.locator(".coinche-game-table")).toHaveCSS("background-color", "rgb(13, 91, 60)");
+    await expect(page.locator(".coinche-game-table")).toHaveCSS("background-color", "rgb(36, 70, 54)");
     await page.getByRole("button", { name: "Menu Partie" }).click();
     await page.getByRole("button", { name: "Règles de la prochaine partie" }).click();
     const rulesDialog = page.getByRole("dialog", { name: "Règles de la prochaine partie" });
-    await expect(rulesDialog.locator(".coinche-rules-configurator")).toHaveCSS("background-color", "rgb(238, 234, 222)");
-    await expect(rulesDialog.getByRole("spinbutton", { name: "Score cible personnalisé" })).toHaveCSS("color", "rgb(23, 32, 26)");
+    await expect(rulesDialog.locator(".coinche-rules-configurator")).toHaveCSS("background-color", "rgb(244, 242, 235)");
+    await expect(rulesDialog.getByRole("spinbutton", { name: "Score cible personnalisé" })).toHaveCSS("color", "rgb(35, 44, 37)");
     await page.keyboard.press("Escape");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -779,34 +778,20 @@ test.describe("@smoke public production readiness", () => {
   test("@smoke KFFR branding is theme-aware, compact and responsive", async ({ page }) => {
     await page.goto("/");
     const header = page.locator("header.coinche-global-header");
-    const fullLogo = page.locator(".coinche-brand-logo--full");
     const compactLogo = header.locator(".coinche-brand-logo--compact");
-
     await expect(header).toHaveCSS("height", "56px");
-    await expect(fullLogo).toBeVisible();
     await expect(compactLogo).toBeVisible();
-    await expect(fullLogo.locator(".coinche-brand-logo__image--dark")).toBeVisible();
-    await expect(fullLogo.locator(".coinche-brand-logo__image--light")).toBeHidden();
+    await expect(compactLogo.locator("svg rect")).toHaveCount(2);
+    await expect(compactLogo).toHaveCSS("color", "rgb(237, 233, 223)");
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute("sizes", "48x48");
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("sizes", "180x180");
-
     await page.getByRole("switch", { name: "Activer le thème clair" }).click();
-    await expect(fullLogo.locator(".coinche-brand-logo__image--dark")).toBeHidden();
-    await expect(fullLogo.locator(".coinche-brand-logo__image--light")).toBeVisible();
-
-    for (const viewport of [
-      { width: 1920, height: 1080 },
-      { width: 1440, height: 900 },
-      { width: 1280, height: 720 },
-      { width: 390, height: 844 },
-      { width: 375, height: 667 },
-      { width: 844, height: 390 },
-    ]) {
+    await expect(compactLogo).toHaveCSS("color", "rgb(35, 44, 37)");
+    for (const viewport of [{width:1920,height:1080},{width:1440,height:900},{width:1280,height:720},{width:390,height:844},{width:375,height:667},{width:844,height:390}]) {
       await page.setViewportSize(viewport);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
       await expect(compactLogo).toBeVisible();
-      if (viewport.width < 480 || viewport.height <= 450 && viewport.width < 1120) await expect(fullLogo).toBeHidden();
-      else await expect(fullLogo).toBeVisible();
+      await expect(compactLogo.locator("svg rect")).toHaveCount(2);
     }
 
     await page.setViewportSize({ width: 844, height: 390 });

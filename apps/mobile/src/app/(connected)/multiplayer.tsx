@@ -1,7 +1,9 @@
+import { tokens as t } from "@/theme/tokens";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Share, TextInput, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFocusEffect, useRouter } from "expo-router";
+import { TableBackdrop } from "@/components/table-art";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { AccountGate } from "@/components/AccountGate";
 import { DetailDialog, styles } from "@/components/ui";
 import { useAccount } from "@/auth/AccountProvider";
@@ -40,9 +42,10 @@ function SelectedMultiplayer() {
 }
 function Multiplayer({ id, onRoomChange: setId }: { id: string | null; onRoomChange: (id: string | null) => void }) {
   const router = useRouter(), account = useAccount(), settings = useSoloPreferences();
+  const { panel: requestedPanel } = useLocalSearchParams<{ panel?: string }>();
   const [saved, setSaved] = useState<string | null>(null);
   const service = useMultiplayerService(id);
-  const [dialog, setDialog] = useState<Dialog>(null), [code, setCode] = useState("");
+  const [dialog, setDialog] = useState<Dialog>(requestedPanel === "invitations" ? "invitations" : null), [code, setCode] = useState("");
   const [rules, setRules] = useState<CustomRulesetInput>({ presetId: "contree-kffr" });
   const [invitations, setInvitations] = useState<GameInvitation[]>([]), [friends, setFriends] = useState<InvitableFriend[]>([]);
   const [invitationId, setInvitationId] = useState<string | null>(null), accepted = useRef<string | null>(null);
@@ -141,14 +144,16 @@ function Multiplayer({ id, onRoomChange: setId }: { id: string | null; onRoomCha
   const received = invitations.filter((i) => i.inviteeId === owner && i.status === "pending");
   const body = (text: string) => <Text style={styles.body}>{text}</Text>;
   return <SoloAppearance value={{ textSize: settings.preferences.visual.textSize, contrast: settings.preferences.visual.highContrast, reduced: settings.reduced, sound: () => audio.sound("ui") }}>
-    <SafeAreaView testID="multiplayer-screen" style={{ flex: 1, backgroundColor: "#061b15" }} edges={["top", "bottom", "left", "right"]}>
+    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    {room?.game && state.active && settings.loaded ? <TableBackdrop theme={settings.preferences.visual.tableTheme} /> : null}
+    <SafeAreaView testID="multiplayer-screen" style={{ flex: 1 }} edges={["top", "bottom", "left", "right"]}>
       <View testID="multiplayer-content" style={{ flex: 1 }} aria-hidden={dialog !== null} accessibilityElementsHidden={dialog !== null} importantForAccessibility={dialog ? "no-hide-descendants" : "auto"}>
         {room?.game && state.active && settings.loaded ? <>
           <NativeMultiplayerTable state={state} preferences={settings.preferences} reduced={settings.reduced} width={width} height={height} send={send} onCollected={setCollected}
-            resultDetails={rating?.gameId === gameId && rating?.token === service.token ? <View style={{ position: "absolute", bottom: 3, left: 56, right: 56, zIndex: 45 }}><Text style={{ color: "#ead8a6", fontSize: 12, textAlign: "center" }}>{rating.label}{progression?.gameId === gameId && progression?.token === service.token ? ` · ${progression.label}` : ""}</Text></View> : null} />
+            resultDetails={rating?.gameId === gameId && rating?.token === service.token ? <View style={{ position: "absolute", bottom: 3, left: 56, right: 56, zIndex: 45 }}><Text style={{ color: t.colors.accent, fontSize: 12, textAlign: "center" }}>{rating.label}{progression?.gameId === gameId && progression?.token === service.token ? ` · ${progression.label}` : ""}</Text></View> : null} />
           {room.room.turn_deadline_at ? <TurnClock deadline={room.room.turn_deadline_at} /> : null}
         </> : <View style={{ flex: 1, padding: 10, paddingTop: 52, gap: 8 }}>
-          {room?.room.status === "lobby" ? <NativeLobby largeText={window.fontScale > 1.3} onMore={() => setDialog("menu")} room={room} busy={busy} seatBusy={service.busy || state.busy} reservation={state.seatReservation} send={send} onRules={() => setDialog("rules")} onInvite={() => { void inviteFriends(); }} /> : id ? <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 8 }}>{!state.error ? <ActivityIndicator color="#ead8a6" /> : null}{body(room?.room.status === "cancelled" ? "Cette table est annulée." : "Synchronisation de la table…")}<TableButton label="Recharger la table" onPress={() => { void controller?.load(); }} /></View> : <>
+          {room?.room.status === "lobby" ? <NativeLobby largeText={window.fontScale > 1.3} onMore={() => setDialog("menu")} room={room} busy={busy} seatBusy={service.busy || state.busy} reservation={state.seatReservation} send={send} onRules={() => setDialog("rules")} onInvite={() => { void inviteFriends(); }} /> : id ? <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 8 }}>{!state.error ? <ActivityIndicator color={t.colors.accent} /> : null}{body(room?.room.status === "cancelled" ? "Cette table est annulée." : "Synchronisation de la table…")}<TableButton label="Recharger la table" onPress={() => { void controller?.load(); }} /></View> : <>
             <View style={{ flex: 1, flexDirection: "row", gap: 12 }}>
               <View style={panel}><Text style={styles.heading}>Créer une table</Text>{height > 340 || !saved ? body("Tes amis sur PC ou iPhone pourront te rejoindre avec le code.") : null}<TableButton label="Règles de la table" disabled={busy} onPress={() => setDialog("rules")} /><TableButton label="Créer la table" primary disabled={busy || !account.username} onPress={() => { void run((api, who, signal) => api.create(who, signal, rules)).then((next) => { if (next) open(next); }); }} /></View>
               <View style={panel}><Text style={styles.heading}>Rejoindre tes amis</Text>{height > 340 || !saved ? body("Une même communauté KFFR, sur tous les appareils.") : null}<TableButton label="Saisir un code" primary disabled={busy || !account.username} onPress={() => setDialog("join")} /><TableButton label={`Invitations (${received.length})`} disabled={busy} onPress={() => setDialog("invitations")} /></View>
@@ -156,13 +161,13 @@ function Multiplayer({ id, onRoomChange: setId }: { id: string | null; onRoomCha
             {saved ? <TableButton label="Rouvrir la dernière table de cet appareil" disabled={busy} onPress={() => setId(saved)} /> : null}
           </>}
         </View>}
-        <View style={{ position: "absolute", left: 4, top: 4, width: 44, zIndex: 60 }}><TableButton label="←" accessibilityLabel={id ? "Revenir aux salons" : "Revenir à l’accueil"} symbol chrome onPress={() => { if (id) { setId(null); setInvitationId(null); } else router.replace("/"); }} /></View>
-        {!room?.game && !message ? <Text style={{ position: "absolute", top: 15, left: 58, right: 58, color: "#ead8a6", fontSize: 16, fontWeight: "900" }}>{title}</Text> : null}
+        <View style={{ position: "absolute", left: 4, top: 4, width: 44, zIndex: 60 }}><TableButton label="←" accessibilityLabel={id ? "Revenir aux salons" : "Retour"} symbol chrome onPress={() => { if (id) { setId(null); setInvitationId(null); } else if (router.canGoBack()) router.back(); else router.replace("/"); }} /></View>
+        {!room?.game && !message ? <Text style={{ position: "absolute", top: 15, left: 58, right: 58, color: t.colors.accent, fontSize: 16, fontWeight: "900" }}>{title}</Text> : null}
         <View style={{ position: "absolute", right: 4, top: 4, width: 44, zIndex: 60 }}><TableButton label="☰" accessibilityLabel="Menu Multijoueur" symbol chrome onPress={() => setDialog("menu")} /></View>
-        {message ? <View testID="multiplayer-notice" pointerEvents="box-none" style={{ position: "absolute", top: room?.game ? 50 : 4, left: 58, right: 58, zIndex: 70, minHeight: 44, paddingHorizontal: 8, paddingVertical: room?.game ? 8 : 0, borderRadius: 8, backgroundColor: "#392b13f5", flexDirection: "row", alignItems: "center", gap: 8 }}><View pointerEvents="none" style={{ flex: 1 }}><Text numberOfLines={room?.game ? undefined : 2} accessibilityRole="alert" style={{ color: "#fff", fontSize: 12 }}>{message}</Text></View><TableButton label={state.error ? "Recharger" : "OK"} onPress={() => { controller?.dismissSeatError(); if (state.error) void controller?.load(); service.setError(null); setNotice(null); }} /></View> : null}
+        {message ? <View testID="multiplayer-notice" pointerEvents="box-none" style={{ position: "absolute", top: room?.game ? 50 : 4, left: 58, right: 58, zIndex: 70, minHeight: 44, paddingHorizontal: 8, paddingVertical: room?.game ? 8 : 0, borderRadius: 8, backgroundColor: t.colors.surface, borderColor: t.colors.danger, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 8 }}><View pointerEvents="none" style={{ flex: 1 }}><Text numberOfLines={room?.game ? undefined : 2} accessibilityRole="alert" style={{ color: t.colors.text, fontSize: 12 }}>{message}</Text></View><TableButton label={state.error ? "Recharger" : "OK"} onPress={() => { controller?.dismissSeatError(); if (state.error) void controller?.load(); service.setError(null); setNotice(null); }} /></View> : null}
       </View>
       <DetailDialog visible={dialog !== null} title={{ join: "Code de table", rules: "Règles de la table", invitations: "Invitations reçues", invite: "Inviter des amis", menu: title, host: "Hôte et présence", forfeit: "Déclarer forfait ?", preferences: "Préférences personnelles", table: "Paramètres partagés" }[dialog ?? "menu"]} onClose={() => setDialog(null)} reduceMotion={settings.reduced}>
-        {dialog === "join" ? <>{body("Saisis le code reçu sur PC ou iPhone.")}<TextInput accessibilityLabel="Code de table" value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} maxLength={12} style={{ color: "#fff", borderWidth: 1, borderColor: "#ead8a680", borderRadius: 12, padding: 12, fontSize: 20, minHeight: 48 }} /><TableButton label="Rejoindre la table" primary disabled={busy || !code.trim()} onPress={() => { void run((api, who, signal) => api.find(who, signal, code)).then((next) => { if (next) open(next); }); }} /></> : null}
+        {dialog === "join" ? <>{body("Saisis le code reçu sur PC ou iPhone.")}<TextInput accessibilityLabel="Code de table" value={code} onChangeText={setCode} autoCapitalize="characters" autoCorrect={false} maxLength={12} style={{ color: t.colors.text, borderWidth: 1, borderColor: "#ead8a680", borderRadius: 12, padding: 12, fontSize: 20, minHeight: 48 }} /><TableButton label="Rejoindre la table" primary disabled={busy || !code.trim()} onPress={() => { void run((api, who, signal) => api.find(who, signal, code)).then((next) => { if (next) open(next); }); }} /></> : null}
         {dialog === "rules" ? room && (!room.isHost || room.room.status !== "lobby" || room.viewerSeatIndex === null) ? <RulesSummary room={room} /> : <SoloRulesPanel key={room ? JSON.stringify(room.room.ruleset_snapshot) : "new"} initial={room ? rulesetToCustomInput(resolveRoomRules(room.room)) : rules} replacesGame={false} saveDisabled={busy} onCancel={() => setDialog(null)} onSave={async (draft) => { if (room) { const ok = await controller?.move({ type: "update-room-rules", rules: draft }); if (!ok) return false; } else setRules(draft); setDialog(null); return true; }} /> : null}
         {dialog === "invitations" ? <>{!received.length ? body("Aucune invitation en attente.") : received.map((i) => <View key={i.id} style={{ gap: 6 }}>{body(`${i.otherUsername} · Table ${i.roomCode}`)}<TableButton label={`Rejoindre ${i.otherUsername}`} disabled={busy} onPress={() => { void invitation(i, "join"); }} /><TableButton label={`Refuser ${i.otherUsername}`} disabled={busy} onPress={() => { void invitation(i, "decline"); }} /></View>)}</> : null}
         {dialog === "invite" ? <>{!friends.length ? body("Aucun ami disponible à inviter.") : friends.map((f) => <TableButton key={f.userId} label={`Inviter ${f.username}`} disabled={busy} onPress={() => { if (id) void run((api, who, signal) => api.invite(who, signal, id, f.userId)).then((result) => { if (result) { setNotice(result.status === "already_invited" ? "Invitation déjà envoyée." : "Invitation envoyée."); setDialog(null); } }); }} />)}</> : null}
@@ -178,14 +183,15 @@ function Multiplayer({ id, onRoomChange: setId }: { id: string | null; onRoomCha
         {notice ? body(notice) : null}{service.error ? body(service.error) : null}
       </DetailDialog>
     </SafeAreaView>
+    </View>
   </SoloAppearance>;
 }
 function TurnClock({ deadline }: { deadline: string }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
-  return <Text accessibilityLabel="Temps du tour" style={{ position: "absolute", right: 56, bottom: 8, color: "#ead8a6", fontSize: 11 }}>{Math.max(0, Math.ceil((Date.parse(deadline) - now) / 1000))} s</Text>;
+  return <Text accessibilityLabel="Temps du tour" style={{ position: "absolute", right: 56, bottom: 8, color: t.colors.accent, fontSize: 11 }}>{Math.max(0, Math.ceil((Date.parse(deadline) - now) / 1000))} s</Text>;
 }
-const panel = { flex: 1, borderWidth: 1, borderColor: "#ead8a638", borderRadius: 16, backgroundColor: "#0b2b21", padding: 12, gap: 8, justifyContent: "center" as const };
+const panel = { flex: 1, borderWidth: 1, borderColor: t.colors.border, borderRadius: t.radius.lg, backgroundColor: t.colors.surface, padding: 12, gap: 8, justifyContent: "center" as const };
 
 function RulesSummary({ room }: { room: MultiplayerRoomView }) {
   const r = resolveRoomRules(room.room);

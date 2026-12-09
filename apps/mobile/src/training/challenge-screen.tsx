@@ -1,5 +1,7 @@
+import { PageFlow } from "@/components/page-flow";
 import { useEffect, useState } from "react";
-import { AppState, ScrollView, Text } from "react-native";
+import { AppState, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { useRouter } from "expo-router";
 import { Screen, Button, styles } from "@/components/ui";
 import { recordTrickValueChallengeRun } from "@/lib/training/progress";
@@ -29,15 +31,21 @@ export function ChallengeScreen({ mode }: { mode: TrickValueChallengeMode }) {
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, attempt]);
-  return <Screen title={mode === "survival" ? "Survie" : "Blitz"} bottomInset headerAction={<Button label="‹ Catalogue" secondary onPress={() => router.replace("/training")} />}><ScrollView contentContainerStyle={{ paddingVertical: 12, gap: 16 }}><Text accessibilityRole="header" style={styles.heading}>{mode === "survival" ? "Survie" : "Blitz"}</Text>{error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}{run ? <>
-    {!run.state.finished ? <Countdown run={run} /> : null}<Text style={styles.heading}>{run.state.finished ? `Résultat · ${run.state.correctAnswers}` : `${run.state.correctAnswers} bonnes réponses${mode === "survival" ? ` · ${run.state.lives} vies` : ` · Série ${run.state.correctStreak}`}`}</Text>
-    {run.state.finished ? <><Text style={styles.body}>{saved ? "Record local sauvegardé." : "Enregistrement du record local…"}</Text>{error ? <Button label="Réessayer" onPress={() => retry((n) => n + 1)} /> : null}<Button label="Retour aux défis" onPress={() => router.replace("/training")} /></> : <>{run.exercise.contractMode.kind === "suit" ? <Trump suit={run.exercise.contractMode.suit} /> : null}<Text style={styles.body}>{run.exercise.isLastTrick ? "Dernier pli · Dix de der" : `Pli ${run.exercise.trickNumber}`}</Text><PlayedCards cards={run.exercise.cards} names={{ 0: "Toi", 1: "Gauche", 2: "Partenaire", 3: "Droite" }} /><Text accessibilityLiveRegion="polite" style={styles.body}>{run.message}</Text><NumberPad value={answer} onChange={setAnswer} disabled={run.transitionAt !== null} onSubmit={() => { if (AppState.currentState === "active" && run.submit(Number(answer))) render((n) => n + 1); }} /></>}
-  </> : null}</ScrollView></Screen>;
+  return <Screen title={mode === "survival" ? "Survie" : "Blitz"} bottomInset headerAction={<Button label="‹ Catalogue" secondary onPress={() => router.replace("/training")} />}>
+    {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+    {run ? run.state.finished ? <PageFlow><Text style={styles.heading}>Résultat · {run.state.correctAnswers}</Text><Text style={styles.body}>{saved ? "Record local sauvegardé." : "Enregistrement du record local…"}</Text>{error ? <Button label="Réessayer" onPress={() => retry(n => n + 1)} /> : null}<Button label="Retour aux défis" onPress={() => router.replace("/training")} /></PageFlow>
+      : <><View style={{ minHeight: 28, flexDirection: "row", justifyContent: "space-between", gap: 12 }}><Text style={styles.hint}>{run.state.correctAnswers} bonnes réponses{mode === "survival" ? ` · ${run.state.lives} vies` : ` · Série ${run.state.correctStreak}`}</Text><Countdown run={run} /></View>
+        <View style={{ flex: 1, minHeight: 0, flexDirection: "row", gap: 16, alignItems: "center" }}>
+          <View style={{ flex: 1, minWidth: 0, gap: 8 }}>{run.exercise.contractMode.kind === "suit" ? <Trump suit={run.exercise.contractMode.suit} /> : null}<Text style={styles.body}>{run.exercise.isLastTrick ? "Dernier pli · Dix de der" : `Pli ${run.exercise.trickNumber}`}</Text><PlayedCards compact cards={run.exercise.cards} names={{ 0: "Toi", 1: "Gauche", 2: "Partenaire", 3: "Droite" }} /><Text accessibilityLiveRegion="polite" style={styles.hint}>{run.message}</Text></View>
+          <View style={{ flex: 1, minWidth: 0 }}><NumberPad value={answer} onChange={setAnswer} disabled={run.transitionAt !== null} onSubmit={() => { if (AppState.currentState === "active" && run.submit(Number(answer))) render(n => n + 1); }} /></View>
+        </View>
+      </> : <Text style={styles.body}>Préparation du défi…</Text>}
+  </Screen>;
 }
 
 
 function Countdown({ run }: { run: ChallengeRun }) {
   const [left, setLeft] = useState(() => run.remaining());
   useEffect(() => { const timer = setInterval(() => { if (AppState.currentState === "active") setLeft(run.remaining()); }, 50); return () => clearInterval(timer); }, [run]);
-  return <Text accessibilityLabel="Temps restant" style={styles.heading}>{(left / 1000).toFixed(1)} s</Text>;
+  return <Text accessibilityLabel="Temps restant" style={styles.hint}>{(left / 1000).toFixed(1)} s</Text>;
 }

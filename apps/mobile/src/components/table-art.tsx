@@ -1,10 +1,17 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { ClubText as Text } from "@/components/club-text";
 import { Image } from "expo-image";
-import felt from "../../assets/felt-table.png";
+import felt from "../../assets/club-felt.png";
 import { tokens as t } from "@/theme/tokens";
+import type { PlayerPreferences } from "@/lib/preferences/playerPreferences";
 
-export function TableBackdrop() {
-  return <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Image source={felt} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} /></View>;
+const tableColors = { "classic-green": "#244636", "midnight-blue": "#17345a", burgundy: "#742f3b", "dark-neutral": "#343a3a" };
+
+export function TableBackdrop({ theme = "classic-green" }: { theme?: PlayerPreferences["visual"]["tableTheme"] }) {
+  return <View testID="table-backdrop" style={[StyleSheet.absoluteFill, { backgroundColor: tableColors[theme] }]} pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    {theme === "classic-green" ? <Image source={felt} contentFit="cover" cachePolicy="memory-disk" transition={0} style={StyleSheet.absoluteFill} accessible={false} />
+      : <View style={[StyleSheet.absoluteFill, { backgroundColor: "#00000020" }]} />}
+  </View>;
 }
 
 /** Decorative cards are original native views, never controls or fake playable cards. */

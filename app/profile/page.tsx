@@ -241,9 +241,11 @@ export default function ProfilePage() {
         </AppSurface>
       </div>
 
-      <ProfileProgressionCard />
+      <div id="profile-progression"><ProfileProgressionCard /></div>
 
-      <div aria-label="Mode des statistiques" className="flex gap-2" role="tablist">
+      <nav aria-label="Rubriques du profil" className="club-section-nav"><a href="#profile-username">Aperçu</a><a href="#profile-statistics">Stats détaillées</a><a href="#profile-progression">Progression</a><a href="#profile-username" onClick={() => setIsEditingUsername(true)}>Compte</a></nav>
+
+      <div id="profile-statistics" aria-label="Mode des statistiques" className="flex gap-2" role="tablist">
         <button aria-controls="player-stats-panel" aria-selected={statsMode === "solo"} className={appSegmentedItemClass} id="solo-stats-tab" onClick={() => setStatsMode("solo")} role="tab" type="button">Solo</button>
         <button aria-controls="player-stats-panel" aria-selected={statsMode === "multiplayer"} className={appSegmentedItemClass} id="multiplayer-stats-tab" onClick={() => setStatsMode("multiplayer")} role="tab" type="button">Multijoueur</button>
       </div>
@@ -265,7 +267,7 @@ export default function ProfilePage() {
 }
 
 function ProfileShell({ children }: { children: React.ReactNode }) {
-  return <AppPage width="wide">{children}</AppPage>;
+  return <AppPage width="wide" className="club-profile-page">{children}</AppPage>;
 }
 
 function StatusCard({ children, title }: { children: React.ReactNode; title: string }) {

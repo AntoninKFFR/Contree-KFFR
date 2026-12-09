@@ -51,7 +51,7 @@ describe("compact multiplayer lobby and finish", () => {
     const html = renderToStaticMarkup(React.createElement(LobbyTable, {
       canJoinSeat: false, currentSeatIndex: 0, onJoinSeat: () => undefined, players: seats,
     }));
-    expect(html).toContain("%2Franks%2Fsait-jouer.png");
+    expect(html).toContain('data-rank-family="sait-jouer"');
     expect(html).toContain("Sait jouer II");
     expect(html).toContain("Placement");
     expect(html).not.toContain("advanced_rules_v4");

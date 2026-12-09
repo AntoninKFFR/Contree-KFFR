@@ -1,3 +1,4 @@
+import { tokens as t } from "@/theme/tokens";
 import { useInGameTraining, InGameOverlay, TrainingSummary } from "@/training/in-game";
 import type { InGameConfiguration } from "@/lib/training/inGameScheduler";
 import { soloWait } from "@/solo/performance";
@@ -18,6 +19,7 @@ import { useSolo } from "@/solo/useSolo";
 import { useSoloPreferences } from "@/solo/preferences";
 import { useTablePresentation } from "@/solo/presentation";
 import { SoloScene, RoundCompletion, TrickCards } from "@/solo/scene";
+import { TableBackdrop } from "@/components/table-art";
 import { TableButton } from "@/solo/table-controls";
 import type { SoloIntent } from "@/solo/contract";
 import { SoloSettingsPanel } from "@/solo/settings-panel";
@@ -76,24 +78,25 @@ export function SoloRoom({ training }: { training?: InGameConfiguration } = {}) 
   }, [enabled, game, controller, settings.preferences.gameplay.botDelayMs]);
   function send(intent: SoloIntent) { if (ready) void controller?.move(intent); }
   const last = game?.completedTricks.at(-1), progress = game ? getContractProgress(game) : null;
-  return <SoloAppearance value={{ textSize: settings.preferences.visual.textSize, contrast: settings.preferences.visual.highContrast, reduced: settings.reduced, sound: () => audio.sound("ui") }}><SafeAreaView testID="solo-screen" edges={["top", "bottom", "left", "right"]} style={{ flex: 1, backgroundColor: "#06120d" }}>
+  return <SoloAppearance value={{ textSize: settings.preferences.visual.textSize, contrast: settings.preferences.visual.highContrast, reduced: settings.reduced, sound: () => audio.sound("ui") }}><View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    {game && state.active && settings.loaded ? <TableBackdrop theme={settings.preferences.visual.tableTheme} /> : null}
+    <SafeAreaView testID="solo-screen" edges={["top", "bottom", "left", "right"]} style={{ flex: 1 }}>
     <View style={{ flex: 1, overflow: "hidden" }} aria-hidden={dialog !== null} accessibilityElementsHidden={dialog !== null} importantForAccessibility={dialog !== null ? "no-hide-descendants" : "auto"}>
       {game && state.active && settings.loaded ? <>
         <SoloScene resultVisible={presentation.resultReady} session={session!} width={width} height={height} preferences={settings.preferences} reduced={settings.reduced} human={human} onIntent={send} pendingCard={state.pendingCard}
           layers={presentation.layers} cardPresentations={presentation.cardPresentations} presented={presentation.presented} policy={presentation.policy} onCollect={presentation.collect} onLastTrick={() => setDialog("last")} />
         {presentation.resultReady && !pedagogy.paused ? <RoundCompletion game={game} disabled={!ready} onAction={() => game.phase === "game-over" ? setDialog("new") : send({ type: "start-next-round" })} onDetails={() => setDialog("details")} reduced={!isPreferenceAnimationEnabled(settings.preferences, "trick", settings.reduced)} /> : null}
       </> : <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 68, gap: 12 }}>
-        {!state.hydrated || state.busy || !settings.loaded ? <><ActivityIndicator color="#ead8a6" accessibilityLabel="Chargement Solo" /><Text style={styles.body}>Recherche de ta partie…</Text></> : <>
+        {!state.hydrated || state.busy || !settings.loaded ? <><ActivityIndicator color={t.colors.accent} accessibilityLabel="Chargement Solo" /><Text style={styles.body}>Recherche de ta partie…</Text></> : <>
           <Text accessibilityRole="header" style={styles.heading}>{session ? "Partie sauvegardée" : "Solo · Contrée KFFR"}</Text>
           <Text style={styles.body}>{session ? `Manche ${game?.roundNumber} · Nous ${game?.totalScore[0]} / Eux ${game?.totalScore[1]}` : "La table KFFR, face aux bots du jeu web."}</Text>
           {session && !state.requiresSync ? <TableButton label="Reprendre" primary onPress={() => controller?.resume()} /> : null}
           <TableButton label="Nouvelle partie" primary disabled={state.busy || !state.hydrated || !rules.loaded} onPress={() => session ? setDialog("new") : void controller?.start(rules.rules)} />
         </>}
       </View>}
-      {state.error ? <View style={{ position: "absolute", zIndex: 60, left: 64, right: 64, top: 48, backgroundColor: "#241910f5", borderColor: "#fca5a5", borderWidth: 1, borderRadius: 12, padding: 8, flexDirection: "row", alignItems: "center", gap: 8 }}><Text accessibilityRole="alert" style={[styles.body, { flex: 1 }]}>{state.error}</Text><TableButton label="Recharger" disabled={state.busy} onPress={() => { void controller?.load(); }} /></View> : null}
+      {state.error ? <View style={{ position: "absolute", zIndex: 60, left: 64, right: 64, top: 48, backgroundColor: t.colors.surface, borderColor: t.colors.danger, borderWidth: 1, borderRadius: 12, padding: 8, flexDirection: "row", alignItems: "center", gap: 8 }}><Text accessibilityRole="alert" style={[styles.body, { flex: 1 }]}>{state.error}</Text><TableButton label="Recharger" disabled={state.busy} onPress={() => { void controller?.load(); }} /></View> : null}
       <View style={{ position: "absolute", left: 4, top: 4, zIndex: 50, width: 44 }}><TableButton label="←" accessibilityLabel="Quitter la table et revenir à l’accueil" onPress={() => setDialog("exit")} symbol chrome /></View>
       <View style={{ position: "absolute", right: 4, top: 4, zIndex: 50, width: 44 }}><TableButton label="☰" accessibilityLabel="Menu Partie" onPress={() => setDialog("menu")} symbol chrome /></View>
-      <View style={{ position: "absolute", right: 4, bottom: 12, zIndex: 50, width: 44 }}><TableButton label="‹" accessibilityLabel="Menu KFFR" onPress={() => setDialog("menu")} symbol chrome /></View>
     </View>
     {training ? <InGameOverlay training={pedagogy} ready={Boolean(game && state.active && (!collectionKey || collectionDone) && !presentation.presented)} /> : null}
     <DetailDialog reduceMotion={settings.reduced} visible={dialog !== null} title={{ menu: "Menu Partie", exit: "Revenir à l’accueil ?", new: "Nouvelle partie", settings: "Paramètres", rules: "Règles de la prochaine partie", table: "La table", last: "Dernier pli", details: "Détails de la manche" }[dialog ?? "menu"]} onClose={() => setDialog(null)}>
@@ -120,5 +123,6 @@ export function SoloRoom({ training }: { training?: InGameConfiguration } = {}) 
       <Text style={styles.body}>Points de plis : {game.result.trickPointsByTeam[0]} — {game.result.trickPointsByTeam[1]}</Text><Text style={styles.body}>Points détaillés : {game.result.totalPointsByTeam[0]} — {game.result.totalPointsByTeam[1]}</Text><Text style={styles.body}>Belote : {game.result.belotePointsByTeam[0]} — {game.result.belotePointsByTeam[1]}</Text><Text style={styles.body}>Annonces : {game.result.announcementPointsByTeam[0]} — {game.result.announcementPointsByTeam[1]}</Text><Text style={styles.body}>Multiplicateur : ×{game.result.multiplier}</Text>{last ? <Text style={styles.body}>Dernier pli : {playerName(last.winnerId, game.playerNames)} · {last.points} points</Text> : null}
     </> : <Text style={styles.body}>Tous ont passé. Nouvelle donne.</Text>}</> : null}
     </DetailDialog>
-  </SafeAreaView></SoloAppearance>;
+    </SafeAreaView>
+  </View></SoloAppearance>;
 }
