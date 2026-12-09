@@ -38,7 +38,7 @@ test.describe("@multiplayer four authenticated browser contexts", () => {
 
       for (const page of pages) {
         await expect(page.getByRole("button", { name: "Règles", exact: true })).toBeVisible();
-        await expect(page.getByText(/1000 pts/)).toBeVisible();
+        await expect(page.locator(".coinche-lobby-header")).toContainText(/1\s?000 pts/);
       }
       const joinedViews = await Promise.all(pages.map((page) => roomView(page, roomId!)));
       expect(new Set(joinedViews.map((view) => view.room.id)).size).toBe(1);
@@ -106,7 +106,7 @@ test.describe("@multiplayer four authenticated browser contexts", () => {
 
       await enableTechnicalRules(pages[0]);
       for (const page of pages) {
-        await expect(page.getByText(/1500 pts/)).toBeVisible();
+        await expect(page.locator(".coinche-lobby-header")).toContainText(/1\s?500 pts/);
         await expect(page.getByText("Règles modifiées · confirme à nouveau que tu es prêt.")).toBeVisible();
         await expect(page.getByRole("button", { name: "Prêt", exact: true })).toBeVisible();
       }
