@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { RulesetConfigurator } from "@/components/rules/RulesetConfigurator";
+import { RulesetEditorDialog } from "@/components/rules/RulesetEditorDialog";
 import { RulesetSummary } from "@/components/rules/RulesetSummary";
 import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
-import { appPrimaryActionClass } from "@/components/ui/AppShell";
 import type { CustomRulesetInput } from "@/engine/rulesets/custom";
 import type { GameRulesetSnapshot } from "@/engine/rulesets/types";
 import { lobbyRulesText } from "./lobbyRulesText";
@@ -59,15 +58,18 @@ export function LobbyRulesDialog({
   rulesDraft: CustomRulesetInput;
   ruleset: GameRulesetSnapshot;
 }) {
-  return <AccessibleDialog
-    description={isHost ? "Partagées par toute la table. Une modification redemande la confirmation des joueurs." : "Règles actuelles de cette table."}
-    footer={isHost ? <button className={`${appPrimaryActionClass} w-full sm:w-auto`} disabled={isUpdatingRules} type="button" onClick={onSave}>{isUpdatingRules ? "Enregistrement…" : "Enregistrer les règles"}</button> : undefined}
+  if (isHost) return <RulesetEditorDialog
+    description="Partagées par toute la table. Une modification redemande la confirmation des joueurs."
+    onChange={onRulesDraftChange}
     onClose={onClose}
-    stableHeight={isHost}
+    onSave={onSave}
+    saveDisabled={isUpdatingRules}
+    saveLabel={isUpdatingRules ? "Enregistrement…" : undefined}
     title="Règles de la table"
-    width={isHost ? "wide" : "medium"}
-  >
-    {isHost ? <RulesetConfigurator value={rulesDraft} onChange={onRulesDraftChange} /> : <div className="overflow-y-auto p-4"><RulesetSummary ruleset={ruleset} compact showDifferences /></div>}
+    value={rulesDraft}
+  />;
+  return <AccessibleDialog description="Règles actuelles de cette table." onClose={onClose} title="Règles de la table" width="medium">
+    <div className="overflow-y-auto p-4"><RulesetSummary ruleset={ruleset} compact showDifferences /></div>
   </AccessibleDialog>;
 }
 

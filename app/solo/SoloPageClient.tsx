@@ -12,7 +12,7 @@ import { HumanHand } from "@/components/HumanHand";
 import { handDisplayMode } from "@/lib/preferences/handSorting";
 import { MobileLandscapeNotice } from "@/components/MobileLandscapeNotice";
 import { RoundCompletionCard } from "@/components/RoundCompletionCard";
-import { RulesetConfigurator } from "@/components/rules/RulesetConfigurator";
+import { RulesetEditorDialog } from "@/components/rules/RulesetEditorDialog";
 import { RulesetSummary, rulesetDisplayName } from "@/components/rules/RulesetSummary";
 import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { AppPage, AppPageHeader, appDangerActionClass, appPrimaryActionClass, appSecondaryActionClass } from "@/components/ui/AppShell";
@@ -211,7 +211,16 @@ export default function SoloPage() {
     startNextRound();
   }
 
-  const rulesDialog = isRulesOpen ? <AccessibleDialog description={gameState ? "Ces règles remplaceront la partie en cours." : "Ces règles seront utilisées au démarrage de la partie."} footer={<div className="grid items-center gap-2 sm:grid-cols-[1fr_auto]"><div className="hidden sm:block"><RulesetSummary ruleset={buildCustomRuleset(rulesDraft)} compact /></div><button className={`${appPrimaryActionClass} w-full sm:w-auto`} type="button" onClick={applyRules}>{gameState ? "Appliquer et nouvelle partie" : "Enregistrer les règles"}</button></div>} onClose={() => setIsRulesOpen(false)} stableHeight title="Règles de la prochaine partie"><RulesetConfigurator value={rulesDraft} onChange={setRulesDraft} /></AccessibleDialog> : null;
+  const rulesDialog = isRulesOpen ? <RulesetEditorDialog
+    description={gameState ? "Ces règles remplaceront la partie en cours." : "Ces règles seront utilisées au démarrage de la partie."}
+    onChange={setRulesDraft}
+    onClose={() => setIsRulesOpen(false)}
+    onSave={applyRules}
+    saveLabel={gameState ? "Appliquer et nouvelle partie" : undefined}
+    summary={<RulesetSummary ruleset={buildCustomRuleset(rulesDraft)} compact />}
+    title="Règles de la prochaine partie"
+    value={rulesDraft}
+  /> : null;
   const soloMenuActions = [
     { label: "Règles de la prochaine partie", onSelect: () => { setRulesDraft(rulesInput); setIsRulesOpen(true); } },
     ...(BOT_REVIEW_MODE_ENABLED && !sessionId ? [{ label: `Mode développeur : ${isAnalysisModeEnabled ? "activé" : "désactivé"}`, onSelect: () => setIsAnalysisModeEnabled((current) => !current) }] : []),

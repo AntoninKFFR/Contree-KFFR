@@ -216,6 +216,103 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
   .coinche-multiplayer-choices > section { padding-inline: 0 14px; }
   .coinche-multiplayer-choices > section + section { padding-inline: 14px 0; border-top: 0; border-left: 1px solid var(--border); }
 }
+
+/* Rules editor shared by public web entry points. */
+.club-rules-backdrop { --fullscreen-gap: 12px; }
+.club-rules-backdrop > .coinche-dialog { height: auto; max-width: 880px; border-radius: 10px; }
+.club-rules-backdrop :is(.coinche-dialog-header, .coinche-dialog-footer) {
+  padding: 12px 24px;
+  background: var(--club-bg) !important;
+}
+.club-rules-backdrop .coinche-dialog-header h2 { font-weight: 600; letter-spacing: -.025em; }
+.club-rules-backdrop .coinche-dialog-header p { color: var(--text-secondary); font-size: 13px; }
+.club-rules-backdrop .coinche-icon-button { flex: none; }
+.coinche-rules-configurator {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--club-bg); color: var(--text-primary); color-scheme: dark; font-size: 14px;
+}
+:root[data-theme="light"] .coinche-rules-configurator { color-scheme: light; }
+.club-rules-toolbar {
+  display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 4px 16px;
+  padding: 8px 24px; border-bottom: 1px solid var(--border);
+}
+.club-rules-toolbar label { display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.club-rules-reset { margin-inline-start: auto; font-size: 13px; }
+.club-rules-confirm { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; }
+.club-rules-layout { display: grid; grid-template-columns: 188px minmax(0, 1fr); min-height: 0; }
+.club-rules-nav, .club-rules-content { overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--border-strong) transparent; scrollbar-width: thin; }
+.club-rules-nav { padding: 8px 10px; border-inline-end: 1px solid var(--border); }
+.club-rules-nav button {
+  display: block; width: 100%; min-height: 36px; border-radius: 4px;
+  padding: 6px 12px; text-align: start; color: var(--text-secondary);
+}
+.club-rules-nav button:hover, .club-rules-nav button[aria-current="page"] { background: var(--accent-soft); color: var(--text-primary); }
+.club-rules-nav button[aria-current="page"] { box-shadow: inset 2px 0 var(--accent); font-weight: 600; }
+.club-rules-content { min-height: 0; padding-inline: 24px; }
+.club-rules-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); align-items: center; gap: 12px;
+  padding: 8px 0; min-height: 52px; font-weight: 600;
+}
+.club-rules-row + .club-rules-row { border-top: 1px solid var(--border); }
+.club-rules-row small { display: block; margin-top: 2px; color: var(--text-secondary); font-size: 12px; font-weight: 400; }
+.club-rules-fields { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.coinche-rules-configurator :is(select, input[type="number"]) {
+  min-width: 44px; min-height: 38px; max-width: 100%; padding: 6px 8px; border: 1px solid var(--field-border);
+  border-radius: 5px; background: var(--club-bg); color: var(--field-text); font-weight: 500;
+}
+.coinche-rules-configurator input[type="number"] { width: 6rem; }
+.club-rules-row > select { max-width: min(15rem, 44vw); }
+.coinche-rules-configurator :is(select, input[type="number"]):disabled { color: var(--text-secondary); opacity: .7; }
+.club-rules-toggle:has(input:enabled) { cursor: pointer; }
+.club-rules-switch { position: relative; display: grid; width: 44px; min-height: 34px; place-items: center; }
+.club-rules-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.club-rules-switch > span {
+  position: relative; width: 38px; height: 22px; border: 1px solid var(--text-secondary); border-radius: 999px;
+  background: var(--surface); pointer-events: none;
+}
+.club-rules-switch > span::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--text-secondary);
+}
+.club-rules-switch input:checked + span { border-color: var(--accent); background: var(--accent); }
+.club-rules-switch input:checked + span::after { transform: translateX(16px); background: var(--club-onaccent); }
+.club-rules-switch input:focus-visible + span { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.club-rules-switch input:disabled + span { opacity: .45; }
+.club-rules-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px 20px; }
+.club-rules-actions { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 6px 16px; }
+.club-rules-footer-summary { flex: 1; min-width: 0; }
+.club-rules-footer-summary .coinche-rules-summary { padding: 0; border: 0; background: transparent !important; box-shadow: none; }
+.club-rules-footer-summary .coinche-rules-summary dl { margin-top: 4px; gap: 2px 8px; }
+.club-rules-footer-summary :is(.coinche-rules-summary dl > div, .coinche-rules-summary span) { padding: 0; border: 0; background: transparent; }
+@media (max-width: 720px) {
+  .club-rules-backdrop { --fullscreen-gap: 8px; }
+  .club-rules-backdrop :is(.coinche-dialog-header, .coinche-dialog-footer) { padding: 6px 12px; }
+  .club-rules-toolbar { padding: 4px 12px; gap: 4px 8px; }
+  .club-rules-toolbar label { gap: 6px; }
+  .club-rules-layout { display: flex; flex-direction: column; }
+  .club-rules-nav {
+    display: flex; flex: none; padding: 2px 8px; border-inline-end: 0; border-bottom: 1px solid var(--border);
+    overflow-y: hidden;
+  }
+  .club-rules-nav button { flex: none; width: auto; min-width: 44px; white-space: nowrap; }
+  .club-rules-content { padding-inline: 12px; }
+  .club-rules-row { padding-block: 4px; gap: 8px; }
+  .coinche-rules-configurator input[type="number"] { width: 5rem; }
+  .club-rules-footer-summary { display: none; }
+  .club-rules-actions { flex: 0 1 auto; flex-wrap: wrap; gap: 4px 12px; }
+  .club-rules-actions .club-multi-button { padding-inline: 10px; white-space: normal; }
+}
+@media (max-width: 720px), (max-width: 1119px) and (max-height: 500px), (pointer: coarse) {
+  .club-rules-backdrop .coinche-icon-button { width: 44px; height: 44px; }
+  .club-rules-backdrop :is(.club-multi-button, .club-multi-link, .club-rules-nav button, .club-rules-switch),
+  .coinche-rules-configurator :is(select, input[type="number"]) { min-height: 44px; }
+  .coinche-rules-configurator :is(select, input[type="number"]) { font-size: 16px; }
+}
+@media (max-height: 500px) {
+  .club-rules-backdrop :is(.coinche-dialog-header, .coinche-dialog-footer) { padding-block: 6px; }
+  .club-rules-toolbar { padding-block: 4px; }
+  .club-rules-footer-summary { display: none; }
+}
 @media (max-width: 700px) { .club-home-grid { grid-template-columns: 1fr; gap: 32px; } .club-home-heading h1 { font-size: 26px; } .club-home-mode { padding: 18px 0; } }
 @media (orientation: landscape) and (max-height: 500px) { .club-home-grid { grid-template-columns: 1.3fr 1fr; gap: 24px; } .coinche-home-page { padding-top: 0; } .club-home-mode { padding: 8px 0; } .club-home-mode:first-of-type { flex-direction: row; align-items: center; padding-top: 8px; } .club-home-mode:first-of-type h3 { font-size: 19px; } }
 

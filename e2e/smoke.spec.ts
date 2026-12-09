@@ -658,10 +658,18 @@ test.describe("@smoke public production readiness", () => {
 
     const dialog = page.getByRole("dialog", { name: "Règles de la prochaine partie" });
     const dialogSurface = dialog.locator(".coinche-dialog");
-    const initialSize = await dialogSurface.evaluate((element) => ({ height: element.clientHeight, width: element.clientWidth }));
+    const initialSize = await dialogSurface.boundingBox();
     for (const section of ["Contrats", "Annonces", "Belote", "Jeu", "Réussite du contrat", "Score", "Avancé", "Partie"]) {
-      await dialog.getByRole("button", { name: section, exact: true }).click();
-      await expect.poll(() => dialogSurface.evaluate((element) => ({ height: element.clientHeight, width: element.clientWidth }))).toEqual(initialSize);
+      const tab = dialog.getByRole("button", { name: section, exact: true });
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-current", "page");
+      await expect(dialog.getByRole("region", { name: section, exact: true })).toBeVisible();
+      const size = (await dialogSurface.boundingBox())!;
+      expect(size.width).toBe(initialSize!.width);
+      expect(size.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+      if (section === "Contrats") expect(size.height).toBeGreaterThan(initialSize!.height);
+      if (section === "Partie") expect(size.height).toBe(initialSize!.height);
+      await expect(dialog.getByRole("button", { name: "Enregistrer les règles" })).toBeInViewport();
     }
     const targetScore = dialog.getByRole("spinbutton", { name: "Score cible personnalisé" });
 
@@ -680,7 +688,7 @@ test.describe("@smoke public production readiness", () => {
     await expect(targetScore).toHaveValue("1500");
 
     await dialog.getByRole("button", { name: "Jeu", exact: true }).click();
-    await expect(dialog.getByRole("heading", { name: "Jeu", exact: true })).toBeVisible();
+    await expect(dialog.getByRole("region", { name: "Jeu", exact: true })).toBeVisible();
     await expect(dialog.getByText("Jeu de la carte", { exact: true })).toHaveCount(0);
     await dialog.getByRole("button", { name: "Score", exact: true }).click();
     await expect(dialog.getByRole("combobox", { name: "Mode de score" })).toHaveValue("ffb");
