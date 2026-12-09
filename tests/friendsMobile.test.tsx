@@ -40,15 +40,15 @@ describe("compact friends identity and More interaction", () => {
     expect(screen.getByRole("heading", {name:"En ligne · 1"})).toBeTruthy();
     expect(screen.getByRole("heading", {name:"Hors ligne · 1"})).toBeTruthy();
     expect(view.container.querySelectorAll(".friend-presence-row")).toHaveLength(2);
-    expect(screen.queryByText("Supprimer de mes amis")).toBeNull();
+    expect(screen.queryByText("Retirer de mes amis")).toBeNull();
   });
 
-  it("opens from the keyboard, focuses the destructive action and restores focus on Escape or second tap", () => {
+  it("opens from the keyboard, focuses the first action and restores focus on Escape or second tap", () => {
     render(<FriendsView {...props} />);
     const trigger = screen.getByRole("button", {name:"Plus d’actions pour Alice"}); trigger.focus();
     expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
     fireEvent.keyDown(trigger, {key:"ArrowDown"});
-    const item = screen.getByRole("menuitem", {name:"Supprimer de mes amis"});
+    const item = screen.getByRole("menuitem", {name:"Consulter le profil"});
     expect(document.activeElement).toBe(item); expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(document.getElementById(trigger.getAttribute("aria-controls")!)).toBe(screen.getByRole("menu"));
     fireEvent.keyDown(item, {key:"Escape"});
@@ -60,10 +60,9 @@ describe("compact friends identity and More interaction", () => {
   it("refocuses the item with either arrow after returning to the trigger of an already-open menu", () => {
     render(<FriendsView {...props} />);
     const trigger=screen.getByRole("button",{name:"Plus d’actions pour Alice"}); fireEvent.click(trigger);
-    const item=screen.getByRole("menuitem",{name:"Supprimer de mes amis"});
     for(const key of ["ArrowUp","ArrowDown"]){
       act(()=>trigger.focus()); expect(screen.getByRole("menu")).toBeTruthy();
-      fireEvent.keyDown(trigger,{key}); expect(document.activeElement).toBe(item);
+      fireEvent.keyDown(trigger,{key}); expect(document.activeElement).toBe(screen.getByRole("menuitem", {name:key === "ArrowUp" ? "Retirer de mes amis" : "Consulter le profil"}));
       expect(trigger.getAttribute("aria-expanded")).toBe("true");
     }
   });
@@ -93,7 +92,8 @@ describe("compact friends identity and More interaction", () => {
     if (pendingAction.startsWith("friend:")) expect(screen.getByRole("status").textContent).toBe("Suppression…");
     else {
       expect(screen.getByRole("button", {name:"Répondre à la demande"})).toHaveProperty("disabled", true);
-      expect(screen.getByRole("button", {name:"En cours…"})).toHaveProperty("disabled", true);
+      fireEvent.click(screen.getByRole("tab", {name:/^Demandes/}));
+      for (const name of ["Accepter", "Refuser"]) expect(screen.getByRole("button", {name})).toHaveProperty("disabled", true);
     }
   });
 
@@ -119,7 +119,7 @@ describe("compact friends identity and More interaction", () => {
 describe("friend removal keeps the real client confirmation and refresh", () => {
   async function requestRemoval() {
     fireEvent.click(await screen.findByRole("button", {name:`Plus d’actions pour ${longName}`}));
-    fireEvent.click(screen.getByRole("menuitem", {name:"Supprimer de mes amis"}));
+    fireEvent.click(screen.getByRole("menuitem", {name:"Retirer de mes amis"}));
   }
   it("cancels confirmation without a mutation, retaining the friendship", async () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);

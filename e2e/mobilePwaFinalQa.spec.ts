@@ -77,9 +77,12 @@ for (const [index, viewport] of MOBILE_VIEWPORTS.entries()) {
     await qa.checkpoint("friends");
     if (viewport.width === 320) await captureQaSnapshot(page, info, "friends", "long-list");
     const friend = page.locator(".friend-presence-row").first();
-    for (const control of [friend.getByRole("button", { name: "Jouer", exact: true }), friend.getByRole("button", { name: "S’entraîner" }), friend.getByRole("button", { name: /Plus d’actions/ })]) {
-      await qa.control(control, safe, true);
-    }
+    const friendMenu = friend.getByRole("button", { name: /Plus d’actions/ });
+    await qa.control(friend.getByRole("button", { name: "Jouer", exact: true }), safe, true);
+    await qa.control(friendMenu, safe, true);
+    await friendMenu.click();
+    await qa.control(friend.getByRole("menuitem", { name: "S’entraîner ensemble" }), safe, true);
+    await page.keyboard.press("Escape");
     await friend.getByRole("link", { name: "Voir le profil de Alice" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Alice" })).toBeVisible();
     await expect(page.locator("main").getByRole("heading", { name: "Solo", exact: true })).toBeVisible();

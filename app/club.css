@@ -524,6 +524,144 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
   .club-profile-edit .coinche-icon-button { width: 44px; height: 44px; }
   .club-profile-edit-form input { font-size: 16px; }
 }
+
+.coinche-app-page.club-social-page {
+  box-sizing: border-box; width: 100%; max-width: 1080px; margin-inline: auto;
+  padding: 43px calc(30px + var(--safe-right)) calc(44px + var(--safe-bottom)) calc(30px + var(--safe-left));
+  color: var(--text-primary); font-size: 14px; line-height: 1.45;
+}
+.club-social-page h1 { margin: 0 0 6px; font-size: 30px; font-weight: 600; letter-spacing: -.9px; }
+.club-social-page h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.club-social-page h3 { font-size: 15px; font-weight: 600; }
+.club-social-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 29px; }
+.club-social-header p, .club-social-page small { color: var(--text-secondary); }
+.club-social-tabs { display: flex; gap: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: thin; }
+.club-social-tabs button { flex: none; min-height: 44px; padding: 10px 0; color: var(--text-secondary); font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+.club-social-tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--text-primary); }
+.club-social-tabs button:focus-visible { outline-offset: -3px; }
+.club-social-tabs button small { margin-inline-start: 5px; font-size: 11px; }
+.club-social-panel[hidden] { display: none; }
+.club-social-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .85fr); gap: 50px; align-items: start; }
+.club-social-aside { padding-inline-start: 26px; border-inline-start: 1px solid var(--border); }
+.club-social-empty { display: grid; justify-items: start; gap: 10px; padding: 16px 0; border-top: 1px solid var(--border); color: var(--text-secondary); overflow-wrap: anywhere; }
+.club-social-status { color: var(--text-secondary); margin-bottom: 10px; font-size: 13px; overflow-wrap: anywhere; }
+.club-friends-page h2 small { font-size: 12px; font-weight: 400; }
+.club-social-list { list-style: none; border-top: 1px solid var(--border); }
+.club-social-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; min-width: 0;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.club-social-row .club-multi-button { min-width: 44px; min-height: 44px; padding: 5px 12px; font-size: 13px; }
+.club-friends-page .friend-presence-row { padding-block: 7px; }
+.club-friends-page .friends-request-row { padding-block: 8px; }
+.friends-request-row .club-friend-name small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.club-social-sender, .club-friends-page .friends-identity { display: flex; align-items: center; gap: 12px; min-width: 0; text-align: start; }
+.club-friends-page .friends-identity:hover strong { text-decoration: underline; }
+.club-friend-avatar {
+  display: grid; place-items: center; flex: none; width: 37px; height: 37px;
+  border: 1px solid var(--border); border-radius: 50%; background: var(--surface); font-weight: 600;
+}
+.club-friend-name { min-width: 0; }
+.club-friend-name > :is(strong, p), .friends-search-row > p { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.club-friend-name small { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.club-friend-dot { display: inline-block; vertical-align: 1px; border-radius: 50%; width: 7px; height: 7px; margin-inline-end: 4px; background: var(--text-secondary); }
+.club-friend-dot[data-online] { background: var(--success); }
+.club-friends-page .friend-presence-scroll { scrollbar-width: thin; }
+.club-friends-page .friend-presence-scroll[data-short] { max-height: none; overflow: visible; }
+.club-friends-page .friend-presence-scroll[data-short] .friend-presence-heading {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+.club-friends-page .friend-presence-group + .friend-presence-group .club-social-list { border-top: 0; }
+.club-friends-page .friend-presence-heading { background: var(--club-bg); font-size: 12px; }
+.club-social-actions { display: flex; align-items: center; gap: 7px; }
+.club-friends-page .friends-actions { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 7px; }
+.club-friends-page .friends-more { display: contents; }
+.club-friends-page .friends-more-menu { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 0; max-width: 21rem; }
+.club-friends-page .friends-more-menu > :is(a, button) { white-space: normal; text-align: start; }
+.club-friends-page .friends-more-menu button:last-child { color: var(--danger); }
+.club-social-search { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.club-social-search label { flex: 1; min-width: min(140px, 100%); color: var(--text-secondary); font-size: 12px; }
+.club-social-search input {
+  display: block; width: 100%; min-height: 40px; margin-top: 5px; padding: 7px 10px;
+  border: 1px solid var(--border); border-radius: 5px; background: var(--club-bg); color: var(--text-primary); font-size: 14px;
+}
+.club-social-search-note, .club-social-shortcut p, .friends-search-row small { color: var(--text-secondary); font-size: 12px; }
+.club-social-search-note, .club-social-search-results { margin-top: 8px; }
+.club-social-shortcut { margin-top: 24px; }
+.club-social-shortcut h2 { margin-bottom: 5px; }
+.club-history-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px;
+  padding-bottom: 22px; border-bottom: 1px solid var(--border);
+}
+.club-history-stats dt { color: var(--text-secondary); font-size: 12px; }
+.club-history-stats dd { font-size: 26px; font-weight: 550; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.club-history-labels, .club-history-item > details > summary {
+  display: grid; grid-template-columns: 104px 120px minmax(0, 1.3fr) minmax(0, 1fr) 108px 15px;
+  align-items: center; gap: 13px;
+}
+.club-history-labels { padding: 0 3px 10px; color: var(--text-secondary); font-size: 12px; }
+.club-history-list { border-top: 1px solid var(--border); }
+.club-history-item { border-bottom: 1px solid var(--border); }
+.club-history-item > details > summary { list-style: none; min-height: 44px; padding: 14px 3px; cursor: pointer; }
+.club-history-item summary::-webkit-details-marker { display: none; }
+.club-history-item summary:hover { background: var(--surface-hover); }
+.club-history-item summary:focus-visible { outline-offset: -2px; }
+.club-history-result { font-size: 13px; font-weight: 550; }
+.club-history-result[data-result="win"] { color: var(--success); }
+.club-history-result[data-result="loss"] { color: var(--danger); }
+.club-history-score { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.club-history-item summary small { display: block; font-size: 12px; font-weight: 400; }
+.club-history-item :is(.club-history-player, .club-history-opponents) { min-width: 0; overflow-wrap: anywhere; }
+.club-history-disclosure { text-align: center; color: var(--text-secondary); }
+.club-history-disclosure::after { content: "+"; }
+.club-history-item > details[open] > summary .club-history-disclosure::after { content: "−"; }
+.club-history-detail {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 0 0 12px;
+  padding: 17px 20px; border-radius: 5px; background: var(--surface);
+}
+.club-history-detail dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.club-history-detail dt { color: var(--text-secondary); }
+.club-history-detail dd { text-align: end; min-width: 0; overflow-wrap: anywhere; }
+.club-history-detail .club-history-rules { margin-top: 8px; font-size: 13px; }
+.club-history-rules > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; min-height: 34px; color: var(--text-secondary); cursor: pointer; }
+.club-history-rules > summary::after { content: "+"; }
+.club-history-rules[open] > summary::after { content: "−"; }
+.club-history-events { margin-top: 9px; color: var(--text-secondary); font-size: 12px; }
+.club-history-pagination { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 17px; color: var(--text-secondary); font-size: 12px; }
+@media (max-width: 850px) {
+  .coinche-app-page.club-social-page { padding: 30px calc(20px + var(--safe-right)) calc(36px + var(--safe-bottom)) calc(20px + var(--safe-left)); }
+  .club-social-grid { grid-template-columns: minmax(0, 1fr); gap: 25px; }
+  .club-social-aside { padding: 20px 0 0; border-inline-start: 0; border-top: 1px solid var(--border); }
+  .club-history-labels, .club-history-item > details > summary { grid-template-columns: 88px 104px minmax(0, 1fr) 82px 12px; gap: 9px; }
+  .club-history-labels .club-history-opponents, .club-history-item summary > .club-history-opponents { display: none; }
+}
+@media (max-width: 520px) {
+  .coinche-app-page.club-social-page { padding: 23px calc(15px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(15px + var(--safe-left)); }
+  .club-social-page h1 { font-size: 25px; }
+  .club-social-header { margin-bottom: 18px; }
+  .club-social-tabs { gap: 16px; margin-bottom: 19px; font-size: 12px; }
+  .club-friends-page .friend-presence-row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 4px; }
+  .club-friends-page .friends-actions { justify-content: start; margin-inline-start: 46px; }
+  .club-friends-page .friends-more-menu { max-width: 100%; }
+  .club-social-sender, .club-friends-page .friends-identity { gap: 9px; }
+  .club-social-row { padding-block: 8px; gap: 6px; }
+  .club-social-row .club-multi-button { padding-inline: 8px; font-size: 12px; }
+  .club-history-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .club-history-labels { display: none; }
+  .club-history-item > details > summary { grid-template-columns: minmax(0, 1fr) auto 16px; gap: 5px 9px; padding: 10px 0; }
+  .club-history-item .club-history-result { grid-column: 1; grid-row: 1; }
+  .club-history-item .club-history-score { grid-column: 2; grid-row: 1; text-align: end; }
+  .club-history-item .club-history-date { grid-column: 2; grid-row: 2; text-align: end; }
+  .club-history-item .club-history-player { grid-column: 1; grid-row: 2; }
+  .club-history-disclosure { grid-column: 3; grid-row: 1 / 3; }
+  .club-history-detail { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .club-history-pagination button { padding-inline: 9px; }
+}
+.club-friends-page .friends-identity { min-height: 44px; }
+@media (max-width: 1119px), (pointer: coarse) {
+  .club-social-page :is(.club-multi-button, .club-multi-link, .club-social-search input, .club-history-rules > summary, .club-social-tabs button) { min-width: 44px; min-height: 44px; }
+  .club-social-page .club-social-search input { font-size: 16px; }
+}
 .training-mode-card, .training-mode-card-featured { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; padding: 16px 0; transform: none; }
 .training-mode-card:hover { transform: none; }
 .training-mode-card h3 { font-size: 17px; font-weight: 600; }

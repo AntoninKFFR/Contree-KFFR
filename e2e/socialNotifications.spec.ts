@@ -246,7 +246,8 @@ test('@social Duo friend invitation joins the shared lobby without a code', asyn
     for (const page of [a,b]) await expect.poll(async () => (await page.locator('.progression-account-name').first().innerText()).trim()).not.toBe("Profil");
     const usernameA = (await a.locator('.progression-account-name').first().innerText()).trim();
     const usernameB = (await b.locator('.progression-account-name').first().innerText()).trim();
-    await a.locator('.friend-presence-row').filter({hasText:usernameB}).getByRole('button',{name:'S’entraîner'}).click();
+    await a.locator('.friend-presence-row').filter({hasText:usernameB}).getByRole('button',{name:/Plus d’actions/}).click();
+    await a.getByRole('menuitem',{name:'S’entraîner ensemble'}).click();
     const dialog = a.getByRole('dialog',{name:'S’entraîner avec '+usernameB});
     await dialog.getByRole('combobox',{name:'Niveau'}).selectOption('2');
     const createdResponse = a.waitForResponse(response => new URL(response.url()).pathname === '/api/training/duo/sessions' && response.request().method() === 'POST' && response.status() === 201);

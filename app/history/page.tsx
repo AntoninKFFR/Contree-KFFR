@@ -12,24 +12,26 @@ import {
   viewerTeamScore,
   type MultiplayerHistoryGame,
 } from "@/lib/multiplayerHistory";
-import { formatDate, getUserGames, scoringModeLabel, type GameRow } from "@/lib/stats";
+import { getUserGames, scoringModeLabel, type GameRow } from "@/lib/stats";
 import { calculateDetailedPlayerStats, multiplayerGamesForDetailedStats, soloGamesForDetailedStats } from "@/lib/detailedPlayerStats";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { RulesetSummary } from "@/components/rules/RulesetSummary";
-import { buildCustomRuleset, rulesetToCustomInput } from "@/engine/rulesets/custom";
+import { validateRuleset } from "@/engine/rulesets/validation";
 import type { GameRulesetSnapshot } from "@/engine/rulesets/types";
 import { formatContractLabel } from "@/engine/contractMode";
 import type { GameState, PlayerId } from "@/engine/types";
-import {
-  AppPage,
-  AppPageHeader,
-  AppSurface,
-  appPrimaryActionClass,
-  appSegmentedItemClass,
-} from "@/components/ui/AppShell";
+import { ClubPageTabs } from "@/components/ui/ClubPageTabs";
+import { appPrimaryActionClass } from "@/components/ui/AppShell";
 
 type PageState = "loading" | "ready" | "signed-out" | "unavailable";
-type HistoryFilter = "all" | "solo" | "multiplayer";
+const historyFilters = [{ id: "all", label: "Toutes" }, { id: "solo", label: "Solo" }, { id: "multiplayer", label: "Multijoueur" }] as const;
+type HistoryFilter = typeof historyFilters[number]["id"];
+const historyPageSize = 10;
+const historyNumber = new Intl.NumberFormat("fr-FR");
+const day = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+const hour = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const points = (value: number | null | undefined) => typeof value === "number" && Number.isFinite(value) ? historyNumber.format(value) : "—";
+const time = (value: string | null) => Date.parse(value ?? "");
 type HistoryEntry =
   | { kind: "solo"; date: string | null; game: GameRow }
   | { kind: "multiplayer"; date: string | null; game: MultiplayerHistoryGame };
@@ -39,6 +41,8 @@ export default function HistoryPage() {
   const [games, setGames] = useState<GameRow[]>([]);
   const [multiplayerGames, setMultiplayerGames] = useState<MultiplayerHistoryGame[]>([]);
   const [filter, setFilter] = useState<HistoryFilter>("all");
+  const [page, setPage] = useState(0);
+  const [revision, retry] = useState(0);
   const [pageState, setPageState] = useState<PageState>("loading");
 
   useEffect(() => {
@@ -83,7 +87,7 @@ export default function HistoryPage() {
       isCancelled = true;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [revision]);
 
   const entries = useMemo(() => {
     const all: HistoryEntry[] = [
@@ -92,7 +96,7 @@ export default function HistoryPage() {
     ];
     return all
       .filter((entry) => filter === "all" || entry.kind === filter)
-      .sort((first, second) => Date.parse(second.date ?? "") - Date.parse(first.date ?? ""));
+      .sort((first, second) => (time(second.date) || 0) - (time(first.date) || 0));
   }, [filter, games, multiplayerGames]);
 
   const summary = useMemo(() => {
@@ -102,137 +106,126 @@ export default function HistoryPage() {
   }, [filter, games, multiplayerGames]);
   const counts = { all: games.length + multiplayerGames.length, solo: games.length, multiplayer: multiplayerGames.length };
 
-  return (
-    <AppPage width="wide">
-      <div className="history-view flex min-w-0 flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <Link className="coinche-ui-link text-sm font-semibold" href="/profile">← Profil</Link>
-          <Link className="coinche-ui-link text-sm font-semibold" href="/">Accueil</Link>
-        </div>
-        <AppPageHeader className="!p-4 sm:!p-5" description="Toutes mes parties" title="Historique" />
-          <div className="flex flex-wrap gap-2" aria-label="Filtrer l'historique">
-            {(["all", "solo", "multiplayer"] as const).map((value) => (
-              <button
-                aria-pressed={filter === value}
-                className={appSegmentedItemClass}
-                key={value}
-                onClick={() => setFilter(value)}
-                type="button"
-              >
-                {value === "all" ? "Toutes" : value === "solo" ? "Solo" : "Multijoueur"}
-                {pageState === "ready" && !errorMessage ? <span className="ml-2 tabular-nums text-[var(--text-secondary)]">{counts[value]}</span> : null}
-              </button>
-            ))}
-          </div>
-        {pageState === "ready" && !errorMessage ? <AppSurface className="!p-3 sm:!p-4">
-          <dl aria-label="Résumé du filtre" className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-            {[
-              { label: "Parties", value: summary.total },
-              { label: "Victoires", value: summary.wins, color: "var(--history-accent)" },
-              { label: "Défaites", value: summary.losses, color: "var(--history-danger)" },
-              { label: "Taux de victoire", value: summary.winrate === null ? "—" : `${summary.winrate} %` },
-            ].map(({ label, value, color }) => <div className="min-w-0" key={label}>
-              <dt className="text-xs font-semibold text-[var(--text-secondary)]">{label}</dt>
-              <dd className="mt-1 text-xl font-black tabular-nums" style={{ color }}>{value}</dd>
-            </div>)}
+  const ready = pageState === "ready" && !errorMessage;
+  const last = Math.max(0, Math.ceil(entries.length / historyPageSize) - 1);
+  const currentPage = Math.min(page, last);
+  const offset = currentPage * historyPageSize;
+
+  return <main className="coinche-app-page club-social-page club-history-page">
+    <div>
+      <header className="club-social-header">
+        <div><Link className="club-multi-link" href="/profile">← Mon profil</Link><h1>Historique</h1><p>Toutes mes parties terminées.</p></div>
+      </header>
+      <ClubPageTabs label="Filtrer les parties" active={filter}
+        tabs={historyFilters.map(tab => ({ ...tab, count: ready ? counts[tab.id] : undefined }))}
+        onChange={value => { setFilter(value); setPage(0); }}>
+        {pageState === "unavailable" ? <p className="club-social-empty">Supabase est indisponible. Vérifie la configuration dans .env.local.</p> : null}
+        {pageState === "signed-out" ? <div className="club-social-empty">
+          <p>Connecte-toi pour voir ton historique.</p>
+          <Link className={appPrimaryActionClass} href="/login">Se connecter</Link>
+        </div> : null}
+        {pageState === "loading" ? <p className="club-social-empty" role="status">Chargement de l’historique…</p> : null}
+        {errorMessage ? <div className="club-social-empty">
+          <p role="alert">Impossible de charger l’historique : {errorMessage}</p>
+          <button className="club-multi-button" onClick={() => retry(value => value + 1)} type="button">Réessayer</button>
+        </div> : null}
+        {ready ? <>
+          <dl aria-label="Résumé du filtre" className="club-history-stats">
+            <div><dt>Parties</dt><dd>{summary.total}</dd></div><div><dt>Victoires</dt><dd>{summary.wins}</dd></div>
+            <div><dt>Défaites</dt><dd>{summary.losses}</dd></div><div><dt>Taux de victoire</dt><dd>{summary.winrate === null ? "—" : summary.winrate + " %"}</dd></div>
           </dl>
-        </AppSurface> : null}
-        <AppSurface variant="plain">
-          {pageState === "unavailable" ? <StatusMessage>Supabase est indisponible. Vérifie la configuration dans .env.local.</StatusMessage> : null}
-          {pageState === "signed-out" ? (
-            <StatusMessage>Connecte-toi pour voir ton historique.<Link className={`${appPrimaryActionClass} mt-4`} href="/login">Se connecter</Link></StatusMessage>
-          ) : null}
-          {pageState === "loading" ? <StatusMessage>Chargement de l&apos;historique...</StatusMessage> : null}
-          {errorMessage ? <p className="coinche-notice" data-tone="error" role="alert">Impossible de charger l&apos;historique: {errorMessage}</p> : null}
-          {pageState === "ready" && !errorMessage && entries.length === 0 ? <StatusMessage>Aucune partie enregistrée pour ce filtre.</StatusMessage> : null}
-          {pageState === "ready" && !errorMessage && entries.length > 0 ? (
-            <ul aria-label="Parties enregistrées" className="space-y-2">
-              {entries.map((entry) => entry.kind === "solo"
-                ? <SoloHistoryItem game={entry.game} key={`solo-${entry.game.id}`} />
-                : <MultiplayerHistoryItem game={entry.game} key={`multi-${entry.game.id}`} />)}
+          {entries.length ? <>
+            <div aria-hidden="true" className="club-history-labels">
+              <span>Résultat</span><span>Score</span><span>Mode / partenaire</span><span className="club-history-opponents">Adversaires</span><span>Date</span>
+            </div>
+            <ul aria-label="Parties enregistrées" className="club-history-list" key={filter + "-" + currentPage}>
+              {entries.slice(offset, offset + historyPageSize).map(entry => <HistoryItem entry={entry} key={entry.kind + "-" + entry.game.id} />)}
             </ul>
-          ) : null}
-        </AppSurface>
-      </div>
-    </AppPage>
-  );
+            <nav aria-label="Pagination de l’historique" className="club-history-pagination">
+              <button className="club-multi-button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} type="button">Précédent</button>
+              <p aria-live="polite">{offset + 1}–{Math.min(entries.length, offset + historyPageSize)} sur {entries.length}</p>
+              <button className="club-multi-button" disabled={currentPage === last} onClick={() => setPage(currentPage + 1)} type="button">Suivant</button>
+            </nav>
+          </> : <p className="club-social-empty">Aucune partie enregistrée pour ce filtre.</p>}
+        </> : null}
+      </ClubPageTabs>
+    </div>
+  </main>;
 }
 
-function SoloHistoryItem({ game }: { game: GameRow }) {
-  const won = Boolean(game.won);
-  return (
-    <li className="history-entry text-sm">
-      <HistoryHeader date={game.created_at} label="Solo" won={won} />
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className={`text-2xl font-black tabular-nums ${won ? "text-[var(--history-accent)]" : "text-[var(--history-danger)]"}`}><span className="sr-only">Score joueur — bots : </span>{game.player_score ?? "—"} — {game.bot_score ?? "—"}</p>
-        <p className="text-[var(--text-secondary)]">{scoringModeLabel(game.scoring_mode)}</p>
-      </div>
-      <details className="history-details mt-2">
-        <summary>Voir les détails</summary>
-        <div className="mt-2 grid gap-x-4 gap-y-1 text-[var(--text-secondary)] sm:grid-cols-2">
-          <p>Cible : {game.target_score ?? "—"}</p><p>Fin : score</p>
-          <p>Manches : {game.round_history?.length ?? "—"}</p>
-          {game.bot_summary ? <p className="break-words">Bots affrontés : {game.bot_summary}</p> : null}
+function HistoryItem({ entry }: { entry: HistoryEntry }) {
+  const multiplayer = entry.kind === "multiplayer" ? entry.game : null;
+  const solo = entry.kind === "solo" ? entry.game : null;
+  const { game } = entry;
+  const won = multiplayer ? didViewerWin(multiplayer) : solo?.won;
+  const result = won == null ? "—" : won ? "Victoire" : "Défaite";
+  const forfeit = multiplayer?.end_reason === "forfeit";
+  const ours = points(multiplayer ? viewerTeamScore(multiplayer) : solo?.player_score);
+  const theirs = points(multiplayer ? opposingTeamScore(multiplayer) : solo?.bot_score);
+  const partner = multiplayer ? partnerNames(multiplayer).join(", ") : solo?.player_names?.[2];
+  const opponents = multiplayer ? opponentNames(multiplayer).join(", ") : [solo?.player_names?.[1], solo?.player_names?.[3]].filter(Boolean).join(", ");
+  const finisher = forfeit ? multiplayer.players.find(player => player.seat_index === multiplayer.forfeiting_seat_index)?.display_name : null;
+  const instant = time(entry.date);
+  const date = Number.isFinite(instant) ? { day: day.format(instant), hour: hour.format(instant) } : null;
+  const variant = game.ruleset_snapshot?.id ?? game.ruleset_id;
+  const mode = game.scoring_mode === "ffb" ? "FFB · Contrée classique" : scoringModeLabel(game.scoring_mode);
+  const target = points(game.target_score);
+
+  return <li className="club-history-item">
+    <details>
+      <summary>
+        <span className="club-history-result" data-result={won == null ? undefined : won ? "win" : "loss"}>
+          {result}{forfeit ? <small>Abandon</small> : null}
+        </span>
+        <strong className="club-history-score">{ours} – {theirs}</strong>
+        <span className="club-history-player">{multiplayer ? "Multijoueur" : "Solo"}<small>{partner || (solo ? "Avec bots" : "—")}</small></span>
+        <span className="club-history-opponents">{opponents || "—"}</span>
+        <span className="club-history-date">{date ? <time dateTime={entry.date!}>{date.day}<small>{date.hour}</small></time> : "Date inconnue"}</span>
+        <span aria-hidden="true" className="club-history-disclosure" />
+      </summary>
+      <div className="club-history-detail">
+        <div>
+          <h3>Résultat de la partie</h3>
+          <HistoryFacts rows={[["Nous", ours], ["Eux", theirs], ["Manches", points(multiplayer?.round_count ?? solo?.round_history?.length)],
+            ["Fin", multiplayer?.end_reason ? multiplayerEndLabel(multiplayer) : "—"], ["Objectif", target === "—" ? target : target + " pts"],
+            ...(finisher ? [["Abandon", finisher] as const] : [])]} />
         </div>
-        <HistoryRules id={game.ruleset_id} snapshot={game.ruleset_snapshot} />
-        <GeneraleHistory rounds={game.round_history} names={game.player_names} />
-      </details>
-    </li>
-  );
+        <div>
+          <h3>Joueurs et règlement</h3>
+          <HistoryFacts rows={[["Partenaire", partner || "—"], ["Adversaires", opponents || "—"], ["Système de score", mode],
+            ["Variante", variant === "contree-kffr" ? "Contrée KFFR" : variant === "custom" ? "Variante personnalisée" : variant ?? "—"],
+            ...(solo?.bot_summary ? [["Bots affrontés", solo.bot_summary] as const] : [])]} />
+          <HistoryRules snapshot={game.ruleset_snapshot} />
+          <GeneraleHistory rounds={game.round_history} names={multiplayer
+            ? Object.fromEntries(multiplayer.players.map(player => [player.seat_index, player.display_name]))
+            : solo?.player_names} />
+        </div>
+      </div>
+    </details>
+  </li>;
 }
 
-function MultiplayerHistoryItem({ game }: { game: MultiplayerHistoryGame }) {
-  const won = didViewerWin(game);
-  return (
-    <li className="history-entry text-sm">
-      <HistoryHeader date={game.finished_at} label="Multijoueur" won={won} />
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className={`text-2xl font-black tabular-nums ${won ? "text-[var(--history-accent)]" : "text-[var(--history-danger)]"}`}><span className="sr-only">Score équipe — adversaires : </span>{viewerTeamScore(game)} — {opposingTeamScore(game)}</p>
-        <p className="text-[var(--text-secondary)]">{scoringModeLabel(game.scoring_mode)}</p>
-      </div>
-      <div className="mt-2 grid gap-x-4 gap-y-1 break-words text-[var(--text-secondary)] sm:grid-cols-2">
-        <p>Partenaire : {partnerNames(game).join(", ") || "Aucun"}</p>
-        <p>Adversaires : {opponentNames(game).join(", ") || "Aucun"}</p>
-      </div>
-      <details className="history-details mt-2">
-        <summary>Voir les détails</summary>
-        <div className="mt-2 grid gap-x-4 gap-y-1 text-[var(--text-secondary)] sm:grid-cols-2">
-          <p>Cible : {game.target_score}</p><p>Fin : {multiplayerEndLabel(game)}</p>
-          <p>Manches : {game.round_count}</p>
-        </div>
-        <HistoryRules id={game.ruleset_id} snapshot={game.ruleset_snapshot} />
-        <GeneraleHistory rounds={game.round_history} names={Object.fromEntries(game.players.map((player) => [player.seat_index, player.display_name])) as Record<PlayerId, string>} />
-      </details>
-    </li>
-  );
+function HistoryFacts({ rows }: { rows: readonly (readonly [string, string])[] }) {
+  return <dl>{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
 function GeneraleHistory({ rounds, names }: { rounds?: GameState["roundHistory"]; names?: Partial<Record<PlayerId, string>> }) {
-  const generales = (rounds ?? []).filter((round) => round.result.kind === "played" && round.result.contract.kind === "generale");
+  const generales = (rounds ?? []).filter(round => round.result.kind === "played" && round.result.contract.kind === "generale");
   if (!generales.length) return null;
-  return <div className="coinche-notice mt-3">{generales.map((round) => round.result.kind === "played" ? <p key={round.roundNumber}>{formatContractLabel(round.result.contract)} par {names?.[round.result.contract.playerId] ?? `Joueur ${round.result.contract.playerId + 1}`} · {round.result.contractSucceeded ? "réussie" : "chutée"}</p> : null)}</div>;
+  return <div className="club-history-events">{generales.map(round => round.result.kind === "played" ? <p key={round.roundNumber}>
+    {formatContractLabel(round.result.contract)} par {names?.[round.result.contract.playerId] ?? ("Joueur " + (round.result.contract.playerId + 1))} · {round.result.contractSucceeded ? "réussie" : "chutée"}
+  </p> : null)}</div>;
 }
 
-function HistoryRules({ id, snapshot }: { id?: string | null; snapshot?: GameRulesetSnapshot | null }) {
-  const label = id === "custom" ? "Variante personnalisée" : "Contrée KFFR";
-  if (!snapshot) return <p className="mt-2 text-sm text-[var(--text-muted)]">{label}</p>;
-  try {
-    const safe = buildCustomRuleset(rulesetToCustomInput(snapshot));
-    return <details className="mt-2"><summary className="coinche-ui-link cursor-pointer text-sm font-semibold">{label} · Voir les règles</summary><div className="mt-2"><RulesetSummary ruleset={safe} compact /></div></details>;
-  } catch {
-    return <p className="mt-2 text-sm text-[var(--text-muted)]">{label}</p>;
+function HistoryRules({ snapshot }: { snapshot?: GameRulesetSnapshot | null }) {
+  if (snapshot) {
+    try {
+      validateRuleset(snapshot);
+      return <details className="club-history-rules">
+        <summary>Voir les règles de la partie</summary>
+        <RulesetSummary ruleset={snapshot} compact showDifferences />
+      </details>;
+    } catch { /* Leave incomplete archives without a synthesized ruleset. */ }
   }
-}
-
-function HistoryHeader({ date, label, won }: { date: string | null; label: string; won: boolean }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="min-w-0 text-[var(--text-secondary)]"><span className="font-semibold text-[var(--text-primary)]">{formatDate(date)}</span> · {label}</p>
-      <span className="history-result" data-result={won ? "win" : "loss"}>{won ? "Victoire" : "Défaite"}</span>
-    </div>
-  );
-}
-
-function StatusMessage({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col text-sm text-[var(--text-secondary)]">{children}</div>;
+  return <p className="club-history-events">Règles détaillées non archivées.</p>;
 }

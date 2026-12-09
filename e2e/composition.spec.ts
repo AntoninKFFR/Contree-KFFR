@@ -14,14 +14,15 @@ for (const viewport of [
     for (const path of pages) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       const isMultiplayer = path === "/multiplayer";
-      const header = page.locator(isMultiplayer ? ".coinche-multiplayer-header" : ".coinche-page-header");
+      const isSocial = path === "/history" || (path === "/friends" && await page.locator(".club-social-header").count() > 0);
+      const header = page.locator(isMultiplayer ? ".coinche-multiplayer-header" : isSocial ? ".club-social-header" : ".coinche-page-header");
       await expect(header, `${path} canonical header`).toBeVisible();
       await expect(header.locator("h1")).toBeVisible();
       await expect(page.locator(".coinche-suit-backdrop")).toHaveCount(0);
       const box = await header.boundingBox();
       expect(box).not.toBeNull();
       const bounds = { left: box!.x, right: box!.x + box!.width, width: box!.width };
-      if (expected && isMultiplayer) {
+      if (expected && (isMultiplayer || isSocial)) {
         expect(Math.abs(bounds.left + bounds.width / 2 - (expected.left + expected.width / 2)), `${path} shares the page center`).toBeLessThanOrEqual(2);
       } else if (expected) {
         expect(Math.abs(bounds.left - expected.left), `${path} left edge`).toBeLessThanOrEqual(2);
