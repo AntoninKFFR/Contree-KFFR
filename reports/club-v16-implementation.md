@@ -75,6 +75,7 @@ Les tests à mutations ont exclusivement utilisé une instance locale dédiée `
 | Parcours E2E authentifiés sur l’instance isolée | 13/14 sur le passage groupé. L’invitation Duo, seule en échec au premier passage, réussit au rejeu ciblé. Logs `web-authenticated-delivery.log` et `web-release-checks.log`. |
 | Bilan web E2E cumulatif | **922 cas distincts réussis au moins une fois**, avec reprise ciblée des échecs. 401 Chromium mobile, 401 WebKit, 92 smoke, 14 progression, 4 multijoueur, 6 Duo et 4 social. Voir [le relevé](club-v16/e2e-consolidated.json). Ce total ne représente pas un passage unique sans échec. |
 | Duo natif avec web | Deux séries complètes de 10 questions, dans les deux sens, avec correction privée et reprise après rechargement. `native-training-ui-delivery.log`. |
+| Exercice en partie native, API locale réelle | Pas de mutation pendant la pause, réponse et correction, puis reprise de la table. `native-training-in-game-delivery.log`. |
 | Parité web/native et Realtime | 121 cas de présentation réussis, puis scénario PC/native avec Realtime, reprise, forfait et revanche réussi après adaptation à la pagination. Logs `web-native-parity.log` et `web-native-crossplay-recheck.log`. |
 | CI GitHub | Le suivi de la tête de branche est dans les [checks de la PR](https://github.com/AntoninKFFR/Contree-KFFR/pull/160/checks). Le passage `3193fad` avait 6 workflows verts, dont responsive, et 3 échecs corrigés par les nouveaux parcours de test (rubriques web, pseudo long, pagination Duo). |
 

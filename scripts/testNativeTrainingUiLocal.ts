@@ -99,8 +99,8 @@ try {
     const game = await gameContext.newPage(); let moves = 0;
     game.on("request", (r) => { if (r.method() === "POST" && r.url().includes("/api/solo/sessions/")) moves++; });
     await game.goto(visual + "/?screen=training&axis=game&multi=live");
-    await game.getByRole("button", { name: "Ouvrir la table d’entraînement", exact: true }).click();
-    await game.getByRole("button", { name: "Nouvelle partie", exact: true }).click();
+    await (await nativeButton(game, "Ouvrir la table d’entraînement")).click();
+    await (await nativeButton(game, "Nouvelle partie")).click();
     const deadline = Date.now() + 90000;
     const paused = game.getByText("La partie est en pause pour cette question.", { exact: true });
     while (!await paused.isVisible() && Date.now() < deadline) {
@@ -112,10 +112,12 @@ try {
     await expect(paused).toBeVisible();
     const atPause = moves; await game.waitForTimeout(1000); assert.equal(moves, atPause, "No bot or forced-card mutation during pedagogical pause");
     await game.screenshot({ path: directory + "/native-game-paused-844.png" });
-    await game.getByRole("button", { name: "0", exact: true }).click(); await game.getByRole("button", { name: "Valider", exact: true }).click();
-    await expect(game.getByText(/Bonne réponse !|Réponse à revoir/)).toBeVisible();
+    await (await nativeButton(game, "0")).click(); await (await nativeButton(game, "Valider")).click();
+    const correction = game.getByText(/Bonne réponse !|Réponse à revoir/);
+    await reveal(game, correction);
+    await expect(correction).toBeVisible();
     await game.screenshot({ path: directory + "/native-game-correction-844.png" });
-    await game.getByRole("button", { name: "Reprendre la partie", exact: true }).click(); await expect(paused).toHaveCount(0);
+    await (await nativeButton(game, "Reprendre la partie")).click(); await expect(paused).toHaveCount(0);
     const resumeDeadline = Date.now() + 15000;
     while (moves === atPause && Date.now() < resumeDeadline) { const control = game.getByRole("button", { name: /^Jouer / }).and(game.locator(":visible:not([aria-disabled=true]):not([disabled])")).first(); if (await control.count()) await control.click({ timeout: 500 }).catch(() => {}); await game.waitForTimeout(100); }
     assert.ok(moves > atPause, "The authoritative game resumes after correction");
