@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ProfileIdentity } from "@/components/profile/ProfileCosmetics";
+import { ProfileBadge, ProfileFrame, ProfileTitle } from "@/components/profile/ProfileCosmetics";
 import { useProgression } from "@/components/progression/ProgressionProvider";
-import { ProfileProgressionCard } from "@/components/progression/ProgressionCard";
+import { ProfileProgressionPanel } from "@/components/profile/ProfileProgressionPanel";
+import { ProfileOverview } from "@/components/profile/ProfileOverview";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { ensureProfile, saveProfileUsername } from "@/lib/profiles";
+import { cosmeticRenderers, equippedCosmetics, type BadgeVariant, type FrameVariant } from "@/lib/profileCosmetics";
 import {
   getUserMultiplayerGames,
   type MultiplayerHistoryGame,
@@ -18,21 +21,22 @@ import {
 } from "@/lib/stats";
 import { calculateDetailedPlayerStats, multiplayerGamesForDetailedStats, soloGamesForDetailedStats } from "@/lib/detailedPlayerStats";
 import { DetailedStatsDashboard } from "@/components/profile/DetailedStatsDashboard";
-import { RatingCard } from "@/components/rating/RatingCard";
 import { getMyRatingSummary, type RatingSummary } from "@/lib/rating/queries";
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import {
-  AppEyebrow,
   AppPage,
   AppPageHeader,
-  AppSurface,
   appPrimaryActionClass,
-  appSecondaryActionClass,
   appInputClass,
-  appSegmentedItemClass,
 } from "@/components/ui/AppShell";
 
 type PageState = "loading" | "ready" | "signed-out" | "unavailable";
+const profileTabs = [
+  { id: "profile-overview", label: "Vue d’ensemble" },
+  { id: "profile-statistics", label: "Statistiques détaillées" },
+  { id: "profile-progression", label: "Progression" },
+] as const;
+type ProfileTab = typeof profileTabs[number]["id"];
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -47,11 +51,39 @@ export default function ProfilePage() {
   const [isSavingUsername, setIsSavingUsername] = useState(false);
   const [identityMessage, setIdentityMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [statsMode, setStatsMode] = useState<"solo" | "multiplayer">("solo");
+  const [statsMode, setStatsMode] = useState<"solo" | "multiplayer">("multiplayer");
+  const [activeTab, setActiveTab] = useState<ProfileTab>("profile-overview");
   const [ratingState, setRatingState] = useState<"loading" | "ready" | "error">("loading");
   const [ratingSummary, setRatingSummary] = useState<RatingSummary | null>(null);
   const [ratingRevision, setRatingRevision] = useState(0);
   const ratingUserId = session?.user.id;
+
+  useEffect(() => {
+    function syncTab() {
+      const selected = profileTabs.find(tab => `#${tab.id}` === window.location.hash);
+      setActiveTab(selected?.id ?? "profile-overview");
+    }
+    syncTab();
+    window.addEventListener("hashchange", syncTab);
+    return () => window.removeEventListener("hashchange", syncTab);
+  }, []);
+
+  function selectTab(id: ProfileTab, focus = false) {
+    setActiveTab(id);
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
+    if (focus) document.getElementById(`${id}-tab`)?.focus();
+  }
+
+  function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = profileTabs.length - 1;
+    const positions: Record<string, number> = {
+      ArrowLeft: index === 0 ? last : index - 1, ArrowRight: index === last ? 0 : index + 1, Home: 0, End: last,
+    };
+    const position = positions[event.key];
+    if (typeof position !== "number") return;
+    event.preventDefault();
+    selectTab(profileTabs[position].id, true);
+  }
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -189,6 +221,13 @@ export default function ProfilePage() {
     router.refresh();
   }
 
+  function closeUsernameEditor() {
+    if (isSavingUsername) return;
+    setUsernameDraft(username ?? "");
+    setIdentityMessage(null);
+    setIsEditingUsername(false);
+  }
+
   if (pageState === "unavailable") {
     return (
       <ProfileShell>
@@ -215,59 +254,88 @@ export default function ProfilePage() {
     );
   }
 
-  return (
-    <ProfileShell>
-      <div id="profile-username">
-        <AppSurface className="!p-4">
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div className="min-w-0 basis-64 flex-1">
-              <AppEyebrow>Compte / Identité</AppEyebrow>
-              <p className="mt-2 text-xs font-semibold text-[var(--text-secondary)]">Pseudo</p>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <ProfileIdentity snapshot={pageState === "ready" && progression.userId === session?.user.id ? progression.cosmeticsSnapshot:null} name={<h1 className="min-w-0 break-words text-2xl font-black tracking-tight text-[var(--text-primary)]">{pageState === "loading" ? "Chargement…" : username ?? "Profil sans pseudo"}</h1>} />
-                {username && !isEditingUsername ? <button className={`${appSecondaryActionClass} !px-3 !py-1.5`} onClick={() => { setIsEditingUsername(true); setIdentityMessage(null); }} type="button">Modifier</button> : null}
-              </div>
-            </div>
-            <button className={`${appSecondaryActionClass} !px-3 !py-1.5 text-[var(--text-secondary)]`} onClick={() => void handleSignOut()} type="button">Se déconnecter</button>
-          </div>
-          {pageState === "ready" && (isEditingUsername || !username) ? <div className="mt-3 flex max-w-2xl flex-wrap items-end gap-2">
-            <label className="min-w-0 basis-48 flex-1 text-sm font-semibold text-[var(--text-secondary)]">Ton pseudo
-              <input aria-label="Pseudo" className={`${appInputClass} mt-1 w-full`} disabled={isSavingUsername} maxLength={40} onChange={(event) => setUsernameDraft(event.target.value)} value={usernameDraft} />
-            </label>
-            <button className={appPrimaryActionClass} disabled={isSavingUsername} onClick={handleSaveUsername} type="button">{isSavingUsername ? "Enregistrement…" : "Enregistrer"}</button>
-            {username ? <button className={appSecondaryActionClass} disabled={isSavingUsername} onClick={() => { setUsernameDraft(username); setIsEditingUsername(false); setIdentityMessage(null); }} type="button">Annuler</button> : null}
-          </div> : null}
-          {identityMessage ? <p className="mt-2 text-sm text-[var(--text-secondary)]" role="status">{identityMessage}</p> : null}
-        </AppSurface>
+  if (pageState === "loading") return <ProfileShell><StatusCard title="Chargement…">
+    <span role="status">Chargement du profil et des statistiques…</span>
+  </StatusCard></ProfileShell>;
+
+  const ownProgression = progression.userId === ratingUserId ? progression : null;
+  const { badge, frame, title } = equippedCosmetics(ownProgression?.cosmeticsSnapshot);
+  const ratingStatus = ratingState !== "ready" || !ratingSummary ? null
+    : ratingSummary.isRanked ? "Joueur classé" : ratingSummary.ratedGames < 5 ? "En placement" : "Pseudo requis pour le classement";
+  const identityMeta = [ownProgression?.summary ? `Niveau ${ownProgression.summary.level}` : null, ratingStatus].filter(Boolean).join(" · ");
+  const isEditing = !username || isEditingUsername;
+  const stats = statsMode === "solo" ? soloStats : multiplayerStats;
+  const editForm = <form className="club-profile-edit-form" id="profile-edit-username"
+    onSubmit={event => { event.preventDefault(); void handleSaveUsername(); }}>
+    <label>Ton pseudo
+      <input aria-label="Pseudo" className={appInputClass} disabled={isSavingUsername} maxLength={40}
+        onChange={event => setUsernameDraft(event.target.value)} value={usernameDraft} />
+    </label>
+    {!username ? <button className={appPrimaryActionClass} disabled={isSavingUsername} type="submit">{isSavingUsername ? "Enregistrement…" : "Enregistrer"}</button> : null}
+    {identityMessage && isEditing ? <p className="club-profile-note" role="status">{identityMessage}</p> : null}
+  </form>;
+
+  return <main className="coinche-app-page club-profile-page">
+    <div>
+      <header className="club-profile-identity" id="profile-username">
+        <ProfileFrame variant={frame ? cosmeticRenderers[frame.key].variant as FrameVariant : undefined}>
+          <span aria-hidden="true" className="club-profile-avatar">{username ? Array.from(username)[0].toLocaleUpperCase("fr") : "?"}</span>
+        </ProfileFrame>
+        <div className="club-profile-name">
+          <h1>{username ?? "Profil sans pseudo"}</h1>
+          {identityMeta || badge || title ? <p className="club-profile-note club-profile-meta">
+            {identityMeta}{badge ? <ProfileBadge mini variant={cosmeticRenderers[badge.key].variant as BadgeVariant} /> : null}
+            <ProfileTitle item={title ?? undefined} />
+          </p> : null}
+        </div>
+        <div className="club-profile-account">
+          {username ? <button className="club-multi-button" onClick={event => {
+            event.currentTarget.focus({ preventScroll: true });
+            setIsEditingUsername(true);
+            setIdentityMessage(null);
+          }} type="button">Modifier mon pseudo</button> : null}
+          <button className="club-profile-link" onClick={() => void handleSignOut()} type="button">Se déconnecter</button>
+        </div>
+      </header>
+      {!username ? editForm : null}
+      {identityMessage && !isEditing ? <p className="club-profile-note" role="status">{identityMessage}</p> : null}
+      {username && isEditingUsername ? <AccessibleDialog backdropClassName="club-profile-edit" minimalHeader onClose={closeUsernameEditor}
+        title="Modifier mon pseudo" width="medium"
+        footer={<div className="club-profile-edit-actions">
+          <button className="club-profile-link" disabled={isSavingUsername} onClick={closeUsernameEditor} type="button">Annuler</button>
+          <button className={appPrimaryActionClass} disabled={isSavingUsername} form="profile-edit-username" type="submit">{isSavingUsername ? "Enregistrement…" : "Enregistrer"}</button>
+        </div>}>
+        {editForm}
+      </AccessibleDialog> : null}
+
+      <div aria-label="Rubriques du profil" className="club-profile-tabs" role="tablist">
+        {profileTabs.map(({ id, label }, index) => <button key={id} id={`${id}-tab`} aria-controls={id} aria-selected={activeTab === id}
+          onClick={() => selectTab(id)} onKeyDown={event => navigateTabs(event, index)}
+          role="tab" tabIndex={activeTab === id ? 0 : -1} type="button">{label}</button>)}
       </div>
+      {activeTab !== "profile-progression" ? <div className="club-profile-filter">
+        <div aria-label="Mode des statistiques" className="club-profile-modes" role="group">
+          <button aria-pressed={statsMode === "multiplayer"} onClick={() => setStatsMode("multiplayer")} type="button">Multijoueur</button>
+          <button aria-pressed={statsMode === "solo"} onClick={() => setStatsMode("solo")} type="button">Solo</button>
+        </div>
+        <p className="club-profile-note">Parties terminées · Toutes les règles</p>
+      </div> : null}
 
-      <div id="profile-progression"><ProfileProgressionCard /></div>
-
-      <nav aria-label="Rubriques du profil" className="club-section-nav"><a href="#profile-username">Aperçu</a><a href="#profile-statistics">Stats détaillées</a><a href="#profile-progression">Progression</a><a href="#profile-username" onClick={() => setIsEditingUsername(true)}>Compte</a></nav>
-
-      <div id="profile-statistics" aria-label="Mode des statistiques" className="flex gap-2" role="tablist">
-        <button aria-controls="player-stats-panel" aria-selected={statsMode === "solo"} className={appSegmentedItemClass} id="solo-stats-tab" onClick={() => setStatsMode("solo")} role="tab" type="button">Solo</button>
-        <button aria-controls="player-stats-panel" aria-selected={statsMode === "multiplayer"} className={appSegmentedItemClass} id="multiplayer-stats-tab" onClick={() => setStatsMode("multiplayer")} role="tab" type="button">Multijoueur</button>
-      </div>
-      <div aria-labelledby={statsMode === "solo" ? "solo-stats-tab" : "multiplayer-stats-tab"} id="player-stats-panel" role="tabpanel">
-        {pageState === "loading" ? <AppSurface>Chargement des statistiques...</AppSurface>
-          : errorMessage ? <AppSurface>Impossible de charger les statistiques : {errorMessage}</AppSurface>
-            : <DetailedStatsDashboard stats={statsMode === "solo" ? soloStats : multiplayerStats} />}
-      </div>
-
-      {statsMode === "multiplayer" ? (
-        ratingState === "ready" && ratingSummary ? <RatingCard state="ready" summary={ratingSummary} /> : <RatingCard state={ratingState === "error" ? "error" : "loading"} />
-      ) : null}
-
-      <div>
-        <Link className={appSecondaryActionClass} href="/history">Voir mon historique <span aria-hidden="true" className="ml-2">→</span></Link>
-      </div>
-    </ProfileShell>
-  );
+      {profileTabs.map(({ id }) => <section key={id} className="club-profile-panel" aria-labelledby={`${id}-tab`} hidden={activeTab !== id}
+        id={id} role="tabpanel" tabIndex={activeTab === id ? 0 : undefined}>
+        {activeTab !== id ? null : id === "profile-overview" ? <ProfileOverview stats={stats} mode={statsMode} error={errorMessage}
+          rating={ratingState === "ready" && ratingSummary ? { state: "ready", summary: ratingSummary } : { state: ratingState === "error" ? "error" : "loading" }}
+          onDetails={() => selectTab("profile-statistics", true)} />
+          : id === "profile-statistics" ? <>{errorMessage ? <p className="club-profile-empty" role="alert">Impossible de charger les statistiques : {errorMessage}</p>
+            : <DetailedStatsDashboard stats={stats} />}</>
+            : <ProfileProgressionPanel profileId={ratingUserId} />}
+      </section>)}
+    </div>
+  </main>;
 }
 
 function ProfileShell({ children }: { children: React.ReactNode }) {
-  return <AppPage width="wide" className="club-profile-page">{children}</AppPage>;
+  return <AppPage width="wide">{children}</AppPage>;
 }
 
 function StatusCard({ children, title }: { children: React.ReactNode; title: string }) {

@@ -41,8 +41,8 @@ describe("rating UI", () => {
     const html = card({ ...base, rating: 1412, peakRating: 1463, ratedGames: 5, wins: 3, losses: 2,
       placementGames: 5, isRanked: true, rank: "Sait jouer III", position: 27, pendingMatches: 1 });
     expect(html).toContain("Sait jouer III");
-    expect(html).toContain("#27 au classement");
-    expect(html).toContain("12 / 50 Elo");
+    expect(html).toContain("<dt>Position</dt><dd>#27</dd>");
+    expect(html).toContain("38 Elo avant Sait jouer II");
     expect(html).toContain('aria-valuenow="12"');
     expect(html).toContain("Mise à jour du classement en cours");
     expect(html).toContain('role="status"');
@@ -51,7 +51,7 @@ describe("rating UI", () => {
 
   it("keeps true Elo for a player without a public username", () => {
     const html = card({ ...base, rating: 1600, peakRating: 1600, ratedGames: 5, wins: 3, losses: 2, placementGames: 5 });
-    expect(html).toContain("1 600 Elo");
+    expect(html).toContain("<strong>1 600</strong><span> Elo</span>");
     expect(html).toContain("Ajoute un pseudo pour apparaître dans le classement.");
     expect(html).toContain('href="#profile-username"');
     expect(html).not.toContain("Placement");

@@ -29,6 +29,7 @@ vi.mock("@/lib/rating/queries", () => ({ getMyRatingSummary: async () => ({
 }) }));
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.stubGlobal("React", React);
   vi.clearAllMocks();
   mocks.progression.mockReturnValue({status:"ready",userId:"me",summary:{level:2,totalXp:150,levelStartXp:100,xpIntoLevel:50,xpForNextLevel:125,xpRemaining:75,progressPercent:40},refresh:vi.fn()});
@@ -42,37 +43,34 @@ describe("own player profile", () => {
     render(React.createElement(ProfilePage));
     await screen.findByRole("heading",{name:"Antonin"});
     expect(screen.getByRole("tabpanel")).toBeTruthy();
+    expect(screen.queryByRole("button",{name:"Réessayer"})).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Progression" }));
     expect(screen.getByRole("button",{name:"Réessayer"})).toBeTruthy();
   });
-  it("defaults to Solo, switches the existing dashboard and exposes Elo only in Multijoueur", async () => {
+  it("switches the existing dashboard and exposes Elo only in the Multijoueur overview", async () => {
     render(React.createElement(ProfilePage));
     await screen.findByRole("heading", { name: "Antonin" });
-    expect(screen.getByText("Niveau 2")).toBeTruthy();
-    expect(screen.getByRole("link",{name:"Voir ma progression"}).getAttribute("href")).toBe("/progression");
-    const panel = screen.getByRole("tabpanel");
-    const total = () => within(panel).getByText("Parties jouées").parentElement?.textContent;
-    expect(screen.getByRole("tab", { name: "Solo" }).getAttribute("aria-selected")).toBe("true");
-    expect(total()).toBe("Parties jouées1");
-    expect(screen.queryByText("Elo officiel")).toBeNull();
-    expect(screen.getByRole("link", { name: "Voir mon historique" }).getAttribute("href")).toBe("/history");
-
-    fireEvent.click(screen.getByRole("tab", { name: "Multijoueur" }));
+    const total = () => within(screen.getByRole("tabpanel")).getByText("Parties jouées").parentElement?.textContent;
+    expect(screen.getByRole("button", { name: "Multijoueur" }).getAttribute("aria-pressed")).toBe("true");
     expect(total()).toBe("Parties jouées0");
     await screen.findByText("0 / 5 parties");
-    expect(screen.getByRole("tab", { name: "Multijoueur" }).getAttribute("aria-selected")).toBe("true");
-    fireEvent.click(screen.getByRole("tab", { name: "Solo" }));
+    expect(screen.getByRole("link", { name: "Voir mon historique" }).getAttribute("href")).toBe("/history");
+
+    fireEvent.click(screen.getByRole("button", { name: "Solo" }));
     expect(total()).toBe("Parties jouées1");
     expect(screen.queryByText("Elo officiel")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Progression" }));
+    expect(screen.getByRole("link",{name:"Voir ma progression"}).getAttribute("href")).toBe("/progression");
   });
 
   it("keeps username editing, cancellation, saving and sign-out available", async () => {
     render(React.createElement(ProfilePage));
     await screen.findByRole("heading", { name: "Antonin" });
-    fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
+    fireEvent.click(screen.getByRole("button", { name: "Modifier mon pseudo" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Pseudo" }), { target: { value: "Draft" } });
     fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
     expect(screen.queryByRole("textbox")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
+    fireEvent.click(screen.getByRole("button", { name: "Modifier mon pseudo" }));
     expect((screen.getByRole("textbox", { name: "Pseudo" }) as HTMLInputElement).value).toBe("Antonin");
     fireEvent.change(screen.getByRole("textbox", { name: "Pseudo" }), { target: { value: "Arthur" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
@@ -93,7 +91,7 @@ it.each([[],["title"],["badge"],["frame"],["title","badge","frame"]].map(slots=>
  expect(identity.querySelectorAll('.profile-title').length).toBe(slots.includes("title") ? 1:0);
  expect(identity.querySelectorAll('.profile-badge').length).toBe(slots.includes("badge") ? 1:0);
  expect(identity.querySelectorAll('.profile-frame').length).toBe(slots.includes("frame") ? 1:0);
- fireEvent.click(screen.getByRole("button",{name:"Modifier"}));
+ fireEvent.click(screen.getByRole("button",{name:"Modifier mon pseudo"}));
  fireEvent.change(screen.getByRole("textbox",{name:"Pseudo"}),{target:{value:"Arthur"}});
  fireEvent.click(screen.getByRole("button",{name:"Enregistrer"}));await screen.findByRole("heading",{name:"Arthur"});
  expect(screen.getByRole("button",{name:"Se déconnecter"}).closest('.profile-frame')).toBeNull();

@@ -13,7 +13,7 @@ export function WeeklyProgressBar({mission,mini = false}: {mission: WeeklyMissio
     aria-valuemin={0} aria-valuemax={mission.target} aria-valuenow={progress}>
     <span style={{width:`${100*progress/mission.target}%`}} /></div>;
 }
-function ResetLabel({at,serverNow}: {at: string; serverNow: string}) {
+export function ResetLabel({at,serverNow}: {at: string; serverNow: string}) {
   const [now,setNow] = useState<number | null>(null);
   useEffect(() => {
     const started = performance.now(), serverTime = Date.parse(serverNow);
