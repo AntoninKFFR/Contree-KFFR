@@ -267,7 +267,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.getByRole("tab", { name: "Cadres", exact: true }).click();
     }
     await page.goto("/profile");
-    await page.getByRole("button", { name: "Modifier", exact: true }).click();
+    await page.getByRole("button", { name: "Modifier mon pseudo", exact: true }).click();
     await page
       .getByRole("textbox", { name: "Pseudo", exact: true })
       .fill("ArthurCollection");

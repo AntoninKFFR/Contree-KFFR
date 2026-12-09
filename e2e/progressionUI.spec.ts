@@ -54,7 +54,13 @@ for (const theme of ["dark","light"] as const) {
     await page.setViewportSize({width:1440,height:1000});
     for (const path of ["/","/profile","/progression"]) {
       await page.goto(path);
-      await expect(page.locator(".progression-card").getByText("Niveau 2")).toBeVisible();
+      if (path === "/profile") {
+        await expect(page.locator("#profile-username").getByText(/Niveau 2/)).toBeVisible();
+        await page.getByRole("tab", { name: "Progression", exact: true }).click();
+        await expect(page.getByRole("tabpanel", { name: "Progression" }).getByRole("progressbar", { name: /^Progression niveau 2/ })).toBeVisible();
+      } else {
+        await expect(page.locator(".progression-card").getByText("Niveau 2")).toBeVisible();
+      }
       await expect(page.locator(".coinche-account-link").getByText("Niv. 2")).toBeVisible();
       await noOverflow(page);
       await page.screenshot({path:info.outputPath(`${theme}-${path === "/" ? "home" : path.slice(1)}.png`),fullPage:true});
@@ -83,7 +89,7 @@ for (const theme of ["dark","light"] as const) {
     await page.locator(".progression-account").focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/profile$/);
-    await expect(page.locator(".progression-card").getByText("Niveau 2")).toBeVisible();
+    await expect(page.locator("#profile-username").getByText(/Niveau 2/)).toBeVisible();
     for (const width of [1440,1280,1120]) {
       await page.setViewportSize({width,height:900});
       await page.goto("/solo");
