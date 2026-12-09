@@ -12,8 +12,9 @@ import { declineGameInvitation, fetchGameInvitations, gameInvitationRoomPath, re
 import { RulesetConfigurator } from "@/components/rules/RulesetConfigurator";
 import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { PlayerSettingsDialog } from "@/components/settings/PlayerSettingsPanel";
-import type { CustomRulesetInput } from "@/engine/rulesets/custom";
-import { AppEyebrow, AppPage, AppPageHeader, AppSurface, appInputClass, appPrimaryActionClass, appSecondaryActionClass } from "@/components/ui/AppShell";
+import { buildCustomRuleset, type CustomRulesetInput } from "@/engine/rulesets/custom";
+import { lobbyRulesText } from "@/components/multiplayer/lobbyRulesText";
+import { appPrimaryActionClass } from "@/components/ui/AppShell";
 
 type PageState = "loading" | "ready" | "signed-out" | "unavailable";
 
@@ -200,9 +201,11 @@ export default function MultiplayerPage() {
   const canSubmit = pageState === "ready" && Boolean(username) && !isSubmitting;
 
   return (
-    <AppPage className="coinche-multiplayer-landing" width="wide">
-        <AppPageHeader className="coinche-multiplayer-header" actions={<button className={appSecondaryActionClass} type="button" onClick={() => setIsSettingsOpen(true)}>Préférences</button>}
-          description="Crée la partie ou saisis un code." eyebrow="Multijoueur" title="Une table, quatre places" />
+    <main className="coinche-app-page club-multi-frame coinche-multiplayer-landing">
+        <header className="coinche-multiplayer-header">
+          <div><h1>Multijoueur</h1><p>Jouer à quatre, avec tes amis.</p></div>
+          <button className="club-multi-button" type="button" onClick={() => setIsSettingsOpen(true)}>Préférences</button>
+        </header>
 
         {pageState === "unavailable" ? (
           <StatusMessage>Supabase est indisponible. Vérifie .env.local.</StatusMessage>
@@ -231,49 +234,26 @@ export default function MultiplayerPage() {
         ) : null}
 
         {pageState === "ready" ? (
-          <div className="coinche-multiplayer-choices grid gap-4 lg:grid-cols-2">
-            <AppSurface className="coinche-multiplayer-create flex h-full flex-col lg:p-6">
-              <div><AppEyebrow>Nouvelle partie</AppEyebrow><h2 className="mt-1 text-xl font-black text-[#f4ead0]">Créer une table</h2></div>
-              <form className="mt-5 flex flex-1 flex-col gap-3" onSubmit={handleCreateRoom}>
-                <p className="text-sm text-stone-300">Tu joues en tant que <strong>{username}</strong>.</p>
-
-                <button className={appSecondaryActionClass} disabled={!canSubmit} type="button" onClick={() => setIsRulesOpen(true)}>Modifier les règles</button>
-
-                <button
-                  className={`${appPrimaryActionClass} mt-auto`}
-                  disabled={!canSubmit}
-                  type="submit"
-                >
-                  Créer la table
-                </button>
+          <div className="coinche-multiplayer-choices">
+            <section className="coinche-multiplayer-create" aria-labelledby="create-table-heading">
+              <div><h2 id="create-table-heading">Créer une table</h2><p>Choisis les règles et invite tes amis.</p></div>
+              <form onSubmit={handleCreateRoom}>
+                <div className="club-multi-ruleline">
+                  <span>{lobbyRulesText(buildCustomRuleset(rules))}</span>
+                  <button className="club-multi-link" aria-label="Modifier les règles" disabled={!canSubmit} type="button" onClick={() => setIsRulesOpen(true)}>Modifier</button>
+                </div>
+                <button className="club-multi-button club-multi-primary" disabled={!canSubmit} type="submit">Créer la table</button>
               </form>
-            </AppSurface>
+            </section>
 
-            <AppSurface className="coinche-multiplayer-join flex h-full flex-col lg:p-6">
-              <div><AppEyebrow>Invitation</AppEyebrow><h2 className="mt-1 text-xl font-black text-[#f4ead0]">Rejoindre une table</h2></div>
-              <form className="mt-5 flex flex-1 flex-col gap-3" onSubmit={handleJoinRoom}>
-
-                <label className="coinche-app-field flex flex-col gap-1.5 text-sm font-bold text-[var(--text-secondary)]">
-                  Code de table
-                  <input
-                    className={`${appInputClass} text-center font-mono text-lg uppercase tracking-[0.22em]`}
-                    disabled={!canSubmit}
-                    maxLength={12}
-                    onChange={(event) => setRoomCode(event.target.value.toUpperCase())}
-                    required
-                    value={roomCode}
-                  />
-                </label>
-
-                <button
-                  className={`${appPrimaryActionClass} mt-auto`}
-                  disabled={!canSubmit}
-                  type="submit"
-                >
-                  Rejoindre la table
-                </button>
+            <section className="coinche-multiplayer-join" aria-labelledby="join-table-heading">
+              <div><h2 id="join-table-heading">Rejoindre une table</h2><p>Entre le code partagé par un joueur.</p></div>
+              <form onSubmit={handleJoinRoom}>
+                <input aria-label="Code de table" autoCapitalize="characters" autoComplete="off" className="club-multi-code-input" disabled={!canSubmit}
+                  maxLength={12} onChange={(event) => setRoomCode(event.target.value.toUpperCase())} placeholder="Ex. YCCMFU" required spellCheck={false} value={roomCode} />
+                <button aria-label="Rejoindre la table" className="club-multi-button club-multi-primary" disabled={!canSubmit} type="submit">Rejoindre</button>
               </form>
-            </AppSurface>
+            </section>
           </div>
         ) : null}
         {pageState === "ready" && session ? (
@@ -290,7 +270,7 @@ export default function MultiplayerPage() {
         ) : null}
         {isRulesOpen ? <AccessibleDialog footer={<button className={`${appPrimaryActionClass} w-full sm:w-auto`} type="button" onClick={() => setIsRulesOpen(false)}>Valider les règles</button>} onClose={() => setIsRulesOpen(false)} stableHeight title="Règles de la table"><RulesetConfigurator value={rules} onChange={setRules} /></AccessibleDialog> : null}
         {isSettingsOpen ? <PlayerSettingsDialog context={{ mode: "multiplayer", isHost: false }} onClose={() => setIsSettingsOpen(false)} /> : null}
-    </AppPage>
+    </main>
   );
 }
 

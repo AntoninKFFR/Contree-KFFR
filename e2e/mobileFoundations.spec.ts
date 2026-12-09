@@ -19,16 +19,18 @@ for (const theme of ["dark", "light"] as const) {
       await setMobileViewport(page, viewport);
       for (const path of routes) {
         await page.goto(path);
-        await expect(page.locator("main.coinche-app-page > div")).toBeVisible();
+        const pageShell = page.locator("main.coinche-app-page");
+        const isMultiplayer = path === "/multiplayer";
+        const content = pageShell.locator(isMultiplayer ? ":scope > .coinche-multiplayer-header" : ":scope > div");
+        await expect(content).toBeVisible();
         await expect(page.locator(".coinche-global-header")).toHaveCSS("height", "56px");
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         const background = theme === "dark" ? "rgb(23, 28, 25)" : "rgb(244, 242, 235)";
         await expect(page.locator("html")).toHaveCSS("background-color", background);
         await expect(page.locator("body")).toHaveCSS("background-color", background);
         await expectNoPageHorizontalOverflow(page);
-        const pageShell = page.locator("main");
         expect(await pageShell.evaluate((el) => getComputedStyle(el).overflowY), `${path}: document owns normal scroll`).toBe("visible");
-        const last = pageShell.locator(":scope > div").last();
+        const last = pageShell.locator(isMultiplayer ? ":scope > :is(header, p, div, section):visible" : ":scope > div").last();
         // The root environment gate mounts these pages after hydration. Fonts and
         // page effects can still change their height after the first rendered frame.
         // Scroll the actual document and wait for its final content to be reachable.
@@ -184,7 +186,6 @@ for (const theme of ["dark", "light"] as const) {
     await setMobileViewport(page, MOBILE_VIEWPORTS[4]);
     const landscapeAreas = { top: 0, bottom: 34, left: 44, right: 0 };
     await simulateSafeAreas(page, landscapeAreas);
-    await page.getByRole("button", { name: "Plus d’actions pour la table" }).click();
     await page.getByRole("button", { name: "Règles", exact: true }).click();
     const rules = page.getByRole("dialog", { name: "Règles de la table" });
     await expectInsideSafeViewport(page, rules.locator(".coinche-dialog"), landscapeAreas);

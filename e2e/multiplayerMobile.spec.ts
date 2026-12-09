@@ -6,12 +6,12 @@ import { monitorBrowserErrors } from "./helpers/browserErrors";
 const sizes = [...MOBILE_VIEWPORTS, { width: 768, height: 900 }, { width: 1024, height: 900 }, ...DESKTOP_VIEWPORTS];
 const more = (page: Page) => page.getByRole("button", { name: "Plus d’actions pour la table" });
 const lobby = (page: Page) => page.locator(".coinche-lobby-header");
-const seatsPresence = (page: Page) => page.locator(".coinche-lobby-seat-presence > span:not([aria-hidden])").first();
-async function touchTargets(root: Locator) {
+const sidebar = (page: Page) => page.getByRole("complementary", { name: "Équipes" });
+async function touchTargets(root: Locator, minimum = 44) {
   for (const button of await root.locator("button, a").all()) {
     if (!await button.isVisible()) continue;
     const box = (await button.boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(minimum); expect(box.height).toBeGreaterThanOrEqual(minimum);
   }
 }
 async function boardGeometry(page: Page) {
@@ -37,11 +37,7 @@ for (const ready of [true, false]) for (const viewport of [{ width: 1120, height
     const fixture = await installMultiplayerMobileFixture(page, { players: 4, ready, offline: true });
     await setMobileViewport(page, viewport); await page.goto(fixture.path);
     await expect(lobby(page)).toBeVisible();
-    if (!ready) {
-      // Reproduce Linux's wrapped desktop presence on narrower Windows fonts too.
-      await page.addStyleTag({ content: ".coinche-lobby-seat-presence { font-family: monospace; }" });
-      expect((await seatsPresence(page).boundingBox())!.height).toBeGreaterThanOrEqual(28);
-    }
+    await expect(page.locator(".coinche-lobby-seat").nth(2)).toContainText("Hors ligne");
     await boardGeometry(page); await expectNoPageHorizontalOverflow(page);
     const shell = page.locator(".coinche-lobby-shell"), felt = page.locator(".coinche-lobby-felt");
     const seats = page.locator(".coinche-lobby-seat");
@@ -58,7 +54,7 @@ for (const ready of [true, false]) for (const viewport of [{ width: 1120, height
       /auto|scroll/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight).length);
     expect(scrollers).toBe(0);
     expect(await shell.evaluate((element) => getComputedStyle(element).overflowY)).toBe("visible");
-    await touchTargets(lobby(page)); await touchTargets(seats); await touchTargets(page.locator(".coinche-lobby-waiting"));
+    await touchTargets(lobby(page), 34); await touchTargets(page.locator(".coinche-lobby-table")); await touchTargets(page.locator(".coinche-lobby-waiting"), 34);
     const documentBefore = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, viewport: document.documentElement.clientHeight }));
     expect(documentBefore.height).toBeGreaterThan(documentBefore.viewport);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -73,11 +69,16 @@ for (const ready of [true, false]) for (const viewport of [{ width: 1120, height
     await info.attach("wide-short-scroll", { body: JSON.stringify({ viewport, ready, documentBefore, scrollY: await page.evaluate(() => window.scrollY),
       felt: await felt.boundingBox(), seats: await Promise.all((await seats.all()).map((seat) => seat.boundingBox())), scrollers }), contentType: "application/json" });
     // Invite and free-seat targets are available only when the room has an empty place.
-    const partial = await installMultiplayerMobileFixture(page, { players: 3 }); await page.goto(partial.path);
-    await expect(lobby(page).getByRole("button", { name: "Inviter des amis" })).toBeVisible();
-    await page.addStyleTag({ content: ".coinche-lobby-seat-presence { font-family: monospace; }" });
-    await boardGeometry(page); await touchTargets(shell);
     errors.assertClean();
+    const partialPage = await page.context().newPage();
+    const partialErrors = monitorBrowserErrors(partialPage);
+    const partial = await installMultiplayerMobileFixture(partialPage, { players: 3 });
+    await setMobileViewport(partialPage, viewport);
+    await partialPage.goto(partial.path);
+    await expect(sidebar(partialPage).getByRole("button", { name: "Inviter des amis" })).toBeVisible();
+    await boardGeometry(partialPage);
+    await touchTargets(partialPage.locator(".coinche-lobby-shell"), 34);
+    partialErrors.assertClean();
   });
 }
 
@@ -92,45 +93,46 @@ for (const theme of ["dark", "light"] as const) for (const viewport of sizes) {
     if (viewport.width < 1120) expect(await input.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
     const landscape = viewport.width > viewport.height;
     const safe: SafeAreas = { top: viewport.width >= 1120 ? 0 : landscape ? 0 : 47, bottom: viewport.width >= 1120 ? 0 : 34, left: landscape ? 44 : 0, right: 0 };
-    await simulateSafeAreas(page, safe); await touchTargets(page.locator(".coinche-multiplayer-choices")); await expectNoPageHorizontalOverflow(page);
+    await simulateSafeAreas(page, safe); await touchTargets(page.locator(".coinche-multiplayer-choices"), viewport.width <= 850 ? 44 : 34); await expectNoPageHorizontalOverflow(page);
     if (landscape || viewport.width >= 700) {
       const create = (await page.locator(".coinche-multiplayer-create").boundingBox())!, join = (await page.locator(".coinche-multiplayer-join").boundingBox())!;
-      expect(Math.abs(create.y - join.y)).toBeLessThanOrEqual(1); expect(create.x + create.width).toBeLessThan(join.x);
+      expect(Math.abs(create.y - join.y)).toBeLessThanOrEqual(1);
+      expect(create.x + create.width).toBeCloseTo(join.x, 0);
+      await expect(page.locator(".coinche-multiplayer-join")).toHaveCSS("border-left-width", "1px");
     }
     if (viewport.width === 390) expect((await input.boundingBox())!.y).toBeLessThan(620);
     // Keep the shared providers mounted: a forced document reload can cancel
     // their pending RPC reads and produce WebKit access-control pageerrors.
     await page.getByRole("button", { name: "Créer la table", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(fixture.path + "$"));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ABCDEFGHIJKL");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Table privée");
+    await expect(page.locator(".club-lobby-code")).toHaveText("ABCDEFGHIJKL");
     await simulateSafeAreas(page, safe); await expectNoPageHorizontalOverflow(page); await boardGeometry(page);
     if (landscape && viewport.width < 1120) {
       await simulateSafeAreas(page, { ...safe, left: 0, right: 44 }); await expectNoPageHorizontalOverflow(page); await boardGeometry(page);
       await simulateSafeAreas(page, safe);
     }
-    await touchTargets(lobby(page)); await touchTargets(page.locator(".coinche-lobby-waiting"));
+    await touchTargets(lobby(page), viewport.width <= 850 ? 44 : 34);
+    await touchTargets(page.locator(".coinche-lobby-waiting"), viewport.width <= 850 ? 44 : 34);
     await expect(page.locator(".coinche-lobby-seat").first()).toHaveAttribute("title", `${LONG_MULTIPLAYER_NAME} (Toi)`);
     await expect(page.locator(".coinche-lobby-seat").first()).toContainText("(Toi)");
     await expect(page.locator(".coinche-lobby-seat").first()).toContainText("Prêt");
     await expect(page.locator(".coinche-lobby-seat").nth(1)).toContainText("Placement");
     await expect(page.locator(".coinche-lobby-seat").nth(2)).toContainText("Hors ligne");
-    await expect(lobby(page).getByRole("button", { name: "Inviter des amis" })).toHaveCount(0);
-    await expect(lobby(page).getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
+    await expect(sidebar(page).getByRole("button", { name: "Inviter des amis" })).toHaveCount(0);
+    await expect(sidebar(page).getByRole("button", { name: "Lancer la partie" })).toBeEnabled();
+    await expect(lobby(page).getByRole("button", { name: "Lancer la partie" })).toHaveCount(0);
     const shellScrollers = await page.locator(".coinche-lobby-shell, .coinche-lobby-shell > div").evaluateAll((elements) => elements.filter((element) => /auto|scroll/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight).length);
     expect(shellScrollers).toBe(0);
-    if (viewport.width < 1120) {
-      await expect(lobby(page).getByRole("button", { name: "Règles", exact: true })).toBeHidden();
-      const readsBeforeMenu = fixture.reads();
-      await more(page).click(); const dialog = page.getByRole("dialog", { name: "Actions de la table" });
-      await expectInsideSafeViewport(page, dialog.locator(".coinche-dialog"), safe); await touchTargets(dialog);
-      expect(fixture.reads()).toBe(readsBeforeMenu); expect(fixture.intents).toHaveLength(0);
-      await page.keyboard.press("Escape"); await expect(more(page)).toBeFocused();
-    } else {
-      await expect(more(page)).toBeHidden(); await expect(lobby(page).getByRole("button", { name: "Règles", exact: true })).toBeVisible();
-      const shell = page.locator(".coinche-lobby-shell");
-      expect((await shell.boundingBox())!.height).toBe(viewport.height - 56);
-      expect(await shell.evaluate((element) => getComputedStyle(element).overflowY)).toBe("hidden");
-      expect(await page.locator(".coinche-lobby-felt").evaluate((element) => getComputedStyle(element).minHeight)).toBe("0px");
+    await expect(sidebar(page).getByRole("button", { name: "Règles", exact: true })).toBeVisible();
+    const readsBeforeMenu = fixture.reads();
+    await more(page).click(); const dialog = page.getByRole("dialog", { name: "Actions de la table" });
+    await expectInsideSafeViewport(page, dialog.locator(".coinche-dialog"), safe); await touchTargets(dialog);
+    expect(fixture.reads()).toBe(readsBeforeMenu); expect(fixture.intents).toHaveLength(0);
+    await page.keyboard.press("Escape"); await expect(more(page)).toBeFocused();
+    if (viewport.width > 850 && viewport.height > 500) {
+      expect((await sidebar(page).boundingBox())!.width).toBe(260);
+      expect((await page.locator(".coinche-lobby-felt").boundingBox())!.height).toBe(440);
     }
     errors.assertClean();
   });
@@ -149,8 +151,9 @@ test("@mobile @multiplayer-mobile first viewport and rotation preserve the loade
     await setMobileViewport(page, viewport);
     const safe = { top: viewport.width === 390 ? 47 : 0, bottom: 34, left: viewport.width === 844 ? 44 : 0, right: 0 };
     await simulateSafeAreas(page, safe);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(fixture.view().room.code);
-    await expect(lobby(page).getByRole("button", { name: "Pas prêt" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Table privée");
+    await expect(page.locator(".club-lobby-code")).toHaveText(fixture.view().room.code);
+    await expect(sidebar(page).getByRole("button", { name: "Pas prêt" })).toBeVisible();
     await expect(page.locator(".coinche-lobby-seat")).toHaveCount(4); await expect(seat).toContainText("(Toi)");
     expect(await page.locator(".coinche-lobby-seat").allTextContents()).toEqual(originalPlayers);
     expect(await page.getByText("Place libre", { exact: true }).count()).toBe(originalFreeSeats);
@@ -158,7 +161,7 @@ test("@mobile @multiplayer-mobile first viewport and rotation preserve the loade
     await boardGeometry(page);
     const header = (await page.locator(".coinche-global-header").boundingBox())!, head = (await lobby(page).boundingBox())!, table = (await page.locator(".coinche-lobby-table").boundingBox())!;
     expect(head.y).toBeGreaterThanOrEqual(header.y + header.height); expect(table.y).toBeGreaterThanOrEqual(head.y + head.height);
-    if (viewport.width === 390) expect(table.y).toBeLessThanOrEqual(260);
+    if (viewport.width === 390) expect(table.y).toBeLessThanOrEqual(285);
     else {
       expect(head.height).toBeLessThanOrEqual(90); expect(table.y).toBeLessThanOrEqual(155);
       for (const position of await page.locator(".coinche-lobby-seat-position").all()) await expectInsideSafeViewport(page, position, safe);
@@ -219,15 +222,8 @@ for (const scenario of [
 ] satisfies LobbyScenario[]) test(`@mobile @multiplayer-mobile roles ${JSON.stringify(scenario)}`, async ({ page }) => {
   const fixture = await installMultiplayerMobileFixture(page, scenario); await setMobileViewport(page, { width: 320, height: 568 }); await page.goto(fixture.path);
   await expect(lobby(page)).toBeVisible(); await boardGeometry(page); await touchTargets(page.locator(".coinche-lobby-table"));
-  if (scenario.players === 4 && scenario.role === "spectator") {
-    // Reproduce Linux's wrapped presence even on a narrower Windows system font.
-    await page.addStyleTag({ content: ".coinche-lobby-seat-presence { font-family: monospace; }" });
-    const presence = page.locator(".coinche-lobby-seat-presence > span:not([aria-hidden])").first();
-    expect((await presence.boundingBox())!.height).toBeGreaterThanOrEqual(28);
-    await boardGeometry(page);
-  }
-  await expect(lobby(page).getByRole("button", { name: "Inviter des amis" })).toHaveCount(scenario.players < 4 && scenario.role !== "spectator" ? 1 : 0);
-  if (scenario.role) await expect(lobby(page).getByRole("button", { name: "Lancer la partie" })).toHaveCount(0);
+  await expect(sidebar(page).getByRole("button", { name: "Inviter des amis" })).toHaveCount(scenario.players < 4 && scenario.role !== "spectator" ? 1 : 0);
+  if (scenario.role) await expect(sidebar(page).getByRole("button", { name: "Lancer la partie" })).toHaveCount(0);
   if ("takeover" in scenario) await expect(page.locator(".coinche-lobby-seat").nth(2)).toContainText("Bot temporaire");
   if ("bot" in scenario) { await expect(page.locator(".coinche-lobby-seat").nth(3)).toContainText("Bot"); await expect(page.locator(".coinche-lobby-seat").nth(3).locator(".coinche-rank-emblem")).toHaveCount(0); }
   await more(page).click(); const menu = page.getByRole("dialog", { name: "Actions de la table" });
@@ -237,7 +233,7 @@ for (const scenario of [
   await page.keyboard.press("Escape");
   if (scenario.role === "spectator") {
     const join = page.getByRole("button", { name: "S'asseoir" });
-    if (scenario.players === 4) { await expect(join).toBeDisabled(); await expect(page.getByText("Table pleine", { exact: true })).toBeVisible(); }
+    if (scenario.players === 4) { await expect(join).toBeDisabled(); await expect(page.getByText("Table complète.", { exact: true })).toBeVisible(); }
     else { await expect(join).toBeEnabled(); await page.locator(".coinche-lobby-seat").nth(2).click(); await expect(page.getByRole("button", { name: "Quitter la place" })).toBeVisible(); expect(fixture.intents).toMatchObject([{ type: "join-seat", seatIndex: 2 }]); }
   }
   await expectNoPageHorizontalOverflow(page);
@@ -245,11 +241,12 @@ for (const scenario of [
 
 test("@mobile @multiplayer-mobile pending ready and start keep mutation guards", async ({ page }) => {
   const fixture = await installMultiplayerMobileFixture(page, { players: 1 }); await setMobileViewport(page, { width: 390, height: 844 }); await page.goto(fixture.path);
-  const ready = lobby(page).getByRole("button", { name: "Prêt", exact: true }); await expect(ready).toHaveClass(/coinche-primary-action/);
-  await expect(lobby(page).getByRole("button", { name: "Lancer la partie" })).toBeDisabled();
+  const ready = sidebar(page).getByRole("button", { name: "Prêt", exact: true }); await expect(ready).toHaveClass(/club-multi-primary/);
+  await expect(sidebar(page).getByRole("button", { name: "Lancer la partie" })).toBeDisabled();
   fixture.block("set-ready"); await ready.click(); await expect(ready).toBeDisabled(); await ready.evaluate((button) => (button as HTMLButtonElement).click());
-  expect(fixture.intents).toHaveLength(1); fixture.release(); await expect(lobby(page).getByRole("button", { name: "Pas prêt" })).toBeEnabled();
-  const start = lobby(page).getByRole("button", { name: "Lancer la partie" }); await expect(start).toHaveClass(/coinche-primary-action/);
+  expect(fixture.intents).toHaveLength(1); fixture.release(); await expect(sidebar(page).getByRole("button", { name: "Pas prêt" })).toBeEnabled();
+  const start = sidebar(page).getByRole("button", { name: "Lancer la partie" }); await expect(start).toHaveClass(/club-multi-primary/);
+  await expect(sidebar(page).getByText("Les places libres seront confiées aux bots.")).toBeVisible();
   fixture.block("start-game"); await start.click(); await expect(start).toBeDisabled(); await start.evaluate((button) => (button as HTMLButtonElement).click());
   expect(fixture.intents.map((intent) => intent.type)).toEqual(["set-ready", "start-game"]); fixture.release(); await expect(start).toBeEnabled();
 });
@@ -263,7 +260,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
   await expect(menu.getByRole("button", { name: "Fermer Actions de la table" })).toBeFocused(); await page.keyboard.press("Shift+Tab"); await expect(last).toBeFocused();
   await page.keyboard.press("Escape"); await expect(more(page)).toBeFocused();
   for (const action of ["Préférences", "Règles", "Transférer l'hôte"]) {
-    await more(page).click(); await menu.getByRole("button", { name: action, exact: true }).click();
+    const insideMenu = action.startsWith("Transférer");
+    if (insideMenu) await more(page).click();
+    const trigger = (insideMenu ? menu : sidebar(page)).getByRole("button", { name: action, exact: true });
+    await trigger.click();
     const dialog = page.getByRole("dialog"); await expect(dialog).toHaveCount(1); await expectInsideSafeViewport(page, dialog.locator(".coinche-dialog"), safe);
     await expectNoPageHorizontalOverflow(page);
     if (action === "Règles") { await expect(dialog.locator(".coinche-rules-configurator")).toBeVisible(); await expectInsideSafeViewport(page, dialog.getByRole("button", { name: "Enregistrer les règles" }), safe); }
@@ -271,7 +271,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
       const candidate = dialog.getByRole("button", { name: LONG_MULTIPLAYER_NAME, exact: true }); await touchTargets(dialog); await candidate.click();
       const confirm = dialog.getByRole("button", { name: `Confirmer pour ${LONG_MULTIPLAYER_NAME}` }); await expect(confirm).toBeEnabled(); await expectInsideSafeViewport(page, confirm, safe);
     }
-    await page.keyboard.press("Escape"); await expect(more(page)).toBeFocused();
+    await page.keyboard.press("Escape"); await expect(insideMenu ? more(page) : trigger).toBeFocused();
   }
   await page.getByRole("button", { name: "Inviter des amis", exact: true }).click(); const invite = page.getByRole("dialog", { name: "Inviter des amis" });
   await expect(invite.getByRole("button", { name: "Inviter", exact: true })).toHaveCount(20);
@@ -283,7 +283,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 568, height: 320 }
 
 test("@mobile @multiplayer-mobile guest rules are read-only and spectator without username cannot sit", async ({ page }) => {
   const fixture = await installMultiplayerMobileFixture(page, { players: 2, role: "guest" }); await setMobileViewport(page, { width: 390, height: 844 }); await page.goto(fixture.path);
-  await more(page).click(); await page.getByRole("dialog").getByRole("button", { name: "Règles", exact: true }).click();
+  await sidebar(page).getByRole("button", { name: "Règles", exact: true }).click();
   const rules = page.getByRole("dialog", { name: "Règles de la table" }); await expect(rules.getByRole("region", { name: "Résumé des règles" })).toBeVisible(); await expect(rules.locator(".coinche-rules-configurator")).toHaveCount(0);
   await page.keyboard.press("Escape");
   const missing = await installMultiplayerMobileFixture(page, { players: 2, role: "spectator", missingUsername: true }); await page.goto(missing.path);

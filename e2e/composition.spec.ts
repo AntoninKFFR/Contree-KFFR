@@ -13,26 +13,40 @@ for (const viewport of [
     let expected: { left: number; right: number; width: number } | null = null;
     for (const path of pages) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
-      const header = page.locator(".coinche-page-header");
+      const isMultiplayer = path === "/multiplayer";
+      const header = page.locator(isMultiplayer ? ".coinche-multiplayer-header" : ".coinche-page-header");
       await expect(header, `${path} canonical header`).toBeVisible();
       await expect(header.locator("h1")).toBeVisible();
       await expect(page.locator(".coinche-suit-backdrop")).toHaveCount(0);
       const box = await header.boundingBox();
       expect(box).not.toBeNull();
       const bounds = { left: box!.x, right: box!.x + box!.width, width: box!.width };
-      if (expected) {
+      if (expected && isMultiplayer) {
+        expect(Math.abs(bounds.left + bounds.width / 2 - (expected.left + expected.width / 2)), `${path} shares the page center`).toBeLessThanOrEqual(2);
+      } else if (expected) {
         expect(Math.abs(bounds.left - expected.left), `${path} left edge`).toBeLessThanOrEqual(2);
         expect(Math.abs(bounds.right - expected.right), `${path} right edge`).toBeLessThanOrEqual(2);
         expect(Math.abs(bounds.width - expected.width), `${path} width`).toBeLessThanOrEqual(2);
       } else {
         expected = bounds;
       }
-      const canvas = await page.locator(".coinche-app-page > div").first().boundingBox();
+      const canvas = isMultiplayer
+        ? await page.locator(".coinche-multiplayer-landing").evaluate(element => {
+          const box = element.getBoundingClientRect();
+          const styles = getComputedStyle(element);
+          const left = parseFloat(styles.paddingLeft);
+          const right = parseFloat(styles.paddingRight);
+          return { x: box.x + left, width: box.width - left - right };
+        })
+        : await page.locator(".coinche-app-page > div").first().boundingBox();
       expect(canvas).not.toBeNull();
       expect(Math.abs(box!.x - canvas!.x), `${path} header starts at canvas edge`).toBeLessThanOrEqual(2);
       expect(Math.abs(box!.width - canvas!.width), `${path} header fills canvas`).toBeLessThanOrEqual(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} no horizontal overflow`).toBeLessThanOrEqual(viewport.width);
-      const actions = header.locator(".coinche-page-header-actions");
+      const actions = isMultiplayer
+        ? header.getByRole("button", { name: "Préférences", exact: true })
+        : header.locator(".coinche-page-header-actions");
+      if (isMultiplayer) await expect(actions).toBeVisible();
       if (await actions.count()) {
         const actionBox = await actions.boundingBox();
         expect(actionBox).not.toBeNull();

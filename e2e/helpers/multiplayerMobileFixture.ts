@@ -10,9 +10,10 @@ export const LONG_MULTIPLAYER_NAME = "Joueur".repeat(6) + "Long";
 export type LobbyScenario = {
   role?: "host" | "guest" | "spectator"; players?: 1 | 2 | 3 | 4; ready?: boolean;
   offline?: boolean; takeover?: boolean; bot?: boolean; code?: string;
+  presentationNames?: boolean;
 };
 
-export function mobileLobbyView({ role = "host", players = 1, ready = false, offline = false, takeover = false, bot = false, code = "LOBBY125" }: LobbyScenario = {}): MultiplayerRoomView {
+export function mobileLobbyView({ role = "host", players = 1, ready = false, offline = false, takeover = false, bot = false, code = "LOBBY125", presentationNames = false }: LobbyScenario = {}): MultiplayerRoomView {
   return {
     room: { id: MULTIPLAYER_MOBILE_ROOM, code, status: "lobby", scoring_mode: "ffb", target_score: 1000,
       ruleset_snapshot: CONTREE_KFFR_RULESET, game_phase: null, state_version: 1, turn_deadline_at: null,
@@ -21,7 +22,7 @@ export function mobileLobbyView({ role = "host", players = 1, ready = false, off
     viewerSeatIndex: role === "spectator" ? null : role === "host" ? 0 : 1,
     players: ([0, 1, 2, 3] as const).map((seat_index) => ({ seat_index,
       kind: seat_index >= players ? "empty" : bot && seat_index === 3 ? "bot" : "human",
-      display_name: seat_index >= players ? null : seat_index === 3 && bot ? "Bot" : LONG_MULTIPLAYER_NAME,
+      display_name: seat_index >= players ? null : seat_index === 3 && bot ? "Bot" : presentationNames ? ["Antonin", "Julien", "Ben", "Baptiste"][seat_index] : LONG_MULTIPLAYER_NAME,
       is_ready: seat_index < players && (ready || seat_index === 1), is_connected: seat_index < players && !(offline && seat_index === 2),
       bot_takeover: takeover && seat_index === 2, is_host: seat_index === 0,
       rating: seat_index < players && seat_index !== 1 && !(bot && seat_index === 3) ? 1450 : null,
@@ -37,7 +38,7 @@ export async function installMultiplayerMobileFixture(page: Page, options: Lobby
   theme?: "dark" | "light"; authenticated?: boolean; missingUsername?: boolean; invitations?: boolean; loading?: boolean;
 } = {}, navigation?: Awaited<ReturnType<typeof installMobileNavigationFixture>>) {
   const fixture = navigation ?? await installMobileNavigationFixture(page, { theme: options.theme, authenticated: options.authenticated,
-    username: LONG_MULTIPLAYER_NAME, notifications: false });
+    username: options.presentationNames ? "Antonin" : LONG_MULTIPLAYER_NAME, notifications: false });
   let view = mobileLobbyView(options);
   const intents: RoomIntent[] = [];
   const landingActions: unknown[] = [];
@@ -66,7 +67,7 @@ export async function installMultiplayerMobileFixture(page: Page, options: Lobby
   }
   await page.route("**/api/social/invitations", (route) => route.fulfill({ status: 200, json: { data: {
     invitations: options.invitations ? [{ id: "mobile-invitation", roomId: MULTIPLAYER_MOBILE_ROOM, roomCode: view.room.code,
-      inviterId: "44444444-4444-4444-8444-444444444444", inviteeId: fixture.user.id, otherUsername: LONG_MULTIPLAYER_NAME,
+      inviterId: "44444444-4444-4444-8444-444444444444", inviteeId: fixture.user.id, otherUsername: options.presentationNames ? "Ben" : LONG_MULTIPLAYER_NAME,
       status: "pending", createdAt: "2026-10-03T12:00:00Z", expiresAt: "2099-10-03T12:00:00Z", resolvedAt: null }] : [],
     counts: { receivedPending: options.invitations ? 1 : 0, sentPending: 0 },
   } } }));
