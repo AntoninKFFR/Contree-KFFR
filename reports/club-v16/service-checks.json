@@ -1,0 +1,31 @@
+{
+  "web": [
+    {
+      "origin": "https://contree-kffr-751dvo5za-antoninkffrs-projects.vercel.app",
+      "home": 200,
+      "modes": 3,
+      "manifest": 200,
+      "theme": "#171C19",
+      "worker": 200,
+      "errors": []
+    },
+    {
+      "origin": "http://127.0.0.1:3116",
+      "home": 200,
+      "modes": 3,
+      "manifest": 200,
+      "theme": "#171C19",
+      "worker": 200,
+      "errors": []
+    }
+  ],
+  "expo": {
+    "manifest": 200,
+    "bundle": 200,
+    "bytes": 11030750,
+    "sdk": "58.0.0",
+    "lan": "192.168.1.10:8087",
+    "ms": 8660,
+    "apiAnonymousStatus": 401
+  }
+}
