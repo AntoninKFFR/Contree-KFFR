@@ -9,8 +9,7 @@ import { createMultiplayerRoom, findMultiplayerRoom } from "@/lib/multiplayerApi
 import { getSupabaseClient } from "@/lib/supabaseClient";
 import { ReceivedInvitations } from "@/components/multiplayer/ReceivedInvitations";
 import { declineGameInvitation, fetchGameInvitations, gameInvitationRoomPath, resolveGameInvitation, socialErrorMessage, SocialApiError, type GameInvitationsSnapshot } from "@/lib/socialApi";
-import { RulesetConfigurator } from "@/components/rules/RulesetConfigurator";
-import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
+import { RulesetEditorDialog } from "@/components/rules/RulesetEditorDialog";
 import { PlayerSettingsDialog } from "@/components/settings/PlayerSettingsPanel";
 import { buildCustomRuleset, type CustomRulesetInput } from "@/engine/rulesets/custom";
 import { lobbyRulesText } from "@/components/multiplayer/lobbyRulesText";
@@ -36,7 +35,7 @@ export default function MultiplayerPage() {
   const [roomCode, setRoomCode] = useState("");
   const [session, setSession] = useState<Session | null>(null);
   const [rules, setRules] = useState<CustomRulesetInput>({ presetId: "contree-kffr" });
-  const [isRulesOpen, setIsRulesOpen] = useState(false);
+  const [rulesDraft, setRulesDraft] = useState<CustomRulesetInput | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [invitations, setInvitations] = useState<GameInvitationsSnapshot | null>(null);
   const [invitationsError, setInvitationsError] = useState<string | null>(null);
@@ -240,7 +239,7 @@ export default function MultiplayerPage() {
               <form onSubmit={handleCreateRoom}>
                 <div className="club-multi-ruleline">
                   <span>{lobbyRulesText(buildCustomRuleset(rules))}</span>
-                  <button className="club-multi-link" aria-label="Modifier les règles" disabled={!canSubmit} type="button" onClick={() => setIsRulesOpen(true)}>Modifier</button>
+                  <button className="club-multi-link" aria-label="Modifier les règles" disabled={!canSubmit} type="button" onClick={() => setRulesDraft(rules)}>Modifier</button>
                 </div>
                 <button className="club-multi-button club-multi-primary" disabled={!canSubmit} type="submit">Créer la table</button>
               </form>
@@ -268,7 +267,13 @@ export default function MultiplayerPage() {
             pendingInvitation={pendingInvitation}
           />
         ) : null}
-        {isRulesOpen ? <AccessibleDialog footer={<button className={`${appPrimaryActionClass} w-full sm:w-auto`} type="button" onClick={() => setIsRulesOpen(false)}>Valider les règles</button>} onClose={() => setIsRulesOpen(false)} stableHeight title="Règles de la table"><RulesetConfigurator value={rules} onChange={setRules} /></AccessibleDialog> : null}
+        {rulesDraft ? <RulesetEditorDialog
+          onChange={setRulesDraft}
+          onClose={() => setRulesDraft(null)}
+          onSave={() => { setRules(rulesDraft); setRulesDraft(null); }}
+          title="Règles de la table"
+          value={rulesDraft}
+        /> : null}
         {isSettingsOpen ? <PlayerSettingsDialog context={{ mode: "multiplayer", isHost: false }} onClose={() => setIsSettingsOpen(false)} /> : null}
     </main>
   );
