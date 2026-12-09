@@ -77,7 +77,7 @@ Les tests à mutations ont exclusivement utilisé une instance locale dédiée `
 | Duo natif avec web | Deux séries complètes de 10 questions, dans les deux sens, avec correction privée et reprise après rechargement. `native-training-ui-delivery.log`. |
 | Exercice en partie native, API locale réelle | Pas de mutation pendant la pause, réponse et correction, puis reprise de la table. `native-training-in-game-delivery.log`. |
 | Parité web/native et Realtime | 121 cas de présentation réussis, puis scénario PC/native avec Realtime, reprise, forfait et revanche réussi après adaptation à la pagination. Logs `web-native-parity.log` et `web-native-crossplay-recheck.log`. |
-| CI GitHub | Le suivi de la tête de branche est dans les [checks de la PR](https://github.com/AntoninKFFR/Contree-KFFR/pull/160/checks). Le passage `3193fad` avait 6 workflows verts, dont responsive, et 3 échecs corrigés par les nouveaux parcours de test (rubriques web, pseudo long, pagination Duo). |
+| CI GitHub | Les [checks de la PR](https://github.com/AntoninKFFR/Contree-KFFR/pull/160/checks) suivent la tête de branche. Sur `62c3e1a`, le smoke web, le Duo, les deux parcours web/native et les 231 contrôles de géométrie iOS ont réussi. L’étape de compatibilité iOS a signalé cinq nouvelles versions recommandées au sein du SDK 58. Le manifeste et le lockfile mobiles ont été alignés sur ces versions. |
 
 Les anciennes assertions de couleurs et de logo sont adaptées aux valeurs B1 et aux SVG réellement attendus. Les seuils de débordement, cibles tactiles, géométrie, permissions, payloads, persistance et contrôles métier sont conservés. Deux timeouts des tests existants de simulateur sous forte charge concurrente ont été résolus en rejouant Vitest avec 1–2 workers, sans changer les timeouts. Aucune campagne supplémentaire de simulation des bots n’a été lancée.
 
@@ -89,7 +89,7 @@ Commandes principales à la racine : `npm run lint`, `npm run typecheck`, `npm t
 
 Le test existant de latence mesure cinq réponses sous chaque délai réseau contrôlé : feedback visuel moyen 9,62 ms sous 600 ms de réseau, 9,90 ms sous 1 600 ms ; confirmation moyenne 616,34 / 1 624,62 ms. La suite couvre aussi 8→1 cartes, animation réduite/désactivée, refus réseau et géométrie stable. Ces chiffres viennent du renderer de test React Native Web sur ce PC ; ils ne sont pas des mesures de FPS ou de démarrage d’un iPhone physique.
 
-SDK constaté et conservé : Expo `~58.1.1`, React Native `0.88.1`. Le manifeste Expo Go annonce SDK `58.0.0` et répond en HTTP 200. Le bundle iOS de développement se télécharge en HTTP 200 sur l’adresse LAN. L’API configurée répond en HTTP 401 à une lecture sans session, comme attendu. Le premier téléchargement à froid mesuré sur le PC est de 11 021 653 octets en 28,16 s (compilation de développement incluse).
+Le projet reste sur le SDK 58, avec Expo `~58.1.2` et React Native `0.88.1`. Le manifeste Expo Go annonce SDK `58.0.0` et répond en HTTP 200. Le bundle iOS de développement se télécharge en HTTP 200 sur l’adresse LAN. L’API configurée répond en HTTP 401 à une lecture sans session, comme attendu. Avant la mise à jour des dépendances du SDK 58, le premier téléchargement à froid mesuré sur le PC était de 11 021 653 octets en 28,16 s (compilation de développement incluse).
 
 Le projet déclare et demande le paysage. Expo Go et la fenêtre iOS peuvent refuser un verrouillage ; aucun verrouillage ni test tactile sur un iPhone réel n’est revendiqué. Voir la [documentation Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/screen-orientation/). Aucun compte Apple Developer ni build payant nécessaire au parcours fourni.
 
@@ -119,7 +119,7 @@ Comparaisons effectuées : palette, Inter, identité, trois modes, proportions p
 ## Accès et relance
 
 - PR : https://github.com/AntoninKFFR/Contree-KFFR/pull/160 (draft, ne pas fusionner).
-- Preview Vercel : https://contree-kffr-751dvo5za-antoninkffrs-projects.vercel.app (preview READY de `3193fad`).
+- La description de la [PR brouillon](https://github.com/AntoninKFFR/Contree-KFFR/pull/160) donne l’adresse de la preview Vercel vérifiée.
 - L’accueil de la preview Vercel et celui du serveur local chargent les trois modes, le manifeste PWA B1 et le service worker. Preuve dans `service-checks.json`.
 - Web local : http://127.0.0.1:3116 (configuration Supabase réelle). Le port 3100 reste réservé aux tests sur la base isolée.
 - Expo Go : `exp://192.168.1.10:8087`, [QR à scanner](club-v16/expo-go-qr.png). Même Wi-Fi privé que le PC ; le PC doit rester éveillé et le terminal serveur actif.
