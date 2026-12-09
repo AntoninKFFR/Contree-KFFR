@@ -12,9 +12,9 @@ export async function createRoomThroughUi(page: Page): Promise<{ code: string; r
   expect((await responsePromise).status()).toBe(200);
   await expect(page).toHaveURL(/\/multiplayer\/[0-9a-f-]+$/i, { timeout: 15_000 });
   const roomId = new URL(page.url()).pathname.split("/").at(-1)!;
-  const code = (await page.locator("h1.font-mono").innerText()).trim();
+  await expect(page.getByRole("heading", { name: "Table privée" })).toBeVisible();
+  const code = (await page.locator(".club-lobby-code").innerText()).trim();
   expect(code).toMatch(/^[A-Z0-9]+$/);
-  await expect(page.getByText(/^en attente ·/)).toBeVisible();
   return { code, roomId };
 }
 
@@ -30,7 +30,7 @@ export async function joinRoomThroughUi(page: Page, code: string): Promise<void>
   await section.getByRole("button", { name: "Rejoindre la table" }).click();
   expect((await responsePromise).status()).toBe(200);
   await expect(page).toHaveURL(/\/multiplayer\/[0-9a-f-]+$/i, { timeout: 15_000 });
-  await expect(page.getByRole("heading", { name: code })).toBeVisible();
+  await expect(page.locator(".club-lobby-code")).toHaveText(code);
 }
 
 export async function setLocalPreferences(

@@ -13,7 +13,7 @@ import { MobileLandscapeNotice } from "@/components/MobileLandscapeNotice";
 import { RoundCompletionCard } from "@/components/RoundCompletionCard";
 import { FinishedRoomCard } from "@/components/multiplayer/FinishedRoomCard";
 import { GameInvitationDialog } from "@/components/multiplayer/GameInvitationDialog";
-import { canInviteFriendsFromRoom, LobbyHeader, LobbyRulesDialog, LobbyTable, WaitingArea } from "@/components/multiplayer/RoomLobby";
+import { canInviteFriendsFromRoom, LobbyHeader, LobbyRulesDialog, LobbySidebar, LobbyTable, WaitingArea } from "@/components/multiplayer/RoomLobby";
 import { useMultiplayerGameActions } from "@/components/multiplayer/useMultiplayerGameActions";
 import { useMultiplayerRoomActions } from "@/components/multiplayer/useMultiplayerRoomActions";
 import { useMultiplayerRoomSync } from "@/components/multiplayer/useMultiplayerRoomSync";
@@ -60,7 +60,6 @@ export default function MultiplayerRoomPage() {
     accessToken,
     error,
     loadRoom,
-    localDisplayName,
     pageState,
     profileUsername,
     roomWithPlayers,
@@ -138,6 +137,7 @@ export default function MultiplayerRoomPage() {
       roomWithPlayers.players.every((player) => player.kind !== "human" || player.is_ready),
   );
   const canInviteFriends = canInviteFriendsFromRoom(roomWithPlayers);
+  const firstFreeSeat = roomWithPlayers?.players.find(player => player.kind === "empty")?.seat_index ?? null;
   const playerView = roomWithPlayers?.game ?? null;
   const gameState = playerView;
   const completionScope = `${roomId}:${roomWithPlayers?.gameId}:${gameState?.roundNumber}:${session?.user.id}`;
@@ -322,7 +322,7 @@ export default function MultiplayerRoomPage() {
         isPlayingLayout
           ? `coinche-game-shell h-[var(--content-height)] min-h-0 overflow-x-hidden overflow-y-auto [--shell-padding-x:0.5rem] py-2 sm:[--shell-padding-x:0.75rem] lg:overflow-hidden${isMobileLandscape ? " overflow-hidden [--shell-padding-x:0px] [--shell-padding-y:0px] py-0 sm:[--shell-padding-x:0.75rem]" : ""}`
           : isLobbyLayout
-          ? "coinche-app-page coinche-lobby-shell h-[var(--content-height)] min-h-0 overflow-hidden [--shell-padding-x:0.5rem] py-2 sm:[--shell-padding-x:0.75rem]"
+          ? "coinche-app-page club-multi-frame coinche-lobby-shell"
           : isFinishedLayout
           ? "coinche-app-page coinche-page-shell coinche-content-min coinche-safe-bottom flex items-start justify-center"
           : "coinche-app-page coinche-page-shell coinche-content-min coinche-safe-bottom text-stone-50"
@@ -334,7 +334,7 @@ export default function MultiplayerRoomPage() {
           isPlayingLayout
             ? "flex h-full w-full flex-col gap-2"
             : isLobbyLayout
-            ? "mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-2"
+            ? undefined
             : isFinishedLayout
             ? "mx-auto flex w-full max-w-2xl flex-col"
             : "mx-auto flex max-w-5xl flex-col gap-4"
@@ -362,7 +362,7 @@ export default function MultiplayerRoomPage() {
           <StatusMessage>{error ?? "Table introuvable."}</StatusMessage>
         ) : null}
 
-        {error && pageState === "ready" ? (
+        {error && pageState === "ready" && !isLobbyLayout ? (
           <p className="coinche-room-feedback fixed left-1/2 top-[var(--header-shell-height)] z-40 -translate-x-1/2 rounded-xl border border-red-300/30 bg-red-950/90 px-4 py-2 text-sm font-semibold text-red-100 shadow-xl">
             {error}
           </p>
@@ -372,50 +372,42 @@ export default function MultiplayerRoomPage() {
           <>
             {displayedRoomStatus === "lobby" ? (
               <>
-                <LobbyHeader
+                <LobbyHeader code={roomWithPlayers.room.code} ruleset={lobbyRules} />
+                {error ? <p className="club-lobby-notice club-lobby-error" role="alert">{error}</p> : null}
+                {rulesChangedNotice ? <p className="club-lobby-notice" role="status">Règles modifiées · confirme à nouveau que tu es prêt.</p> : null}
+                <div className="club-lobby-grid">
+                  <div className="club-lobby-board">
+                    <LobbyTable
+                      canJoinSeat={!isJoiningSeat && Boolean(profileUsername)}
+                      currentSeatIndex={roomWithPlayers.viewerSeatIndex}
+                      onJoinSeat={handleJoinSeat}
+                      players={roomWithPlayers.players}
+                    />
+                    <WaitingArea currentSeat={currentSeat} isLeavingSeat={isLeavingSeat} onLeaveSeat={handleLeaveSeat}
+                      players={roomWithPlayers.players} profileUsername={profileUsername} />
+                  </div>
+                <LobbySidebar
                   canInviteFriends={canInviteFriends}
                   canStartGame={canStartGame}
                   canTransferHost={hostTransferCandidates.length > 0}
-                  code={roomWithPlayers.room.code}
                   currentSeat={currentSeat}
+                  firstFreeSeat={firstFreeSeat}
                   isHost={isHost}
+                  isJoiningSeat={isJoiningSeat}
                   isStartingGame={isStartingGame}
                   isUpdatingReady={isUpdatingReady}
                   onInviteFriends={() => setIsInviteFriendsOpen(true)}
+                  onJoinSeat={handleJoinSeat}
                   onOpenPreferences={() => setIsSettingsOpen(true)}
                   onOpenRules={() => { if (isHost) setRulesDraft(rulesetToCustomInput(lobbyRules)); setIsRulesOpen(true); }}
                   onReady={handleToggleReady}
                   onRefresh={() => void loadRoom()}
                   onStartGame={handleStartGame}
                   onTransferHost={() => { setHostTransferSeat(null); setIsHostTransferOpen(true); }}
-                  scoringMode={roomWithPlayers.room.scoring_mode}
-                  status={roomWithPlayers.room.status}
-                  targetScore={roomWithPlayers.room.target_score}
-                />
-
-                {rulesChangedNotice ? <p className="shrink-0 rounded-lg border border-[color:var(--border-strong)] bg-[color:var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[color:var(--text-primary)]">Règles modifiées · confirme à nouveau que tu es prêt.</p> : null}
-
-                <LobbyTable
-                  canJoinSeat={!isJoiningSeat && Boolean(profileUsername)}
-                  currentSeatIndex={roomWithPlayers.viewerSeatIndex}
-                  onJoinSeat={handleJoinSeat}
                   players={roomWithPlayers.players}
-                />
-
-                <WaitingArea
-                  currentSeat={currentSeat}
-                  displayName={currentSeat?.display_name ?? localDisplayName}
-                  firstFreeSeat={
-                    roomWithPlayers.players.find((player) => player.kind === "empty")
-                      ?.seat_index ?? null
-                  }
-                  hasFreeSeat={roomWithPlayers.players.some((player) => player.kind === "empty")}
-                  isJoiningSeat={isJoiningSeat}
-                  isLeavingSeat={isLeavingSeat}
                   profileUsername={profileUsername}
-                  onJoinSeat={handleJoinSeat}
-                  onLeaveSeat={handleLeaveSeat}
                 />
+                </div>
               </>
             ) : null}
             {isRulesOpen && displayedRoomStatus === "lobby" ? <LobbyRulesDialog isHost={isHost} isUpdatingRules={isUpdatingRules} onClose={() => setIsRulesOpen(false)} onSave={() => void handleUpdateRules()} onRulesDraftChange={setRulesDraft} rulesDraft={rulesDraft} ruleset={lobbyRules} /> : null}

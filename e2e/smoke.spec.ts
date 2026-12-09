@@ -506,7 +506,7 @@ test.describe("@smoke public production readiness", () => {
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
         await page.goto("/multiplayer");
-        await expect(page.getByRole("heading", { name: "Une table, quatre places" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Multijoueur" })).toBeVisible();
         await expect(page.locator(".coinche-page-header--hero")).toHaveCSS("background-color", theme === "dark" ? "rgba(0, 0, 0, 0)" : "rgba(0, 0, 0, 0)");
         await expect(page.locator(".coinche-ui-kicker").first()).toHaveCSS("color", theme === "dark" ? "rgb(171, 184, 171)" : "rgb(85, 101, 90)");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -638,7 +638,7 @@ test.describe("@smoke public production readiness", () => {
     await expect(page.locator(".coinche-scene-hand-card")).toHaveCount(8);
 
     await page.goto("/multiplayer");
-    await expect(page.getByRole("heading", { name: "Une table, quatre places" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Multijoueur" })).toBeVisible();
     await expect(page.getByText(/Connecte-toi|Supabase est indisponible|Créer une table/)).toBeVisible();
 
     await page.goto("/friends");

@@ -26,7 +26,8 @@ if (process.env.MULTIPLAYER_CAPTURE) {
     const fixture = await installMultiplayerMobileFixture(page, { theme: scenario.theme, ...scenario.lobby });
     await setMobileViewport(page, scenario);
     await page.goto(scenario.lobby ? fixture.path : "/multiplayer");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(scenario.lobby ? fixture.view().room.code : "Une table, quatre places");
+    const heading = phase === "baseline" ? scenario.lobby ? fixture.view().room.code : "Une table, quatre places" : scenario.lobby ? "Table privée" : "Multijoueur";
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.fonts.ready);
     const geometry = await page.evaluate(() => {
@@ -37,10 +38,10 @@ if (process.env.MULTIPLAYER_CAPTURE) {
       };
       const sections = [...document.querySelectorAll("main section")];
       return { viewport: { width: innerWidth, height: innerHeight }, header: box(document.querySelector(".coinche-global-header")),
-        landingHeader: box(document.querySelector(".coinche-page-header")), create: box(sections.find((section) => section.querySelector("form") && section.textContent?.includes("Créer une table")) ?? null),
+        landingHeader: box(document.querySelector(".coinche-multiplayer-header")), create: box(sections.find((section) => section.querySelector("form") && section.textContent?.includes("Créer une table")) ?? null),
         join: box(sections.find((section) => section.querySelector("form") && section.textContent?.includes("Rejoindre une table")) ?? null), codeInput: box(document.querySelector("main input")),
-        lobbyHeader: box(sections[0]), actions: box(document.querySelector(".coinche-lobby-actions")), table: box(document.querySelector(".coinche-lobby-table")),
-        waiting: box(document.querySelector(".coinche-lobby-table + section")), seats: [...document.querySelectorAll(".coinche-lobby-seat")].map(box),
+        lobbyHeader: box(document.querySelector(".coinche-lobby-header")), actions: box(document.querySelector(".coinche-lobby-actions")), table: box(document.querySelector(".coinche-lobby-table")),
+        waiting: box(document.querySelector(".coinche-lobby-waiting")), seats: [...document.querySelectorAll(".coinche-lobby-seat")].map(box),
         horizontalOverflow: document.documentElement.scrollWidth - innerWidth };
     });
     const dir = `.playwright/mobile-multiplayer/${phase}/${info.project.name}`;

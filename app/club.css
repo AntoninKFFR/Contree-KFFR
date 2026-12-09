@@ -61,6 +61,159 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
   box-shadow: none;
 }
 .coinche-game-table::after, .coinche-lobby-felt::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.23) 100%); }
+
+/* Web multiplayer entry and pre-game lobby */
+.coinche-app-page.club-multi-frame {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 48px calc(30px + var(--safe-right)) calc(44px + var(--safe-bottom)) calc(30px + var(--safe-left));
+  color: var(--text-primary);
+}
+.club-multi-frame h1 { font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: -.9px; margin-bottom: 6px; }
+.club-multi-frame h2 { font-size: 19px; font-weight: 600; letter-spacing: -.35px; margin-bottom: 6px; }
+.club-multi-frame p { color: var(--text-secondary); }
+.club-multi-button, .club-multi-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px;
+  font: inherit; font-weight: 500; cursor: pointer;
+}
+.club-multi-button {
+  min-height: 40px; padding: 7px 15px; border: 1px solid var(--border); border-radius: 5px;
+  background: transparent; color: var(--text-primary); white-space: nowrap;
+}
+.club-multi-button:hover:not(:disabled) { background: var(--surface-hover); }
+.club-multi-primary { background: var(--accent); color: var(--club-onaccent); border-color: var(--accent); font-weight: 600; }
+.club-multi-primary:hover:not(:disabled) { background: var(--accent); filter: brightness(.95); }
+.club-multi-small { min-height: 34px; padding: 5px 10px; font-size: 12px; }
+.club-multi-link { min-height: 34px; padding: 5px 0; border: 0; background: transparent; color: var(--text-secondary); }
+.club-multi-link:hover:not(:disabled) { text-decoration: underline; color: var(--text-primary); }
+.club-multi-button:disabled, .club-multi-link:disabled { cursor: not-allowed; opacity: .46; }
+:is(.club-multi-button, .club-multi-link, .club-multi-code-input, .coinche-lobby-seat):focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 3px;
+}
+
+.coinche-multiplayer-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 36px; }
+.coinche-multiplayer-landing > .coinche-notice { margin-bottom: 16px; }
+.coinche-multiplayer-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--border); }
+.coinche-multiplayer-choices > section { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 28px 30px 30px 0; }
+.coinche-multiplayer-choices > section + section { padding-inline: 30px 0; border-left: 1px solid var(--border); }
+.coinche-multiplayer-choices p { font-size: 13px; }
+.coinche-multiplayer-choices form { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.club-multi-ruleline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.club-multi-code-input {
+  width: 100%; max-width: 260px; height: 42px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 5px;
+  background: var(--surface); color: var(--text-primary); font-size: 16px; font-weight: 600; letter-spacing: 2px;
+}
+.club-multi-code-input::placeholder { color: var(--text-secondary); opacity: 1; }
+.club-multi-invitations { margin-top: 33px; }
+.club-multi-invitations header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.club-multi-invitations h2 { font-size: 16px; margin: 0; }
+.club-multi-invitations li { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.club-multi-invitations li > .club-multi-inviter { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.club-multi-inviter strong { font-weight: 600; }
+.club-multi-inviter small { display: block; color: var(--text-secondary); }
+.club-multi-inviter-initial { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; }
+.club-multi-invite-actions { display: flex; gap: 8px; margin-left: auto; }
+.club-multi-invite-actions .club-multi-button { min-height: 34px; padding: 5px 12px; }
+
+.club-lobby-heading { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; margin: 17px 0 22px; }
+.coinche-lobby-code-actions { position: relative; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.club-lobby-code { font: 600 19px/1.2 ui-monospace, monospace; letter-spacing: 2px; user-select: all; }
+.coinche-lobby-copy-status { position: absolute; inset: 100% 0 auto; color: var(--text-secondary); font-size: 11px; }
+.club-lobby-grid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 28px; align-items: start; }
+.club-lobby-notice { padding: 0 0 12px; font-size: 13px; overflow-wrap: anywhere; }
+.club-multi-frame .club-lobby-error { color: var(--danger); }
+.club-lobby-sidebar > h2 { font-size: 16px; margin-bottom: 16px; }
+.club-lobby-teams { border-top: 1px solid var(--border); margin-bottom: 24px; }
+.club-lobby-teams > div { min-width: 0; padding: 13px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.club-lobby-teams dt { font-weight: 600; }
+.club-lobby-teams dd { margin-top: 6px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.coinche-lobby-actions { display: grid; gap: 8px; }
+.coinche-lobby-actions > button { width: 100%; }
+.club-lobby-readiness { min-height: 38px; margin: 12px 0 4px; font-size: 13px; }
+.club-lobby-secondary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.coinche-lobby-secondary-menu { display: grid; gap: 8px; padding: 12px; overflow-y: auto; }
+.coinche-lobby-secondary-menu button { justify-content: flex-start; min-height: 44px; }
+.coinche-lobby-menu-backdrop .coinche-dialog { height: auto; max-width: 24rem; }
+.coinche-lobby-menu-backdrop .coinche-icon-button, .coinche-lobby-transfer-backdrop .coinche-icon-button { width: 44px; height: 44px; }
+.coinche-lobby-transfer-backdrop button { overflow-wrap: anywhere; min-height: 44px; }
+
+.coinche-lobby-felt {
+  --seat-inset: 14px; --seat-width: 136px; --seat-height: 78px;
+  position: relative; isolation: isolate; overflow: hidden; height: 440px; border: 1px solid #536e5d;
+  border-radius: 6px; color: #f0eee6;
+}
+.coinche-lobby-seat-slot { position: absolute; width: var(--seat-width); }
+.coinche-lobby-seat-slot[data-seat-index="0"] { bottom: var(--seat-inset); left: 50%; transform: translateX(-50%); }
+.coinche-lobby-seat-slot[data-seat-index="1"] { right: var(--seat-inset); top: 50%; transform: translateY(-50%); }
+.coinche-lobby-seat-slot[data-seat-index="2"] { top: var(--seat-inset); left: 50%; transform: translateX(-50%); }
+.coinche-lobby-seat-slot[data-seat-index="3"] { left: var(--seat-inset); top: 50%; transform: translateY(-50%); }
+.coinche-lobby-seat {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%;
+  min-height: var(--seat-height); max-width: 100%; padding: 7px 6px; text-align: center;
+  font-size: 13px; line-height: 1.25; color: #f0eee6; background: #172b235c; border: 1px solid #6c8373a0; border-radius: 7px;
+}
+.coinche-lobby-seat[data-empty] { border: 1px dashed #9cad9d94; background: transparent; }
+.coinche-lobby-seat[data-empty]:not(:disabled):hover { background: #172b2360; border-color: #e3ebe2; cursor: pointer; }
+.coinche-lobby-seat[data-ready] { border-color: #a5c9a5; }
+.coinche-lobby-seat-position { color: #d1dbd0; font-size: 10px; }
+.club-lobby-seat-name { display: flex; justify-content: center; gap: 2px; max-width: 100%; min-width: 0; }
+.club-lobby-seat-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.club-lobby-seat-name small { flex: none; }
+.coinche-lobby-seat-presence { color: #c1cec4; font-size: 11px; }
+.coinche-lobby-seat[data-ready] .coinche-lobby-seat-presence { color: #cce8c9; }
+.coinche-lobby-waiting { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; color: var(--text-secondary); min-height: 34px; font-size: 12px; }
+
+@media (max-width: 850px) {
+  .coinche-app-page.club-multi-frame { padding: 30px calc(20px + var(--safe-right)) calc(30px + var(--safe-bottom)) calc(20px + var(--safe-left)); }
+  .club-lobby-grid { grid-template-columns: minmax(0, 1fr) 205px; gap: 18px; }
+  .coinche-lobby-felt { --seat-inset: 8px; --seat-width: min(105px, 42%); --seat-height: 67px; height: 365px; }
+  .club-multi-button, .club-multi-link, .club-multi-invite-actions .club-multi-button { min-height: 44px; }
+  .coinche-lobby-code-actions { margin-bottom: 6px; }
+  .club-lobby-heading { align-items: flex-start; }
+}
+@media (max-width: 620px) {
+  .coinche-app-page.club-multi-frame { padding: 24px calc(14px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(14px + var(--safe-left)); }
+  .coinche-app-page.coinche-lobby-shell { padding-top: max(8px, calc(24px - var(--safe-top))); }
+  .club-multi-frame h1 { font-size: 25px; }
+  .coinche-multiplayer-header { margin-bottom: 22px; gap: 8px; }
+  .coinche-multiplayer-header button { padding-inline: 10px; font-size: 12px; }
+  .coinche-multiplayer-choices, .club-lobby-grid { grid-template-columns: minmax(0, 1fr); }
+  .coinche-multiplayer-choices > section, .coinche-multiplayer-choices > section + section { padding: 20px 0; border-left: 0; }
+  .coinche-multiplayer-choices > section + section { border-top: 1px solid var(--border); }
+  .club-multi-inviter-initial { display: none; }
+  .club-multi-invitations li, .club-multi-invite-actions { gap: 8px; }
+  .club-multi-invite-actions button { padding-inline: 8px; }
+  .club-lobby-heading { margin-top: max(4px, calc(8px - var(--safe-top))); margin-bottom: max(10px, calc(22px - var(--safe-top))); gap: 8px; }
+  .club-lobby-code { font-size: 16px; }
+  .coinche-lobby-felt { --seat-width: min(100px, 42%); --seat-height: 64px; height: 290px; }
+  .coinche-lobby-seat { font-size: 12px; }
+  .club-lobby-grid { gap: 18px; }
+  .club-lobby-teams { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+  .club-lobby-teams > div + div { padding-left: 12px; }
+  .coinche-lobby-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coinche-lobby-actions > button { padding-inline: 8px; white-space: normal; }
+  .club-lobby-readiness { min-height: 0; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .coinche-app-page.club-multi-frame { padding-top: 10px; }
+  .coinche-multiplayer-header, .club-lobby-heading { margin-top: 0; margin-bottom: 12px; }
+  .club-multi-frame h1 { font-size: 22px; }
+  .coinche-lobby-header { display: flex; gap: 14px; align-items: flex-start; }
+  .club-lobby-back { flex: none; }
+  .club-lobby-heading { flex: 1; }
+  .coinche-lobby-felt { --seat-height: 48px; --seat-inset: 8px; height: clamp(174px, calc(100dvh - 132px - var(--safe-bottom)), 290px); }
+  .coinche-lobby-seat { padding-block: 3px; gap: 2px; }
+  .club-lobby-teams > div { padding-block: 5px; }
+  .club-lobby-sidebar > h2, .club-lobby-teams { margin-bottom: 8px; }
+  .coinche-lobby-waiting { margin-top: 4px; }
+}
+@media (max-width: 620px) and (max-height: 500px) and (orientation: landscape) {
+  .coinche-multiplayer-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .coinche-multiplayer-choices > section { padding-inline: 0 14px; }
+  .coinche-multiplayer-choices > section + section { padding-inline: 14px 0; border-top: 0; border-left: 1px solid var(--border); }
+}
 @media (max-width: 700px) { .club-home-grid { grid-template-columns: 1fr; gap: 32px; } .club-home-heading h1 { font-size: 26px; } .club-home-mode { padding: 18px 0; } }
 @media (orientation: landscape) and (max-height: 500px) { .club-home-grid { grid-template-columns: 1.3fr 1fr; gap: 24px; } .coinche-home-page { padding-top: 0; } .club-home-mode { padding: 8px 0; } .club-home-mode:first-of-type { flex-direction: row; align-items: center; padding-top: 8px; } .club-home-mode:first-of-type h3 { font-size: 19px; } }
 

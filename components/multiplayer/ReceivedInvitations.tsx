@@ -1,4 +1,3 @@
-import { AppSurface, appPrimaryActionClass, appSecondaryActionClass } from "@/components/ui/AppShell";
 import type { GameInvitationsSnapshot } from "@/lib/socialApi";
 
 type Props = {
@@ -20,36 +19,39 @@ export function ReceivedInvitations({
   ) ?? [];
 
   return (
-    <AppSurface>
-      <h2 className="text-xl font-black text-[var(--text-primary)]">Invitations</h2>
+    <section className="club-multi-invitations" aria-labelledby="multiplayer-invitations">
+      <header><h2 id="multiplayer-invitations">Invitations</h2>
+        {invitations && !error ? <p>{received.length} invitation{received.length > 1 ? "s" : ""}</p> : null}
+      </header>
       {message ? <p aria-live="polite" className="mt-3 text-sm text-[var(--text-secondary)]">{message}</p> : null}
       {error ? (
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[var(--text-secondary)]" role="alert">
           <span>{error}</span>
-          <button className={appSecondaryActionClass} onClick={onRetry} type="button">Réessayer</button>
+          <button className="club-multi-button" onClick={onRetry} type="button">Réessayer</button>
         </div>
       ) : !invitations ? (
         <p className="mt-4 text-sm text-[var(--text-secondary)]" role="status">Chargement des invitations…</p>
       ) : received.length === 0 ? (
         <p className="mt-4 text-sm text-[var(--text-secondary)]">Aucune invitation en attente.</p>
       ) : (
-        <ul className="mt-4 space-y-2">
+        <ul>
           {received.map((invitation) => (
-            <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-strong)] p-3" key={invitation.id}>
-              <div className="min-w-0">
-                <p className="truncate font-bold text-[var(--text-primary)]">{invitation.otherUsername}</p>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">Table {invitation.roomCode}</p>
+            <li key={invitation.id}>
+              <span className="club-multi-inviter-initial" aria-hidden="true">{Array.from(invitation.otherUsername.trim())[0]?.toLocaleUpperCase("fr-FR")}</span>
+              <div className="club-multi-inviter">
+                <strong>{invitation.otherUsername}</strong>
+                <small>Table {invitation.roomCode}</small>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button className={appPrimaryActionClass} disabled={pendingInvitation !== null} onClick={() => onJoin(invitation.id)} type="button">
+              <div className="club-multi-invite-actions">
+                <button className="club-multi-button" disabled={pendingInvitation !== null} onClick={() => onDecline(invitation.id)} type="button">Refuser</button>
+                <button className="club-multi-button club-multi-primary" disabled={pendingInvitation !== null} onClick={() => onJoin(invitation.id)} type="button">
                   {pendingInvitation === invitation.id ? "Vérification…" : "Rejoindre"}
                 </button>
-                <button className={appSecondaryActionClass} disabled={pendingInvitation !== null} onClick={() => onDecline(invitation.id)} type="button">Refuser</button>
               </div>
             </li>
           ))}
         </ul>
       )}
-    </AppSurface>
+    </section>
   );
 }

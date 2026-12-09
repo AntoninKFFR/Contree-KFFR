@@ -269,8 +269,9 @@ for (const players of [1, 4] as const) test(`@mobile @pwa-final-qa lobby ${playe
   await more.focus(); await page.keyboard.press("Enter");
   const menu = page.getByRole("dialog", { name: "Actions de la table" });
   await qa.control(menu.getByRole("button", { name: "Fermer Actions de la table" }), safe);
-  for (const label of ["Préférences", "Règles", "Rafraîchir", "Transférer l'hôte"]) await expectMinTouchTarget(menu.getByRole("button", { name: label, exact: true }));
+  for (const label of ["Rafraîchir", "Transférer l'hôte"]) await expectMinTouchTarget(menu.getByRole("button", { name: label, exact: true }));
   await page.keyboard.press("Escape"); await expect(more).toBeFocused();
+  for (const label of ["Préférences", "Règles"]) await expectMinTouchTarget(page.locator(".club-lobby-secondary").getByRole("button", { name: label, exact: true }));
   await qa.checkpoint(`lobby-${players}`);
 });
 

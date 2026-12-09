@@ -2,7 +2,7 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FinishedRoomCard } from "@/components/multiplayer/FinishedRoomCard";
-import { canInviteFriendsFromRoom, LobbyHeader, LobbyRulesDialog, LobbyTable, WaitingArea } from "@/components/multiplayer/RoomLobby";
+import { canInviteFriendsFromRoom, LobbyHeader, LobbyRulesDialog, LobbySidebar, LobbyTable, WaitingArea } from "@/components/multiplayer/RoomLobby";
 import { CONTREE_KFFR_RULESET } from "@/engine/rulesets/presets";
 import { rulesetToCustomInput } from "@/engine/rulesets/custom";
 import type { MultiplayerRoomView, RoomPlayerView } from "@/lib/roomTypes";
@@ -19,14 +19,14 @@ const players: RoomPlayerView[] = [0, 1, 2, 3].map((seat) => ({
   is_ranked: false, rating: null, rank: null,
 }));
 
-function header(isHost: boolean) {
-  return renderToStaticMarkup(React.createElement(LobbyHeader, {
-    canInviteFriends: true, canStartGame: true, canTransferHost: true, code: "BTFTHZ", currentSeat: players[0],
-    isHost, isStartingGame: false, isUpdatingReady: false,
+function sidebar(isHost: boolean) {
+  return renderToStaticMarkup(React.createElement(LobbySidebar, {
+    canInviteFriends: true, canStartGame: true, canTransferHost: true, currentSeat: players[0],
+    isHost, isJoiningSeat: false, isStartingGame: false, isUpdatingReady: false, players, profileUsername: "Koyora", firstFreeSeat: 1,
+    onJoinSeat: () => undefined,
     onInviteFriends: () => undefined, onOpenPreferences: () => undefined, onOpenRules: () => undefined,
     onReady: () => undefined, onRefresh: () => undefined,
     onStartGame: () => undefined, onTransferHost: () => undefined,
-    scoringMode: "ffb", status: "lobby", targetScore: 1000,
   }));
 }
 
@@ -41,7 +41,7 @@ describe("compact multiplayer lobby and finish", () => {
     if (count > 2) expect(markup).toContain("Bot temporaire · Prêt");
     expect((markup.match(/title="Place .*? libre"/g) ?? []).length).toBe(4 - count);
   });
-  it("shows an emblem for a ranked human, Placement for an unranked human and no bot rating", () => {
+  it("retains rank information without a decorative emblem", () => {
     const seats: RoomPlayerView[] = [
       { ...players[0], is_ranked: true, rating: 1450, rank: "Sait jouer II" },
       { ...players[1], kind: "human", display_name: "Placement", is_connected: true },
@@ -51,21 +51,23 @@ describe("compact multiplayer lobby and finish", () => {
     const html = renderToStaticMarkup(React.createElement(LobbyTable, {
       canJoinSeat: false, currentSeatIndex: 0, onJoinSeat: () => undefined, players: seats,
     }));
-    expect(html).toContain('data-rank-family="sait-jouer"');
-    expect(html).toContain("Sait jouer II");
+    expect(html).not.toContain('data-rank-family="sait-jouer"');
+    expect(html).toContain('class="sr-only">Sait jouer II');
     expect(html).toContain("Placement");
     expect(html).not.toContain("advanced_rules_v4");
   });
-  it("places Rules beside Preferences for host and non-host without a permanent rules summary", () => {
-    const host = header(true);
-    expect(host).toContain("BTFTHZ");
-    expect(host).toContain("1000 pts");
-    expect(host.indexOf("Préférences")).toBeLessThan(host.indexOf("Règles"));
-    expect(host.indexOf("Règles")).toBeLessThan(host.indexOf("Rafraîchir"));
+  it("puts the code and rules summary in the heading, and the controls beside the teams", () => {
+    const heading = renderToStaticMarkup(React.createElement(LobbyHeader, { code: "BTFTHZ", ruleset: CONTREE_KFFR_RULESET }));
+    const host = sidebar(true);
+    expect(heading).toContain("Table privée");
+    expect(heading).toContain("BTFTHZ");
+    expect(heading).toContain("Contrée classique");
+    expect(heading).not.toContain("Lancer la partie");
+    expect(host.indexOf("Règles")).toBeLessThan(host.indexOf("Préférences"));
     expect(host).toContain("Lancer la partie");
     expect(host).toContain("Inviter des amis");
     expect(host).not.toContain("Règles de la table");
-    const guest = header(false);
+    const guest = sidebar(false);
     expect(guest).toContain(">Règles</button>");
     expect(guest).not.toContain("Transférer l");
   });
@@ -82,9 +84,8 @@ describe("compact multiplayer lobby and finish", () => {
     const markup = renderToStaticMarkup(React.createElement(LobbyTable, {
       canJoinSeat: true, currentSeatIndex: 0, onJoinSeat: () => undefined, players,
     }));
-    expect(markup).toContain("coinche-lobby-table flex min-h-0 flex-1 flex-col");
-    expect(markup).toContain("coinche-lobby-felt relative min-h-0 flex-1");
-    expect(markup).not.toContain("min-h-[360px]");
+    expect(markup).toContain('class="coinche-lobby-table coinche-lobby-felt"');
+    expect(markup.match(/data-empty="true"/g)).toHaveLength(3);
     for (const position of ["Bas", "Droite", "Haut", "Gauche"]) expect(markup).toContain(`Place ${position}`);
   });
 
@@ -105,13 +106,11 @@ describe("compact multiplayer lobby and finish", () => {
 
   it("keeps the waiting bar on one compact row", () => {
     const markup = renderToStaticMarkup(React.createElement(WaitingArea, {
-      currentSeat: players[0], displayName: "Koyora", firstFreeSeat: 1,
-      hasFreeSeat: true, isJoiningSeat: false, isLeavingSeat: false,
-      profileUsername: "Koyora", onJoinSeat: () => undefined, onLeaveSeat: () => undefined,
+      currentSeat: players[0], players, isLeavingSeat: false,
+      profileUsername: "Koyora", onLeaveSeat: () => undefined,
     }));
-    expect(markup).toContain("shrink-0");
-    expect(markup).toContain("En attente");
-    expect(markup).toContain("Koyora (toi)");
+    expect(markup).toContain("<footer");
+    expect(markup).toContain("1/4 joueurs · 0 prêt");
     expect(markup).toContain("Quitter la place");
     expect(markup).not.toContain("Tu es assis.");
   });
