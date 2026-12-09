@@ -51,7 +51,7 @@ test("Solo actual Expo UI settings persist, affect the scene and remain accessib
   await reveal(page, page.getByText("Contraste renforcé", { exact: true })); await page.getByText("Contraste renforcé", { exact: true }).click(); await reveal(page, page.getByTestId("Taille du texte")); await selectChoice(page, "Taille du texte", "Grande");
   await reveal(page, page.getByRole("button", { includeHidden: true, name: "Affichage", exact: true })); await page.getByRole("button", { name: "Affichage", exact: true }).click(); await reveal(page, page.getByTestId("Tapis de jeu")); await selectChoice(page, "Tapis de jeu", "Bleu nuit");
   await reveal(page, page.getByRole("button", { includeHidden: true, name: "Fermer", exact: true })); await page.getByRole("button", { name: "Fermer", exact: true }).click();
-  await expect(page.getByTestId("solo-card-table")).toHaveCSS("background-color", "rgb(23, 52, 90)"); await soloGeometry(page);
+  await expect(page.getByTestId("table-backdrop")).toHaveCSS("background-color", "rgb(23, 52, 90)"); await soloGeometry(page);
   expect(await posts(page)).toEqual([]);
 });
 test("Solo rules are draft-only until saved and sent with a voluntary new game", async ({ page }) => {
