@@ -55,12 +55,15 @@ if (phase === "before" || phase === "after") for (const width of [1440, 390]) fo
     }
 
     await installTrainingMobileFixture(page, { theme, unlocked: true, records: "multiple", friends: true });
-    for (const [id] of categories) {
-      await page.goto("/training#" + id);
-      await expect(page.getByRole("heading", { name: "Entraînement", exact: true })).toBeVisible();
-      await page.locator("#" + id).waitFor();
-      if (phase === "before") await page.locator("#" + id).evaluate(el => el.scrollIntoView());
-      else await page.evaluate(() => scrollTo(0, 0));
+    if (phase === "after") await page.goto("/training");
+    for (const [id, label] of categories) {
+      if (phase === "before") {
+        await page.goto("/training#" + id);
+        await page.locator("#" + id).evaluate(element => element.scrollIntoView());
+      } else {
+        await page.getByRole("button", { name: label, exact: true }).click();
+      }
+      await expect(page.locator("#" + id)).toBeVisible();
       await shot(id);
     }
     await page.goto("/training");

@@ -730,7 +730,7 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
   border-color: var(--accent); background: var(--accent-soft); font-weight: 600;
 }
 .club-training-category { scroll-margin-top: 12px; }
-.club-training-category[data-anchor] { min-height: calc(100dvh - 94px - var(--safe-top)); }
+.club-training-category[data-anchor] { min-height: calc(100dvh - var(--header-shell-height) + 32px); }
 .club-training-page :is(.club-multi-button, .club-multi-link) { min-height: 44px; }
 .club-training-category > article:first-child { border-top: 1px solid var(--border); }
 .club-training-row, .club-training-side-link {

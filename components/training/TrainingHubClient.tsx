@@ -66,7 +66,7 @@ export function TrainingHubClient() {
   const [progress, setProgress] = useState<TrainingProgress | null>(null);
   const [tab, setTab] = useState<Tab>("exercises");
   const [category, setCategory] = useState<TrainingCategory>("calculer");
-  const [directAnchor, setDirectAnchor] = useState(false);
+  const [anchorRequest, setAnchorRequest] = useState(0);
   const [selection, setSelection] = useState<Selection>(null);
   const [levelIndex, setLevelIndex] = useState(0);
   const [authEpoch, setAuthEpoch] = useState(0);
@@ -77,20 +77,13 @@ export function TrainingHubClient() {
 
   useEffect(() => setProgress(readTrainingProgress()), []);
   useEffect(() => {
-    // Next links on this route can update the fragment through history APIs.
-    let frame = 0;
     function openFragment(hash: string) {
       const match = trainingCategories.find(item => "#" + item.id === hash);
       if (!match) return;
-      setTab("exercises"); setSelection(null); setCategory(match.id); setDirectAnchor(true);
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => {
-          const anchor = document.getElementById(match.id);
-          const header = document.querySelector(".coinche-global-header");
-          if (anchor && header) window.scrollBy(0, anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 12);
-        });
-      });
+      setTab("exercises");
+      setSelection(null);
+      setCategory(match.id);
+      setAnchorRequest(request => request + 1);
     }
     const onHash = () => openFragment(location.hash);
     const onLink = (event: MouseEvent) => {
@@ -107,12 +100,39 @@ export function TrainingHubClient() {
     window.addEventListener("popstate", onHash);
     document.addEventListener("click", onLink, true);
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
       document.removeEventListener("click", onLink, true);
     };
   }, []);
+  useEffect(() => {
+    if (!anchorRequest || tab !== "exercises" || selection) return;
+    let active = true;
+    const align = () => {
+      if (!active || location.hash !== "#" + category) return;
+      const anchor = document.getElementById(category);
+      const header = document.querySelector(".coinche-global-header");
+      if (anchor && header) window.scrollTo({
+        top: window.scrollY + anchor.getBoundingClientRect().top - header.getBoundingClientRect().bottom - 12,
+        behavior: "instant",
+      });
+    };
+    // Align after React commits the selected category and after the browser
+    // restores its initial fragment position or swaps the downloaded font.
+    const frame = requestAnimationFrame(align);
+    const settle = window.setTimeout(align, 220);
+    void document.fonts.ready.then(align);
+    window.addEventListener("load", align, { once: true });
+    const cancelOnInput = () => { active = false; };
+    for (const event of ["pointerdown", "wheel", "keydown"]) window.addEventListener(event, cancelOnInput, { once: true, passive: true });
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+      window.removeEventListener("load", align);
+      for (const event of ["pointerdown", "wheel", "keydown"]) window.removeEventListener(event, cancelOnInput);
+    };
+  }, [anchorRequest, category, selection, tab]);
   useEffect(() => {
     if (!shouldFocus.current) return;
     shouldFocus.current = false;
@@ -197,9 +217,9 @@ export function TrainingHubClient() {
             <h2 id="training-skills-title" ref={heading} tabIndex={-1}>Choisir une compétence</h2>
             <p>Séries courtes, difficulté progressive.</p>
             <div className="club-training-categories" aria-label="Compétences d’entraînement" role="group">
-              {trainingCategories.map(item => <button className={button} key={item.id} type="button" aria-pressed={category === item.id} onClick={() => { setDirectAnchor(false); setCategory(item.id); }}>{item.label}</button>)}
+              {trainingCategories.map(item => <button className={button} key={item.id} type="button" aria-pressed={category === item.id} onClick={() => { setAnchorRequest(0); setCategory(item.id); }}>{item.label}</button>)}
             </div>
-            <section id={category} aria-label={trainingCategories.find(item => item.id === category)?.label} className="club-training-category" data-anchor={directAnchor || undefined}>
+            <section id={category} aria-label={trainingCategories.find(item => item.id === category)?.label} className="club-training-category" data-anchor={Boolean(anchorRequest) || undefined}>
               {trainingCatalogue.filter(exercise => exercise.category === category).map(exercise => {
                 const options = exerciseLevels(exercise, progress);
                 const unlocked = options.filter(item => item.unlocked);
