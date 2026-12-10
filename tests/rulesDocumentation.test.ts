@@ -10,8 +10,10 @@ vi.stubGlobal("React", React);
 describe("rules documentation", () => {
   const markup = renderToStaticMarkup(React.createElement(RulesPage));
 
+  const rulesMarkup = markup.slice(markup.indexOf('id="rules-panel-contree-kffr"'), markup.indexOf('id="rules-panel-conventions"'));
+
   it("documents the single preset and customizable variants without invented presets", () => {
-    expect(markup).toContain("Règles de la Contrée");
+    expect(markup).toContain("Règles et conventions");
     expect(markup).toContain("Contrée KFFR");
     expect(markup).toContain("Variantes disponibles");
     expect(markup).toContain("Personnalisée");
@@ -21,7 +23,7 @@ describe("rules documentation", () => {
   });
 
   it("covers the default rules and editor-facing option families", () => {
-    const visibleText = markup.replace(/<[^>]*>/g, " ");
+    const visibleText = rulesMarkup.replace(/<[^>]*>/g, " ");
     expect(kffrSections).toHaveLength(12);
     expect(variantSections).toHaveLength(7);
     for (const label of ["Enchères", "Contrer et surcontrer", "Belote / Rebelote", "Sans Atout", "Tout Atout", "Générale", "Tierce", "Cinquante", "Cent", "Carrés", "Jeu", "Réussite du contrat", "Calcul du score", "Score cible"]) {
