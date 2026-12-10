@@ -168,21 +168,21 @@ export function TrainingPuzzleClient({ level }: { level: TrickValueLevel }) {
     </AppPage>;
   }
 
-  return <AppPage width="wide" className="training-exercise">
+  return <AppPage width="wide" className="training-exercise club-trick-exercise">
     <AppSurface className="mx-auto w-full">
       <TrainingSessionHeader title="Valeur d’un pli" level={level} levelName={levelName} index={index + 1} total={TRICK_VALUE_SERIES_LENGTH} score={score} backLabel="Changer de niveau" />
-      <div className="training-exercise-body mt-4 grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)] md:gap-8">
+      <div className="training-exercise-body club-trick-body">
         <div className="min-w-0">
-          <TrickValueBoard exercise={exercise} />
-          {level === 1 ? <ValueGuide /> : null}
+          <TrickValueBoard exercise={exercise} felt />
         </div>
-        <div className="min-w-0 md:border-l md:border-[var(--border)] md:pl-8">
+        <div className="club-trick-answer">
           {level === 1 && feedback !== null ? <div aria-live="polite" className="training-feedback mx-auto max-w-xs rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-4 text-center">
           <p className={`font-black ${feedback ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>{feedback ? "Bonne réponse !" : "Mauvaise réponse"}</p>
           <p className="mt-1">Ce pli vaut <strong>{exercise.answer} points</strong>.</p>
           <button className={`${appPrimaryActionClass} mt-3 min-h-11 w-full`} onClick={next} type="button">{index === TRICK_VALUE_SERIES_LENGTH - 1 ? "Voir le résultat" : "Exercice suivant"}</button>
-          </div> : <NumberPad disabled={feedback !== null} onChange={setAnswer} onSubmit={submit} value={answer} />}
+          </div> : <NumberPad compact disabled={feedback !== null} onChange={setAnswer} onSubmit={submit} value={answer} />}
         </div>
+        {level === 1 ? <ValueGuide /> : null}
       </div>
     </AppSurface>
   </AppPage>;

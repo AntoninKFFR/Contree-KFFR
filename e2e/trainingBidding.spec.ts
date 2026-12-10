@@ -16,9 +16,11 @@ test("@smoke bidding hub, conventions, complete local series and correction", as
   const submissions: string[] = [];
   page.on("request", (request) => { if (request.url().includes("/api/training/series") && request.method() === "POST") submissions.push(request.url()); });
   await page.goto("/training");
-  await expect(page.getByRole("heading", { name: "Annoncer", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Annoncer", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Annoncer", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: "Faire son annonce" })).toBeVisible();
-  await page.locator("article").filter({ has: page.getByRole("heading", { name: "Faire son annonce" }) }).getByRole("link", { name: "Voir les conventions" }).click();
+  await page.getByRole("button", { name: "Choisir Faire son annonce" }).click();
+  await page.getByRole("link", { name: "Voir les conventions V4.1" }).click();
   await expect(page.getByRole("heading", { name: "Conventions d’annonces" })).toBeVisible();
   await expect(page.getByText("Ces conventions décrivent la doctrine utilisée par KFFR Contrée.", { exact: false })).toBeVisible();
   await expect(page.getByText("4+ atouts sans Valet ni 9 : 80 maximum.")).toBeVisible();

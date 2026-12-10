@@ -45,20 +45,21 @@ test("@smoke public training hub shows level 1 and locks level 2", async ({ page
   await trainingNav.getByRole("button", { name: /Entraînement/ }).click();
   await trainingNav.getByRole("link", { name: "Vue d’ensemble" }).click();
   await expect(page).toHaveURL(/\/training$/);
-  const trickCard = page.locator("article.training-mode-card").filter({ has: page.getByRole("heading", { name: "Valeur d’un pli" }) });
-  await expect(trickCard).toHaveCount(1);
-  await expect(trickCard.getByRole("link", { name: "Niveau 1 · Fondamentaux" })).toBeVisible();
-  await expect(trickCard.getByLabel("Niveau 2 verrouillé")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Fondamentaux" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Confirmé" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Choisir Valeur d’un pli" })).toHaveCount(1);
+  await page.getByRole("button", { name: /Défis/ }).click();
   await expect(page.getByRole("heading", { name: "Survie" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Blitz" })).toBeVisible();
-  await expect(page.getByText("Réussis 8/10 en Confirmé pour débloquer ce mode.")).toHaveCount(2);
-  await expect(page.getByRole("link", { name: "Jouer en Survie" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Jouer en Blitz" })).toHaveCount(0);
-  await expect(trickCard.getByText("Niveau 2 verrouillé · Réussis 8/10 au niveau précédent.")).toBeVisible();
-  await expect(trickCard.getByRole("link", { name: "Niveau 2 · Confirmé" })).toHaveCount(0);
-  await trickCard.getByRole("link", { name: "Jouer", exact: true }).click();
+  await expect(page.getByText("Réussis 8/10 en Confirmé pour débloquer ce mode.")).toBeVisible();
+  for (const mode of ["Survie", "Blitz"]) {
+    await expect(page.getByRole("button", { name: mode + " verrouillé" })).toBeDisabled();
+    await expect(page.getByRole("link", { name: "Jouer en " + mode })).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: /Tous les exercices/ }).click();
+  await page.getByRole("button", { name: "Choisir Valeur d’un pli" }).click();
+  await expect(page.getByRole("button", { name: /Fondamentaux/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /Confirmé.*Verrouillé/ })).toBeDisabled();
+  await expect(page.getByText("Réussis 8/10 au niveau précédent.")).toBeVisible();
+  await page.getByRole("link", { name: "Commencer la série" }).click();
   await expect(page).toHaveURL(/level=1/);
   await expect(page.getByText("Niveau 1 · Fondamentaux")).toBeVisible();
   await expect(page.getByLabel("Aide des valeurs des cartes")).toBeVisible();
@@ -88,13 +89,16 @@ test("@smoke completes ten level-1 exercises without an account on mobile", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/training");
   await expect(page.getByRole("heading", { name: "Entraînement", exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Classement entre amis" }).click();
   await expect(page.getByRole("heading", { name: "Classement entre amis" })).toBeVisible();
   await expect(page.getByText("Connecte-toi pour comparer tes records avec ceux de tes amis.")).toBeVisible();
-  await expect(page.getByRole("list", { name: "Classement entre amis" })).toHaveCount(0);
+  await expect(page.getByRole("table", { name: "Classement entre amis" })).toHaveCount(0);
   await page.getByRole("button", { name: "Ouvrir le menu" }).click();
   await expect(page.getByRole("navigation", { name: "Navigation mobile" }).getByRole("button", { name: "Entraînement", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Fermer le menu" }).click();
-  await page.locator("article.training-mode-card").filter({ has: page.getByRole("heading", { name: "Valeur d’un pli" }) }).getByRole("link", { name: "Jouer", exact: true }).click();
+  await page.getByRole("tab", { name: "Exercices" }).click();
+  await page.getByRole("button", { name: "Choisir Valeur d’un pli" }).click();
+  await page.getByRole("link", { name: "Commencer la série" }).click();
   for (let exercise = 1; exercise <= 10; exercise += 1) {
     await expect(page.getByLabel(`Exercice ${exercise} sur 10`)).toBeVisible();
     await expect(page.getByRole("list", { name: "Cartes du pli" }).locator("li")).toHaveCount(4);
@@ -127,16 +131,20 @@ test("@smoke unlocked players can choose either level explicitly", async ({ page
   await page.goto("/training");
   await page.evaluate((value) => localStorage.setItem("coinche:training-progress:v1", JSON.stringify(value)), unlockedProgress);
   await page.reload();
-  const trickCard = page.locator("article.training-mode-card").filter({ has: page.getByRole("heading", { name: "Valeur d’un pli" }) });
-  await expect(trickCard.getByRole("link", { name: "Niveau 1 · Fondamentaux" })).toBeVisible();
-  await expect(trickCard.getByRole("link", { name: "Niveau 2 · Confirmé" })).toBeVisible();
-  await expect(trickCard.getByRole("link", { name: "Jouer", exact: true })).toHaveAttribute("href", "/training/puzzle/trick-value?level=2");
-  await expect(trickCard.getByText("Niveau 1 · Record local : 8 / 10")).toBeVisible();
-  await trickCard.getByRole("link", { name: "Niveau 1 · Fondamentaux" }).click();
+  await page.getByRole("button", { name: "Choisir Valeur d’un pli" }).click();
+  await expect(page.getByRole("button", { name: /Fondamentaux.*Record local.*8 \/ 10/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /Confirmé/ })).toBeEnabled();
+  const launch = page.getByRole("link", { name: "Commencer la série" });
+  await expect(launch).toHaveAttribute("href", "/training/puzzle/trick-value?level=2");
+  await page.getByRole("button", { name: /Fondamentaux/ }).click();
+  await expect(launch).toHaveAttribute("href", "/training/puzzle/trick-value?level=1");
+  await launch.click();
   await expect(page).toHaveURL(/level=1/);
   await expect(page.getByText("Niveau 1 · Fondamentaux")).toBeVisible();
   await page.getByRole("link", { name: "Changer de niveau" }).click();
-  await page.locator("article.training-mode-card").filter({ has: page.getByRole("heading", { name: "Valeur d’un pli" }) }).getByRole("link", { name: "Niveau 2 · Confirmé" }).click();
+  await page.getByRole("button", { name: "Choisir Valeur d’un pli" }).click();
+  await page.getByRole("button", { name: /Confirmé/ }).click();
+  await launch.click();
   await expect(page).toHaveURL(/level=2/);
   await expect(page.getByText("Niveau 2 · Confirmé")).toBeVisible();
   await expect(page.getByLabel("Aide des valeurs des cartes")).toHaveCount(0);
@@ -255,6 +263,7 @@ test("@smoke challenges unlock together after Confirmé 8/10 and remain responsi
   const browserErrors = monitorBrowserErrors(page);
   await unlockChallenges(page);
   await page.reload();
+  await page.getByRole("button", { name: /Défis/ }).click();
   await expect(page.getByRole("link", { name: "Jouer en Survie" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Jouer en Blitz" })).toBeVisible();
   for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
@@ -304,7 +313,8 @@ test("@smoke Survie loses lives on wrong answer and timeout, then records a fini
   expect(stored.axes["trick-value"].challenges.survival).toEqual({ bestScore: 1, bestStreak: 0, completedRuns: 1 });
   expect(stored.axes["trick-value"].challenges.blitz.completedRuns).toBe(0);
   await page.getByRole("link", { name: "Retour entraînement" }).click();
-  await expect(page.getByText("Record : 1 pli")).toBeVisible();
+  await page.getByRole("button", { name: /Défis/ }).click();
+  await expect(page.getByText("Record local : 1 pli")).toBeVisible();
   browserErrors.assertClean();
 });
 

@@ -95,12 +95,14 @@ for (const [index, viewport] of MOBILE_VIEWPORTS.entries()) {
     await burger(page).click(); await navigation(page).getByRole("button", { name: "Entraînement", exact: true }).click();
     await navigation(page).getByRole("link", { name: "Calculer", exact: true }).click();
     await expect(page).toHaveURL(/\/training#calculer$/);
-    const heading = page.locator("#calculer h2");
+    const heading = page.locator("#calculer h3").first();
     await expect.poll(() => heading.evaluate(element => element.getBoundingClientRect().top
       - document.querySelector(".coinche-global-header")!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
     await expect.poll(() => heading.evaluate(element => element.getBoundingClientRect().top
       - document.querySelector(".coinche-global-header")!.getBoundingClientRect().bottom)).toBeLessThanOrEqual(56);
-    await qa.control(page.locator(".training-level-available").first(), safe, true);
+    await page.getByRole("button", { name: "Choisir Valeur d’un pli" }).click();
+    await qa.control(page.getByRole("button", { name: /Fondamentaux/ }), safe, true);
+    await page.getByRole("button", { name: /Tous les exercices/ }).click();
     await qa.checkpoint("training-anchor");
     if (viewport.width === 390) await captureQaSnapshot(page, info, "training", "hub");
 
@@ -173,9 +175,9 @@ test("@mobile @pwa-final-qa drawer focus, safe edges, body lock and four Trainin
     await qa.control(navigation(page).getByRole("link", { name: label, exact: true }), safe, true);
     await navigation(page).getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/training#${id}$`));
-    await expect.poll(() => page.locator(`#${id} h2`).evaluate(element => element.getBoundingClientRect().top
+    await expect.poll(() => page.locator(`#${id} h3`).first().evaluate(element => element.getBoundingClientRect().top
       - document.querySelector(".coinche-global-header")!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
-    await expect.poll(() => page.locator(`#${id} h2`).evaluate(element => element.getBoundingClientRect().top
+    await expect.poll(() => page.locator(`#${id} h3`).first().evaluate(element => element.getBoundingClientRect().top
       - document.querySelector(".coinche-global-header")!.getBoundingClientRect().bottom)).toBeLessThanOrEqual(56);
     await qa.checkpoint(`training-${id}`);
   }

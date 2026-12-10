@@ -54,9 +54,9 @@ export function TrainingSessionHeader({ title, level, levelName, index, total, s
 }) {
   return <header className="training-session-header">
     <Link href={backHref} className="coinche-ui-link training-back-link">← {backLabel}</Link>
-    <div className="training-session-title"><div><span className="training-kicker">{heading ? title : "Entraînement"}</span><h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{heading ?? title}</h1><p>{level ? `Niveau ${level}${levelName ? ` · ${levelName}` : ""}` : levelName}</p></div>
+    <div className="training-session-title"><div>{heading ? <span className="training-kicker">{title}</span> : null}<h1 ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{heading ?? title}</h1><p>{level ? `Niveau ${level}${levelName ? ` · ${levelName}` : ""}` : levelName}</p></div>
       {score !== undefined ? <p className="training-score">Score <strong>{score}</strong></p> : null}</div>
-    <div className="training-progress-copy"><span aria-label={`Exercice ${index} sur ${total}`}>Exercice {index} / {total}</span><span>{Math.round((index / total) * 100)} %</span></div>
+    <div className="training-progress-copy"><span aria-label={`Exercice ${index} sur ${total}`}>Exercice {index} / {total}</span></div>
     <div className="training-progress-track" role="progressbar" aria-label="Progression de la série" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index}><span style={{ width: `${index / total * 100}%` }} /></div>
   </header>;
 }

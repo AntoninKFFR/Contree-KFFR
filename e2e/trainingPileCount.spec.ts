@@ -15,16 +15,18 @@ test("@smoke training hub lists the pile-count modes with normal locked", async 
   const browserErrors = monitorBrowserErrors(page);
   await page.goto("/training");
   await expect(page.getByRole("heading", { name: "Compter son tas" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Compter son tas en mode Débutant" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Compter son tas en mode Libre" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Compter son tas en mode Manuel" })).toBeVisible();
+  await page.getByRole("button", { name: "Choisir Compter son tas" }).click();
+  for (const [label, mode] of [["Débutant", "beginner"], ["Libre", "free"], ["Manuel", "manual"]]) {
+    await page.getByRole("button", { name: new RegExp(label) }).click();
+    await expect(page.getByRole("link", { name: "Commencer", exact: true })).toHaveAttribute("href", "/training/puzzle/pile-count?mode=" + mode);
+  }
   await expect(page.getByText("Record à établir (10/10)")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Compter son tas en mode Normal" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Normal.*Verrouillé/ })).toBeDisabled();
   await expect(page.getByText("Réussis 8/10 en Débutant pour débloquer ce mode.")).toBeVisible();
-  // Trick value has one exercise card with the current level as its CTA.
-  const trickCard = page.locator("article.training-mode-card").filter({ has: page.getByRole("heading", { name: "Valeur d’un pli" }) });
-  await expect(trickCard).toHaveCount(1);
-  await expect(trickCard.getByRole("link", { name: "Jouer", exact: true })).toHaveAttribute("href", "/training/puzzle/trick-value?level=1");
+  await page.getByRole("button", { name: /Tous les exercices/ }).click();
+  await expect(page.getByRole("heading", { name: "Valeur d’un pli" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Choisir Valeur d’un pli" }).click();
+  await expect(page.getByRole("link", { name: "Commencer la série" })).toHaveAttribute("href", "/training/puzzle/trick-value?level=1");
   browserErrors.assertClean();
 });
 
@@ -56,7 +58,9 @@ test("@smoke pile-count free mode plays a full series at the chosen speed withou
   const series = seriesFor("free");
   await page.goto("/training");
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [SPEED_KEY, "300"]);
-  await page.getByRole("link", { name: "Compter son tas en mode Libre" }).click();
+  await page.getByRole("button", { name: "Choisir Compter son tas" }).click();
+  await page.getByRole("button", { name: /Libre/ }).click();
+  await page.getByRole("link", { name: "Commencer", exact: true }).click();
   await expect(page.getByText("Vitesse : 0,3 s par carte")).toBeVisible();
   for (const [index, exercise] of series.entries()) {
     await expect(page.getByLabel(`Tas ${index + 1} sur 10`)).toBeVisible();
@@ -126,7 +130,9 @@ test("@smoke pile-count manual mode: arrows and keyboard, timed piles and a 10/1
   await page.setViewportSize({ width: 390, height: 844 });
   const series = seriesFor("manual");
   await page.goto("/training");
-  await page.getByRole("link", { name: "Compter son tas en mode Manuel" }).click();
+  await page.getByRole("button", { name: "Choisir Compter son tas" }).click();
+  await page.getByRole("button", { name: /Manuel/ }).click();
+  await page.getByRole("link", { name: "Commencer", exact: true }).click();
   for (const [index, exercise] of series.entries()) {
     await expect(page.getByLabel(`Tas ${index + 1} sur 10`)).toBeVisible();
     await page.getByRole("button", { name: "Commencer à compter" }).click();
@@ -178,7 +184,8 @@ test("@smoke pile-count manual mode: arrows and keyboard, timed piles and a 10/1
     await expectNoPageHorizontalOverflow(page);
   }
   await page.getByRole("link", { name: "Retour à l’entraînement" }).click();
-  await expect(page.getByText(/^Record : /)).toBeVisible();
+  await page.getByRole("tab", { name: "Mes records" }).click();
+  await expect(page.getByRole("row", { name: /Compter son tas.*Manuel.*\d.*Local/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   browserErrors.assertClean();
 });
@@ -191,7 +198,9 @@ test("@smoke pile-count normal unlocks after beginner, and bad routes are handle
   const progress = recordPileCountSeries(emptyTrainingProgress(), "beginner", 8);
   await page.evaluate(([key, value]) => localStorage.setItem(key, value), [PROGRESS_KEY, JSON.stringify(progress)]);
   await page.goto("/training");
-  await page.getByRole("link", { name: "Compter son tas en mode Normal" }).click();
+  await page.getByRole("button", { name: "Choisir Compter son tas" }).click();
+  await page.getByRole("button", { name: /Normal/ }).click();
+  await page.getByRole("link", { name: "Commencer", exact: true }).click();
   const [first] = seriesFor("normal", progress);
   await expect(page.getByText(`soit ${first.cards.length} cartes.`)).toBeVisible();
   await expect(page.getByText("Mode Normal")).toBeVisible();

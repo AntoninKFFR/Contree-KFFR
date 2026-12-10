@@ -55,7 +55,7 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
 .coinche-dialog, .coinche-round-completion { border-radius: 7px; backdrop-filter: none; }
 .coinche-dialog-backdrop, .coinche-round-overlay { backdrop-filter: none; }
 .coinche-table-control { border-radius: 6px; border-color: #718a7877; background: #172b23e8; color: #f0eee6; box-shadow: none; }
-.coinche-game-table, .coinche-lobby-felt {
+.coinche-game-table, .coinche-lobby-felt, .club-training-stage {
   background-color: #244636;
   background-image: radial-gradient(circle at 50% 46%, rgba(255,255,255,.04), transparent 44%), radial-gradient(circle at 20% 16%, rgba(255,255,255,.02), transparent 18%), radial-gradient(circle at 80% 76%, rgba(255,255,255,.016), transparent 22%), linear-gradient(180deg, rgba(255,255,255,.012), rgba(0,0,0,.022)), repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,255,255,.02) 2px 3px, transparent 3px 5px), repeating-linear-gradient(90deg, transparent 0 3px, rgba(0,0,0,.038) 3px 4px, transparent 4px 6px), linear-gradient(160deg, #244636, #172d22);
   box-shadow: none;
@@ -713,3 +713,118 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
 .training-page .training-section-heading h2 { font-size: 24px; }
 .training-page .training-level { border-radius: 6px; font-weight: 600; }
 .training-result, .training-auction, .training-auction-bid, .training-player-card, .training-wait { border-radius: 7px; box-shadow: none; }
+
+/* Training catalogue and standalone exercise presentation */
+.club-training-page { max-width: 1000px; gap: 0; }
+.club-training-page .coinche-page-header { margin-bottom: 5px; border-bottom: 0; }
+.club-training-page .club-social-tabs { gap: 24px; margin-bottom: 28px; }
+.club-training-page :is(h2, .club-training-config h2) { font-size: 20px; letter-spacing: -.4px; font-weight: 600; }
+.club-training-page h3 { font-size: 15px; font-weight: 600; }
+.club-training-page :is(p, small) { color: var(--text-secondary); }
+.club-training-page h2 + p { margin-top: 5px; }
+.club-training-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(230px, 1fr); align-items: start; gap: clamp(24px, 4vw, 54px); }
+.club-training-categories, .club-training-levels, .club-training-actions, .club-training-filters {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-block: 14px 9px;
+}
+.club-training-page :is(.club-training-categories, .club-training-levels) button[aria-pressed="true"] {
+  border-color: var(--accent); background: var(--accent-soft); font-weight: 600;
+}
+.club-training-category { scroll-margin-top: 12px; }
+.club-training-category[data-anchor] { min-height: calc(100dvh - 94px - var(--safe-top)); }
+.club-training-page :is(.club-multi-button, .club-multi-link) { min-height: 44px; }
+.club-training-category > article:first-child { border-top: 1px solid var(--border); }
+.club-training-row, .club-training-side-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-width: 0; padding-block: 14px; border-bottom: 1px solid var(--border);
+}
+.club-training-row > div { min-width: 0; }
+.club-training-row p, .club-training-aside p { margin-top: 4px; font-size: 13px; overflow-wrap: anywhere; }
+.club-training-row-actions { display: flex; flex: 0 0 auto; max-width: 48%; align-items: center; gap: 10px; }
+.club-training-row-actions > small { min-width: 0; overflow-wrap: anywhere; text-align: end; font-size: 12px; }
+.club-training-aside section { padding-block: 13px 15px; border-top: 1px solid var(--border); }
+.club-training-aside section:first-child { padding-top: 0; border-top: none; }
+.club-training-aside .club-multi-primary { margin-top: 9px; }
+.club-training-aside .club-training-side-link { gap: 8px; padding-block: 1px; border-bottom: 0; }
+.club-training-side-link a, .club-training-side-link button { flex: none; font-size: 13px; }
+.club-training-config { width: 100%; max-width: 760px; margin-inline: auto; min-width: 0; }
+.club-training-config > .club-multi-link:first-child { margin-bottom: 10px; }
+.club-training-difficulty { padding-top: 13px; border-top: 1px solid var(--border); margin-top: 16px; }
+.club-training-levels .club-multi-button { display: grid; gap: 1px; justify-items: start; max-width: 100%; text-align: start; white-space: normal; }
+.club-training-levels small { font-size: 11px; }
+.club-training-note { margin-block: 10px; font-size: 12px; }
+.club-training-actions { gap: 12px; }
+.club-training-table { margin-block: 14px; width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+.club-training-table :is(th, td) { padding: 9px 5px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; text-align: start; }
+.club-training-table thead th { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+.club-training-table :is(th, td):last-child { text-align: end; }
+.club-training-table[aria-label="Classement entre amis"] th:first-child { width: 2rem; }
+.club-training-table [data-viewer] { background: var(--accent-soft); box-shadow: inset 2px 0 var(--accent); }
+.club-training-table [data-viewer] th { color: var(--accent); }
+.club-training-filters { gap: 12px; }
+.club-training-filters label { display: grid; gap: 4px; min-width: 0; }
+.club-training-select { max-width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--app-bg); color: var(--text-primary); }
+.club-training-unlocks summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; border-top: 1px solid var(--border); }
+.club-training-unlocks summary::after { margin-left: auto; content: "+"; color: var(--text-secondary); }
+.club-training-unlocks[open] summary::after { content: "−"; }
+.club-training-setup-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(105px, 180px); align-items: end; gap: 3px 14px; padding-block: 8px; border-bottom: 1px solid var(--border); }
+.club-training-setup-row > p { grid-column: 1 / -1; margin: 0; }
+.club-training-duo-forms { display: grid; gap: 24px; grid-template-columns: 1fr 1fr; }
+.club-training-duo-forms > form + form { border-inline-start: 1px solid var(--border); padding-inline-start: 24px; }
+.training-exercise { max-width: 860px; gap: 12px; }
+.training-exercise > .coinche-app-surface { border: 0; border-radius: 0; background: transparent; padding: 0; }
+.training-exercise .training-session-header { gap: 2px; }
+.training-exercise .training-progress-copy, .training-exercise .training-session-title p { line-height: 1.2; }
+.training-exercise .training-session-title h1 { font-size: clamp(21px, 3vw, 26px); font-weight: 600; }
+.training-exercise .training-back-link { display: inline-flex; align-items: center; min-height: 44px; }
+.training-exercise .training-progress-track { height: 5px; border-radius: 3px; }
+.training-exercise .training-feedback { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; padding: 10px 0 0; }
+.training-exercise :is(.coinche-action, .training-number-pad button, input) { border-radius: 5px; }
+.club-training-stage { padding: 13px; border-radius: 6px; color: #f4f2eb; }
+.club-trick-board { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.club-trick-board .club-training-stage { order: -2; width: 100%; min-height: 176px; margin: 0; align-items: center; grid-template-columns: repeat(4, minmax(0, 65px)); justify-content: center; }
+.club-trick-board > [aria-label^="Atout"], .club-trick-board > [aria-label]:not(ol) { order: -1; margin-top: 2px; }
+.club-trick-board > div > span[aria-hidden] { width: 27px; height: 27px; font-size: 20px; border: 0; box-shadow: none; border-radius: 4px; }
+.club-trick-board .club-training-stage li > p { color: #f4f2eb; }
+.club-trick-board > p { font-size: 19px; font-weight: 550; }
+.club-trick-body { display: grid; gap: 12px; margin-top: 12px; }
+.club-trick-answer { min-width: 0; }
+.club-trick-answer .training-number-pad { max-width: 420px; }
+.club-trick-answer .training-number-pad > [aria-label="Pavé numérique"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.club-trick-exercise .training-value-guide { width: 100%; max-width: none; margin: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; }
+.club-memory-stage { padding: 12px; }
+.club-memory-stage > .grid:first-child { margin-top: 0; }
+.club-memory-stage .grid > .rounded-xl, .club-training-auction-stage .rounded-xl { border-color: #9eb4a263; }
+.club-training-auction-stage .text-\[var\(--text-secondary\)\] { color: inherit; }
+.club-training-auction-stage .training-auction { padding: 0; border: 0; background: transparent; }
+.club-training-auction-stage .training-auction-bid { color: var(--text-primary); background: var(--surface); }
+.club-pile-stage { min-height: 115px; display: grid; align-items: center; }
+.training-solo-result.training-solo-result { max-width: 540px; padding: 18px 0; border: 0; border-radius: 0; background: transparent; }
+.training-solo-result .training-result-score { font-size: clamp(40px, 7vw, 52px); font-weight: 600; }
+.training-solo-result .training-result-actions { padding-top: 14px; border-top: 1px solid var(--border); }
+@media (max-width: 850px), (pointer: coarse) {
+  .club-training-page :is(.club-multi-button, .club-multi-link, .club-training-select) { min-height: 44px; }
+  .club-training-select { font-size: 16px; }
+  .club-training-grid { grid-template-columns: minmax(0, 1.45fr) minmax(195px, 1fr); }
+}
+@media (max-width: 620px) {
+  .club-training-page .club-social-tabs { gap: 13px; font-size: 12px; margin-bottom: 19px; }
+  .club-training-grid, .club-training-duo-forms { grid-template-columns: minmax(0, 1fr); }
+  .club-training-duo-forms > form + form { border-inline-start: 0; border-top: 1px solid var(--border); padding: 14px 0 0; }
+  .club-training-row { gap: 8px; padding-block: 10px; }
+  .club-training-row-actions { flex-direction: column; align-items: end; gap: 4px; }
+  .club-training-row-actions > small { font-size: 11px; white-space: normal; text-align: end; }
+  .club-training-categories .club-multi-button { padding-inline: 8px; font-size: 12px; }
+  .club-trick-board .club-training-stage { min-height: 132px; grid-template-columns: repeat(4, minmax(0, 53px)); }
+  .club-trick-answer .training-number-pad > [aria-label="Pavé numérique"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) and (min-height: 481px) {
+  .club-trick-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 12px 24px; }
+  .club-trick-body > div:first-child { grid-column: 1 / -1; }
+  .club-trick-exercise .training-value-guide { border-top: 0; border-inline-start: 1px solid var(--border); padding-block: 0; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .club-trick-body { grid-template-columns: minmax(0, 1.15fr) minmax(240px, 1fr); }
+  .club-trick-exercise .training-value-guide { grid-column: 1 / -1; }
+  .club-trick-board .club-training-stage { min-height: 100px; padding: 6px; grid-template-columns: repeat(4, minmax(0, 48px)); }
+  .club-trick-board .club-training-stage li > p { margin-bottom: 2px; font-size: 10px; }
+}

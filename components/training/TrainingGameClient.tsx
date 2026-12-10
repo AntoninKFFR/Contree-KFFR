@@ -128,19 +128,19 @@ export function TrainingGameClient() {
         <h1 className="mt-2 text-3xl font-black">Entraînement en partie</h1>
         <p className="mt-2 max-w-2xl text-[var(--text-secondary)]">Joue contre les trois bots officiels. La partie se met en pause pour une question, puis reprend sans changer le résultat.</p>
       </header>
-      <AppSurface className="mt-5">
+      <AppSurface variant="plain" className="club-training-config mt-5">
         <h2 className="text-xl font-black">Axes à travailler</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3">
           {configuration.axes.map((choice) => {
             const axis = trainingAxes.resolve(choice.id);
             const unlocked = progress ? Math.min(axis.inGame!.levelCount, levelUnlocked(progress, choice.id)) : 1;
-            return <div key={choice.id} className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-4">
+            return <div key={choice.id} className="club-training-setup-row">
               <label className="flex min-h-11 items-center gap-3 font-bold">
                 <input type="checkbox" checked={choice.enabled} onChange={(event) => updateConfiguration({ ...configuration,
                   axes: configuration.axes.map((item) => item.id === choice.id ? { ...item, enabled: event.target.checked } : item) })} />
                 {inGameAxisLabel(choice.id)}
               </label>
-              <label className="mt-2 block text-sm" htmlFor={`level-${choice.id}`}>Niveau</label>
+              <label className="sr-only" htmlFor={`level-${choice.id}`}>Niveau</label>
               <select id={`level-${choice.id}`} className="coinche-input mt-1 min-h-11 w-full rounded-lg border px-3"
                 value={Math.min(choice.level, unlocked)} onChange={(event) => updateConfiguration({ ...configuration,
                   axes: configuration.axes.map((item) => item.id === choice.id ? { ...item, level: Number(event.target.value) } : item) })}>

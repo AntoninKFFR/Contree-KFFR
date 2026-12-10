@@ -24,9 +24,9 @@ export function trainingMobileProgress(unlocked = false) {
   return progress;
 }
 
-export async function installTrainingMobileFixture(page: Page, { theme = "dark", unlocked = false, records = "guest" }:
-  { theme?: "dark" | "light"; unlocked?: boolean; records?: "guest" | "empty" | "multiple" | "error" } = {}) {
-  await installMobileNavigationFixture(page, { theme, authenticated: records !== "guest", notifications: false });
+export async function installTrainingMobileFixture(page: Page, { theme = "dark", unlocked = false, records = "guest", friends = false }:
+  { theme?: "dark" | "light"; unlocked?: boolean; records?: "guest" | "empty" | "multiple" | "error"; friends?: boolean } = {}) {
+  await installMobileNavigationFixture(page, { theme, authenticated: records !== "guest", notifications: false, ...(friends ? { username: "Antonin" } : {}) });
   const progress = trainingMobileProgress(unlocked);
   await page.addInitScript(({ key, progress }) => localStorage.setItem(key, JSON.stringify(progress)), { key: TRAINING_PROGRESS_KEY, progress });
   // UI captures include the existing offline-sync message; account writes are covered by DB E2E.
@@ -34,10 +34,12 @@ export async function installTrainingMobileFixture(page: Page, { theme = "dark",
   await page.route(fixtureSupabaseOrigin + "/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (!path.endsWith("/training_records") && !path.endsWith("/get_friends_training_leaderboard")) { await route.fallback(); return; }
+    const filter = route.request().method() === "POST" ? route.request().postDataJSON() : null;
     const data = records === "multiple" && path.endsWith("/training_records")
       ? [{ axis_id: "trick-value", level: 1, best_score: 9, best_duration_ms: 123400 }, { axis_id: "trick-value", level: 2, best_score: 10, best_duration_ms: 123400 },
         { axis_id: "played-cards", level: 4, best_score: 10, best_duration_ms: 123400 }]
-      : [];
+      : friends && path.endsWith("/get_friends_training_leaderboard") && filter?.p_axis_id === "trick-value" && filter.p_level === 1
+        ? [{ username: "Allan", best_score: 10, best_duration_ms: 41000 }, { username: "Antonin", best_score: 9, best_duration_ms: 51600 }] : [];
     await route.fulfill({ status: records === "error" && path.endsWith("/training_records") && route.request().method() !== "OPTIONS" ? 500 : 200, json: data, headers: {
       "Access-Control-Allow-Origin": route.request().headers().origin ?? "*",
       "Access-Control-Allow-Headers": route.request().headers()["access-control-request-headers"] ?? "authorization, apikey, x-client-info, content-type, prefer, x-supabase-api-version",

@@ -235,7 +235,7 @@ export function TrainingChallengeClient({ mode }: { mode: TrickValueChallengeMod
       </header>
       <div className="training-exercise-body mt-4 grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.8fr)] md:gap-8">
         <div className="min-w-0">
-          <TrickValueBoard exercise={exercise} />
+          <TrickValueBoard exercise={exercise} felt />
         </div>
         <div className="min-w-0 md:border-l md:border-[var(--border)] md:pl-8">
           <div className="mx-auto max-w-xs">
