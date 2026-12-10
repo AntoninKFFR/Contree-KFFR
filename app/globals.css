@@ -1239,10 +1239,6 @@ summary:focus-visible {
 .coinche-bidding-panel fieldset { min-width: 0; }
 .coinche-bidding-suits, .coinche-bidding-special-modes { display: contents; }
 
-.coinche-round-completion.coinche-round-completion--success {
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important;
-}
-.coinche-round-success-label { color: var(--accent); }
 
 :root[data-theme="light"] .coinche-primary-action:disabled,
 :root[data-theme="light"] .coinche-secondary-action:disabled {
@@ -1482,25 +1478,17 @@ summary:focus-visible {
 
 :root[data-theme="light"] .coinche-human-hand [class*="text-white/"] { color: var(--text-secondary) !important; }
 
-.coinche-rules-summary,
-.coinche-round-completion {
+.coinche-rules-summary {
   border-color: var(--border) !important;
   background: color-mix(in srgb, var(--surface) 96%, transparent) !important;
   color: var(--text-primary) !important;
 }
 
-:root[data-theme="light"] .coinche-round-completion .text-\[\#f3ead2\] { color: var(--text-primary) !important; }
-:root[data-theme="light"] .coinche-rules-summary [class*="text-white/"],
-:root[data-theme="light"] .coinche-round-completion [class*="text-white/"] { color: var(--text-secondary) !important; }
-:root[data-theme="light"] .coinche-rules-summary [class*="border-white"],
-:root[data-theme="light"] .coinche-round-completion [class*="border-white"] { border-color: var(--border) !important; }
-:root[data-theme="light"] .coinche-rules-summary [class*="bg-white/"],
-:root[data-theme="light"] .coinche-round-completion [class*="bg-white/"],
-:root[data-theme="light"] .coinche-round-completion [class*="bg-black/"] { background: var(--surface-muted) !important; }
+:root[data-theme="light"] .coinche-rules-summary [class*="text-white/"] { color: var(--text-secondary) !important; }
+:root[data-theme="light"] .coinche-rules-summary [class*="border-white"] { border-color: var(--border) !important; }
+:root[data-theme="light"] .coinche-rules-summary [class*="bg-white/"] { background: var(--surface-muted) !important; }
 
 :root[data-theme="light"] .coinche-score-hud,
-:root[data-theme="light"] .coinche-game-table .coinche-table-hud,
-:root[data-theme="light"] .coinche-game-table .coinche-player-panel,
 :root[data-theme="light"] .coinche-game-table .coinche-human-hand {
   border-color: rgb(255 255 255 / 16%) !important;
   background: rgb(7 36 25 / 88%) !important;
@@ -1839,7 +1827,7 @@ summary:focus-visible {
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-exit { display: flex; pointer-events: auto; position: fixed; top: calc(var(--header-shell-height) + 8px); left: calc(var(--safe-left) + 8px); }
 }
 @media (max-width: 1119px) and (max-height: 500px) and (orientation: landscape) {
-  .coinche-app-chrome[data-game-chrome="compact-game"] { --header-height: 0px; background: linear-gradient(120deg, #403124, #251c16); }
+  .coinche-app-chrome[data-game-chrome="compact-game"] { --header-height: 0px; background: var(--app-bg); }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-global-header {
     position: fixed; inset: 0 0 auto; height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; pointer-events: none;
   }
@@ -1849,24 +1837,19 @@ summary:focus-visible {
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-navigation-burger,
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-secondary-control { display: none; }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-audio { display: block; }
-  .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-burger { display: flex; position: fixed; top: calc(var(--safe-top) + 4px); right: calc(var(--safe-right) + 4px); background: #10251bed; color: #f3ead2; border: 1px solid rgb(234 216 166 / 25%); border-radius: 14px; }
+  .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-burger { display: flex; position: fixed; top: calc(var(--safe-top) + 4px); right: calc(var(--safe-right) + 4px); }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-header-controls {
     position: fixed; top: calc(var(--safe-top) + 4px); right: calc(var(--safe-right) + 4px); gap: 4px; pointer-events: auto;
   }
-  .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-header-controls > .relative > button,
-  .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-header-controls > button { background: #10251bed; color: #f3ead2; border: 1px solid rgb(234 216 166 / 25%); border-radius: 14px; }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-exit { display: flex; pointer-events: auto; position: fixed; top: calc(var(--safe-top) + 4px); left: calc(var(--safe-left) + 4px); }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-theme { display: flex; }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-menu-root { position: fixed; right: calc(var(--safe-right) + 4px); bottom: calc(var(--safe-bottom) + 12px); }
-  .coinche-app-chrome[data-game-chrome="compact-game"] #app-topnav-game-actions button[aria-label="Menu Partie"] { border: 1px solid #b49361; border-radius: 14px 4px 4px 14px; background: linear-gradient(110deg, #58412d, #2e2119); color: #f3ead2; box-shadow: 0 4px 16px #0006; }
   .coinche-app-chrome[data-game-chrome="compact-game"] #app-topnav-game-actions button[aria-label="Menu Partie"] > span { display: none; }
   .coinche-app-chrome[data-game-chrome="compact-game"] #app-topnav-game-actions button[aria-label="Menu Partie"] > .coinche-game-edge-arrow { display: inline; font-size: 30px; line-height: 1; }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-menu { position: fixed; top: calc(var(--safe-top) + 52px); right: calc(var(--safe-right) + 8px); bottom: auto; max-height: calc(var(--viewport-dynamic) - var(--safe-top) - var(--safe-bottom) - 112px); }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-audio-popover { top: calc(var(--safe-top) + 52px); }
   .coinche-app-chrome[data-game-chrome="compact-game"] .coinche-game-shell { margin-top: var(--safe-top); }
   .coinche-round-overlay { background: rgb(2 10 7 / 78%); backdrop-filter: blur(5px); align-items: center; }
-  .coinche-round-completion { max-height: calc(var(--viewport-dynamic) - var(--safe-top) - var(--safe-bottom) - 24px); }
-  .coinche-round-completion summary { min-height: 44px; display: flex; align-items: center; justify-content: center; }
 }
 @media (max-width: 1119px) and (max-height: 500px) and (orientation: landscape) {
   /* Keep entry paths inside the central gap, clear of the cardinal player rails. */
@@ -1895,7 +1878,7 @@ summary:focus-visible {
   .coinche-game-scene .coinche-scene-hand-card .coinche-card > span:nth-child(3) { font-size: clamp(16px, calc(var(--hand-height) * .2), 24px); }
   .coinche-game-scene .coinche-scene-hand-card .coinche-card > span:nth-child(2) { font-size: clamp(26px, calc(var(--hand-height) * .32), 44px); }
   .coinche-game-scene .coinche-table-hud,
-  .coinche-game-scene[data-game-phase="bidding"] .coinche-table-hud { top: 5px; left: 56px; max-width: calc(50% - 96px); padding: 5px 8px; border-color: rgb(234 216 166 / 22%); background: #07150fdb; }
+  .coinche-game-scene[data-game-phase="bidding"] .coinche-table-hud { top: 5px; left: 56px; max-width: calc(50% - 96px); padding: 5px 8px; }
   .coinche-live-score { top: 5px; right: 56px; white-space: nowrap; }
   .coinche-game-scene .coinche-top-seat { top: 4px; left: 50%; right: auto; transform: translateX(-50%); }
   .coinche-game-scene .coinche-top-seat, .coinche-game-scene .coinche-left-seat, .coinche-game-scene .coinche-right-seat, .coinche-game-scene .coinche-bottom-seat { width: 60px; }
@@ -1905,7 +1888,7 @@ summary:focus-visible {
   .coinche-game-scene .coinche-player-identity { min-height: 16px; }
   .coinche-game-scene .coinche-player-panel > div { position: relative; }
   /* Timer badges sit beside the compact cell, outside its layout flow. */
-  .coinche-game-scene .coinche-player-panel [role="timer"] { position: absolute; grid-area: auto; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); background: #07150fed; }
+  .coinche-game-scene .coinche-player-panel [role="timer"] { position: absolute; grid-area: auto; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
   .coinche-game-scene .coinche-right-seat [role="timer"] { left: auto; right: calc(100% + 8px); }
   .coinche-game-scene .coinche-top-seat [role="timer"] { top: 0; transform: none; }
   .coinche-game-scene .coinche-bottom-seat [role="timer"] { top: auto; bottom: calc(100% + 8px); transform: none; }
@@ -1950,18 +1933,12 @@ summary:focus-visible {
   .coinche-game-scene .coinche-trick-card .coinche-card > span:nth-child(2) { font-size: clamp(26px, calc(var(--trick-height) * .32), 40px); }
   .coinche-game-scene .coinche-collect-trick { right: calc(var(--seat-rail) + 4px); bottom: calc(var(--hand-height) + 10px); max-width: 24%; width: 112px; }
   .coinche-game-scene .coinche-show-last-trick { left: auto; right: 4px; bottom: 60px; width: 80px; display: flex; align-items: flex-end; justify-content: center; padding: 0; border: 0; background: transparent; box-shadow: none; }
-  .coinche-game-scene .coinche-show-last-trick > span { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 5px; border: 1px solid #ead8a64d; border-radius: 7px; background: #07150fdb; }
+  .coinche-game-scene .coinche-show-last-trick > span { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 5px;  }
   @media (max-height: 340px) {
     /* Leave room below a wrapped East announcement; the button retains its 44px hitbox. */
     .coinche-game-scene .coinche-show-last-trick > span { min-height: 18px; padding-block: 1px; font-size: 9px; line-height: 12px; }
   }
   .coinche-game-scene .coinche-last-trick-cards .coinche-trick-area { top: 50%; --trick-height: 72px; }
-  .coinche-game-scene [class*="coinche-bubble-"] { border-radius: 8px; box-shadow: 0 3px 8px #0003; }
-  .coinche-round-completion { width: min(620px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 16px; }
-  .coinche-round-completion > p { grid-column: 1; }
-  .coinche-round-completion > div { grid-column: 1; grid-row: 3 / span 2; margin-top: 8px; }
-  .coinche-round-completion > button { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
-  .coinche-round-completion > details { grid-column: 2; grid-row: 4; }
 }
 @media (max-width: 767px) and (orientation: portrait), (max-width: 1119px) and (max-height: 500px) and (orientation: landscape) {
   .coinche-bidding-panel[data-action-only="true"] fieldset,

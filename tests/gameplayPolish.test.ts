@@ -40,26 +40,27 @@ describe("gameplay polish", () => {
     expect(markup).not.toContain("disabled");
   });
 
-  it("uses the champagne success accent in the round overlay", () => {
+  it("uses the Club success accent in the round overlay", () => {
     const initial = createInitialGame(() => 0.1);
     const result = scoreRound({ contract: ownContract, settings: initial.settings, trickPointsByTeam: { 0: 120, 1: 42 } });
     const markup = renderToStaticMarkup(React.createElement(RoundCompletionCard, {
       actionLabel: "Manche suivante", onAction: noop,
       state: { ...initial, phase: "finished", result, contract: ownContract, roundScore: result.roundScore },
     }));
-    expect(markup).toContain("Contrat réussi ✓");
-    expect(markup).toContain("coinche-round-success-label");
+    expect(markup).toContain('<h2 tabindex="-1">Contrat réussi</h2>');
+    expect(markup).toContain('data-outcome="win"');
     expect(markup).not.toContain("emerald");
   });
 
   it("places Passer immediately after Annoncer and adapts to Générale", () => {
     for (const generale of [false, true]) {
       const markup = renderBidding(null, 0, generale);
-      expect(markup).toMatch(/Annoncer<\/button><button[^>]*>Passer<\/button>/);
+      expect(markup).toMatch(/aria-label="Annoncer"[^>]*>Annoncer<span[^>]*> 80 ♥<\/span><\/button><button[^>]*>Passer<\/button>/);
       expect(markup).not.toContain(">Contrer</button>");
       expect(markup).not.toContain(">Surcontrer</button>");
       expect(markup.includes(">Générale</button>")).toBe(generale);
       expect(markup).toContain('aria-label="Valeur 80"');
+      expect([...markup.matchAll(/data-suit="([^"]+)"/g)].map((match) => match[1])).toEqual(["clubs", "hearts", "spades", "diamonds"]);
     }
   });
 

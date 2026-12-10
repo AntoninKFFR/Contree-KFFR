@@ -215,11 +215,13 @@ test("@smoke round success accent follows dark and light KFFR tokens", async ({ 
     const current = await page.locator("html").getAttribute("data-theme");
     if (current !== theme) await page.getByRole("switch", { name: theme === "light" ? "Activer le thème clair" : "Activer le thème sombre" }).click();
     const color = await page.evaluate(() => {
-      const label = document.createElement("p");
-      label.className = "coinche-round-success-label";
-      document.body.append(label);
-      const value = getComputedStyle(label).color;
-      label.remove();
+      const result = document.createElement("section");
+      result.className = "club-table-result";
+      result.dataset.outcome = "win";
+      result.innerHTML = '<header class="club-table-result-header"><h2>Contrat réussi</h2></header>';
+      document.body.append(result);
+      const value = getComputedStyle(result.querySelector("h2")!).color;
+      result.remove();
       return value;
     });
     expect(color).toBe(expected);

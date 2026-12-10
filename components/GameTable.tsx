@@ -98,7 +98,7 @@ function TrickCard({ played, position, animate, order, showDetails = false }: {
     <div className={`coinche-trick-card coinche-trick-card--${position}`} data-player-id={played.playerId} data-play-order={order} style={{ zIndex: order }}>
       <CardView card={played.card} className={animate ? `coinche-card-play-from-${position}` : ""} disabled muted={false} size="compact" />
       {showDetails ? <>
-        <span aria-label={`Carte ${order}`} className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full border border-white/70 bg-emerald-950 text-[10px] font-black text-white">{order}</span>
+        <span aria-label={`Carte ${order}`} className="club-table-trick-order absolute -right-2 -top-2 flex size-5 items-center justify-center text-[10px] font-semibold">{order}</span>
       </> : null}
     </div>
   );
@@ -122,11 +122,12 @@ function TrickCenter({ cards, seats, animatedKeys, showDetails = false }: {
 export function LastTrickTable({ trick, seats, nameFor, onClose }: {
   trick: CompletedTrick; seats: TableSeats; nameFor: (playerId: PlayerId) => string; onClose: () => void;
 }) {
-  return <div aria-label="Dernier pli" className="coinche-last-trick absolute inset-2 z-40 flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border border-white/60 bg-stone-950/95 p-2 text-white shadow-2xl">
-    <p className="text-sm font-bold">Dernier pli</p>
-    <p className="coinche-last-trick-result text-xs text-white/75" title={`${nameFor(trick.winnerId)} gagne · ${trick.points} points`}>{nameFor(trick.winnerId)} gagne · {trick.points} points</p>
-    <div className="coinche-last-trick-cards relative my-1 h-48 w-56 max-w-full shrink-0"><TrickCenter animatedKeys={new Set()} cards={trick.cards} seats={seats} showDetails /></div>
-    <button className="rounded-lg border border-white px-3 py-1 text-xs font-semibold" onClick={onClose} type="button">Fermer</button>
+  return <div aria-label="Dernier pli" className="coinche-last-trick club-table-trick absolute inset-2 z-40">
+    <div className="club-table-trick-content">
+      <header><h2>Dernier pli</h2><button aria-label="Fermer" onClick={onClose} type="button">×</button></header>
+      <p className="coinche-last-trick-result">{nameFor(trick.winnerId)} gagne · {trick.points} points</p>
+      <div className="coinche-last-trick-cards relative h-48 w-56 max-w-full shrink-0"><TrickCenter animatedKeys={new Set()} cards={trick.cards} seats={seats} showDetails /></div>
+    </div>
   </div>;
 }
 
@@ -145,34 +146,12 @@ function AnnouncementBubble({
   const shouldAnimate = animate && isPreferenceAnimationEnabled(preferences, "bidding", effectiveReducedMotion);
   return (
     <div
-      className={[
-        "pointer-events-none absolute z-10 flex min-h-[28px] w-[68px] flex-col items-center justify-center rounded-full border px-1.5 py-1 shadow-lg backdrop-blur-md sm:min-h-[34px] sm:w-[104px] sm:px-2.5",
-        content.tone === "accent"
-          ? "border-[#ead8a6]/25 bg-[#f8f2df]/95 text-stone-900"
-          : "border-white/10 bg-black/25 text-white/65 opacity-80",
-        isDominant && content.tone === "accent"
-          ? "ring-1 ring-emerald-600/50"
-          : "",
-        className,
-        shouldAnimate ? "coinche-bid-bubble-enter" : "",
-      ].join(" ")}
+      className={["club-table-announcement pointer-events-none absolute z-10", className, shouldAnimate ? "coinche-bid-bubble-enter" : ""].join(" ")}
+      data-dominant={isDominant && content.tone === "accent" || undefined}
+      data-tone={content.tone}
     >
-      <p
-        className={[
-          "text-center leading-none tracking-[0.01em]",
-          content.tone === "accent"
-            ? "text-[9px] font-bold text-stone-900 sm:text-[10px]"
-            : "text-[8px] font-semibold text-stone-500 sm:text-[9px]",
-          isDominant && content.tone === "accent" ? "text-stone-900" : "",
-        ].join(" ")}
-      >
-        {content.label}
-      </p>
-      {content.detail ? (
-        <p className="mt-0.5 text-center text-[7px] font-semibold uppercase tracking-[0.08em] text-stone-600 sm:text-[8px] sm:tracking-[0.12em]">
-          {content.detail}
-        </p>
-      ) : null}
+      <p>{content.label}</p>
+      {content.detail && <small>{content.detail}</small>}
     </div>
   );
 }
@@ -197,27 +176,15 @@ function RoundHelpOverlay({ state, showLiveScore }: { state: GameTableState; sho
   const progress = preferences.assistance.showContractProgress ? getContractProgress(state) : null;
 
   return (
-    <div className="pointer-events-none absolute right-2 top-2 z-10 max-w-36 rounded-lg border border-white/35 bg-black/40 px-2 py-1.5 text-right text-white shadow-sm backdrop-blur-sm sm:right-3 sm:top-3 sm:max-w-52 sm:px-3 sm:py-2">
-      {showLiveScore ? <><p className="text-[8px] font-semibold uppercase tracking-[0.14em] text-white/70 sm:text-[10px]">Points en direct</p><div className="mt-1 space-y-1">
-        <div className="flex items-center justify-end gap-2 sm:gap-3">
-          <div>
-            <p className="max-w-16 truncate text-[9px] text-white/70 sm:max-w-none sm:text-[10px]">
-              {teamFor(0)}
-            </p>
-            <p className="text-xs font-bold leading-none sm:text-sm">{livePoints[0]}</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-end gap-2 sm:gap-3">
-          <div>
-            <p className="max-w-16 truncate text-[9px] text-white/70 sm:max-w-none sm:text-[10px]">
-              {teamFor(1)}
-            </p>
-            <p className="text-xs font-bold leading-none sm:text-sm">{livePoints[1]}</p>
-          </div>
-        </div>
-      </div></> : null}
-      {progress ? <div className={showLiveScore ? "mt-1 border-t border-white/20 pt-1" : ""}><p className="text-[8px] font-semibold uppercase tracking-wide text-white/70 sm:text-[9px]">Progression du contrat</p><p className="text-xs font-bold sm:text-sm">{progress.takerPoints} / {progress.target}</p></div> : null}
-    </div>
+    <aside className="club-table-points club-table-on-felt pointer-events-none absolute right-3 top-3 z-10" aria-label="Aide au score">
+      {showLiveScore && <>
+        <h2>Points en direct</h2>
+        <dl>{([0, 1] as const).map(team => <div key={team}>
+          <dt title={teamFor(team)}>{teamFor(team)}</dt><dd>{livePoints[team]}</dd>
+        </div>)}</dl>
+      </>}
+      {progress && <dl className="club-table-contract-progress"><div><dt>Progression du contrat</dt><dd>{progress.takerPoints} / {progress.target}</dd></div></dl>}
+    </aside>
   );
 }
 
@@ -225,10 +192,12 @@ function GameHud({
   bottomPlayerId,
   state,
   showLiveScore = false,
+  showProgress = false,
 }: {
   state: GameTableState;
   bottomPlayerId: PlayerId;
   showLiveScore?: boolean;
+  showProgress?: boolean;
 }) {
   const contractText = state.contract
     ? `${formatContractLabel(state.contract)}${state.contract.status === "coinched" ? " · Coinché" : state.contract.status === "surcoinched" ? " · Surcoinché" : ""}`
@@ -237,12 +206,26 @@ function GameHud({
   const us = playerTeam(bottomPlayerId);
   const them = us === 0 ? 1 : 0;
   const livePoints = showLiveScore ? getPublicRoundPoints(state) : null;
+  const progress = showProgress && state.phase === "playing" ? getContractProgress(state) : null;
 
   return (
-    <><div className="coinche-table-hud pointer-events-none absolute left-2 top-2 z-10 rounded-xl border border-white/10 bg-[#07150f]/70 px-2.5 py-2 text-white shadow-lg backdrop-blur-md sm:left-4 sm:top-4 sm:px-3">
-      <div className="flex items-center gap-2 text-[10px] font-black sm:text-xs"><span>Nous {state.totalScore[us]}</span><span className="text-white/35">—</span><span>Eux {state.totalScore[them]}</span><span title={contractText} className="coinche-hud-contract ml-1 max-w-28 truncate text-[8px] font-semibold uppercase tracking-[0.12em] text-[#e8d8ad]/75 sm:max-w-40 sm:text-[9px]">{contractText}</span></div>
-      {inactiveMessage ? <p className="text-[9px] text-white/70">{inactiveMessage}</p> : null}
-    </div>{livePoints ? <div aria-label="Points en direct" className="coinche-live-score pointer-events-none absolute z-10 flex items-center gap-2 rounded-xl border border-white/20 bg-[#07150f]/85 px-2 py-1 text-[10px] font-bold text-white"><span className="text-[8px] uppercase text-[#e8d8ad]/75">Direct</span><span>Nous {livePoints[us]}</span><span>Eux {livePoints[them]}</span></div> : null}</>
+    <>
+      <div className="coinche-table-hud pointer-events-none absolute left-2 top-2 z-10 club-table-on-felt px-2.5 py-2 sm:left-4 sm:top-4 sm:px-3">
+        <div className="flex items-center gap-2 text-[10px] font-semibold sm:text-xs">
+          <span>Nous {state.totalScore[us]}</span><span className="club-table-on-felt-muted">—</span><span>Eux {state.totalScore[them]}</span>
+          <span title={contractText} className="coinche-hud-contract club-table-on-felt-muted ml-1 max-w-28 truncate text-[9px] sm:max-w-40">{contractText}</span>
+        </div>
+        {inactiveMessage ? <p className="club-table-on-felt-muted text-[9px]">{inactiveMessage}</p> : null}
+      </div>
+      {(livePoints || progress) && <div className="coinche-live-score pointer-events-none absolute z-10 club-table-on-felt px-2 py-1 text-[10px] font-semibold">
+        {livePoints && <div aria-label="Points en direct" className="flex items-center gap-2">
+          <span className="club-table-on-felt-muted text-[9px]">Direct</span><span>Nous {livePoints[us]}</span><span>Eux {livePoints[them]}</span>
+        </div>}
+        {progress && <p aria-label="Progression du contrat" className="club-table-progress-inline">
+          <span className="club-table-on-felt-muted">Contrat</span><span>{progress.takerPoints} / {progress.target}</span>
+        </p>}
+      </div>}
+    </>
   );
 }
 
@@ -449,7 +432,7 @@ export function GameTable({
       data-game-phase={state.phase}
       data-game-state-key={`${state.phase}:${state.roundNumber}:${state.currentPlayerId}:${state.bids.length}:${state.completedTricks.length}:${state.currentTrick.cards.length}:${cardsFor(seats.bottom)}:${state.totalScore[0]}:${state.totalScore[1]}`}
       className={[
-        "coinche-game-table coinche-game-scene relative isolate min-h-0 w-full max-w-full flex-1 overflow-hidden rounded-[1.4rem] border border-white/10 bg-cover bg-center text-stone-900 shadow-2xl",
+        "coinche-game-table coinche-game-scene relative isolate min-h-0 w-full max-w-full flex-1 overflow-hidden rounded-[1.4rem] border border-white/10 bg-cover bg-center text-stone-900",
         immersiveMobileLandscape ? "rounded-none border-0 shadow-none" : "",
       ].join(" ")}
     >
@@ -468,15 +451,13 @@ export function GameTable({
         </div>;
       })}
       {showRoundHelp ? <RoundHelpOverlay showLiveScore={showLiveScore && preferences.assistance.showLivePoints} state={state} /> : null}
-      {animatedCompletedTrick && !effectiveTrickPresentationPolicy.autoCollect ? <button className="coinche-collect-trick absolute bottom-2 left-1/2 z-40 -translate-x-1/2 rounded-xl border-2 border-white bg-emerald-950 px-5 py-2.5 text-xs font-bold text-white shadow-xl" onClick={dismissPresentedTrick} type="button"><span className="block">Ramasser le pli</span><span className="block text-[10px] font-normal text-white/80">{nameFor(animatedCompletedTrick.trick.winnerId)} gagne · {animatedCompletedTrick.trick.points} pts</span></button> : null}
-      {preferences.assistance.showLastTrick && lastTrick && !presentedTrick ? <button aria-expanded={showLastTrick} className="coinche-show-last-trick absolute bottom-2 left-2 z-20 rounded-md border border-white/40 bg-black/40 px-2 py-1 text-[10px] font-semibold text-white shadow" onClick={() => setShowLastTrick((visible) => !visible)} type="button"><span>Dernier pli</span></button> : null}
+      {animatedCompletedTrick && !effectiveTrickPresentationPolicy.autoCollect ? <button className="coinche-collect-trick absolute bottom-2 left-1/2 z-40 -translate-x-1/2 club-table-on-felt px-5 py-2.5 text-xs font-semibold" onClick={dismissPresentedTrick} type="button"><span className="block">Ramasser le pli</span><span className="club-table-on-felt-muted block text-[10px] font-normal">{nameFor(animatedCompletedTrick.trick.winnerId)} gagne · {animatedCompletedTrick.trick.points} pts</span></button> : null}
+      {preferences.assistance.showLastTrick && lastTrick && !presentedTrick ? <button aria-expanded={showLastTrick} className="coinche-show-last-trick absolute bottom-2 left-2 z-20 club-table-on-felt px-2 py-1 text-[10px] font-semibold" onClick={() => setShowLastTrick((visible) => !visible)} type="button"><span>Dernier pli</span></button> : null}
       {showLastTrick && lastTrick && !presentedTrick ? <LastTrickTable nameFor={nameFor} onClose={() => setShowLastTrick(false)} seats={seats} trick={lastTrick} /> : null}
-      <GameHud bottomPlayerId={seats.bottom} state={state} showLiveScore={immersiveMobileLandscape && !minimalHud && showLiveScore && preferences.assistance.showLivePoints} />
-      {!immersiveMobileLandscape && inactiveMessage && !minimalHud ? (
-        <div className="pointer-events-none absolute left-2 top-2 z-10 rounded-md border border-white/20 bg-black/25 px-2 py-1 text-[9px] font-medium text-white/80 shadow-sm backdrop-blur-sm sm:left-3 sm:top-3">
-          {inactiveMessage}
-        </div>
-      ) : null}
+      <GameHud bottomPlayerId={seats.bottom} state={state}
+        showLiveScore={immersiveMobileLandscape && !minimalHud && showLiveScore && preferences.assistance.showLivePoints}
+        showProgress={immersiveMobileLandscape && !minimalHud && preferences.assistance.showContractProgress} />
+      {state.phase === "bidding" && !biddingControls && !inactiveMessage ? <p className="club-table-waiting club-table-on-felt" role="status">Enchères en cours</p> : null}
       {state.phase === "bidding" && biddingControls ? <div className="coinche-scene-bidding absolute left-1/2 z-30 w-[min(700px,calc(100%-2rem))] -translate-x-1/2">{biddingControls}</div> : null}
       {hand ? <div className="coinche-scene-hand absolute inset-x-0 bottom-0 z-20 flex justify-center">{hand}</div> : null}
 

@@ -421,39 +421,53 @@ test.describe("@multiplayer four authenticated browser contexts", () => {
           await expect(card).toContainText("En attente de l’hôte");
         }
       }
-      await setMobileViewport(pages[1], { width: 667, height: 375 });
-      const compactCard = pages[1].getByRole("region", { name: "Résultat de la partie" });
+      const compactPage = pages[1];
+      await setMobileViewport(compactPage, { width: 667, height: 375 });
+      const compactCard = compactPage.getByRole("region", { name: "Résultat de la partie" });
+      const compactHeading = compactCard.getByRole("heading", { level: 1 });
+      const compactSubtitle = compactCard.getByText("Partie terminée", { exact: true });
+      const compactWait = compactCard.getByText("En attente de l’hôte pour revenir au lobby.", { exact: true });
       await expect(compactCard).toBeVisible();
-      await expect(compactCard.getByText("Partie terminée", { exact: true })).toBeVisible();
-      await expect(compactCard.getByRole("heading", { level: 1 })).toHaveText(/^(Victoire|Défaite) par abandon$/);
-      await pages[1].evaluate(() => window.scrollTo(0, 0));
-      const compactLayout = await pages[1].evaluate(() => {
-        const scroller = document.documentElement;
-        const header = document.querySelector(".coinche-global-header");
-        const card = document.querySelector('section[aria-label="Résultat de la partie"]');
-        const heading = card?.querySelector("h1");
-        const kicker = card?.querySelector(".coinche-ui-kicker");
-        if (!header || !card || !heading || !kicker) throw new Error("The finished result structure is missing.");
-        // Finished rooms use AppPage's natural document scroll since #118.
-        return {
-          overflowsVertically: scroller.scrollHeight > scroller.clientHeight,
-          card: card.getBoundingClientRect().top,
-          kicker: kicker.getBoundingClientRect().top,
-          headingBottom: heading.getBoundingClientRect().bottom,
-          viewportTop: header.getBoundingClientRect().bottom,
-          viewportBottom: window.innerHeight,
-        };
-      });
-      expect(compactLayout.overflowsVertically).toBe(true);
-      expect(compactLayout.card).toBeGreaterThanOrEqual(compactLayout.viewportTop - 1);
-      expect(compactLayout.kicker).toBeGreaterThanOrEqual(compactLayout.viewportTop - 1);
-      expect(compactLayout.headingBottom).toBeLessThanOrEqual(compactLayout.viewportBottom + 1);
+      await expect(compactSubtitle).toBeVisible();
+      await expect(compactHeading).toHaveText(/^(Victoire|Défaite) par abandon$/);
+      await compactPage.evaluate(() => window.scrollTo(0, 0));
+      const [headerBox, cardBox, headingBox, subtitleBox] = await Promise.all([
+        compactPage.locator(".coinche-global-header").boundingBox(), compactCard.boundingBox(),
+        compactHeading.boundingBox(), compactSubtitle.boundingBox(),
+      ]);
+      if (!headerBox || !cardBox || !headingBox || !subtitleBox) throw new Error("The finished result structure is missing.");
+      const viewportTop = headerBox.y + headerBox.height;
+      expect(cardBox.y).toBeGreaterThanOrEqual(viewportTop - 1);
+      expect(subtitleBox.y).toBeGreaterThanOrEqual(viewportTop - 1);
+      expect(subtitleBox.y + subtitleBox.height).toBeLessThanOrEqual(headingBox.y + 1);
+      expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(376);
+      await expect(compactCard.locator(".club-table-result-scores strong")).toHaveText(
+        [0, 1].map((team) => finished.game!.totalScore[team as 0 | 1].toLocaleString("fr-FR")),
+      );
+      await compactWait.scrollIntoViewIfNeeded();
+      await expect(compactWait).toBeInViewport({ ratio: 1 });
+      expect(await compactPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+      // At a height where the whole card cannot fit, keep testing natural page
+      // scrolling instead of forcing the 375px layout to overflow.
+      await setMobileViewport(compactPage, { width: 667, height: 260 });
+      expect(await compactPage.evaluate(() => document.documentElement.scrollHeight > document.documentElement.clientHeight)).toBe(true);
       await expect.poll(async () => {
-        await scrollDocumentToEnd(pages[1]);
+        await scrollDocumentToEnd(compactPage);
         const box = await compactCard.boundingBox();
         return box ? box.y + box.height : Infinity;
-      }, { message: "finished result end reachable by scrolling the document" }).toBeLessThanOrEqual(compactLayout.viewportBottom + 1);
-      expect(await pages[1].evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      }, { message: "finished result end reachable by scrolling the document" }).toBeLessThanOrEqual(261);
+      expect(await compactPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+      await setMobileViewport(hostPage, { width: 667, height: 375 });
+      const smallHostAction = hostPage.getByRole("region", { name: "Résultat de la partie" }).getByRole("button", { name: "Retour au lobby" });
+      await smallHostAction.scrollIntoViewIfNeeded();
+      await expect(smallHostAction).toBeInViewport({ ratio: 1 });
+      await expect(smallHostAction).toBeEnabled();
+      expect((await smallHostAction.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect(await hostPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await setMobileViewport(hostPage, { width: 1280, height: 720 });
+      await setMobileViewport(compactPage, { width: 667, height: 375 });
       await pages[1].reload();
       await expect(pages[1].getByRole("region", { name: "Résultat de la partie" })).toBeVisible();
       const ratingsAfter = await Promise.all(pages.map(ratingSummary));

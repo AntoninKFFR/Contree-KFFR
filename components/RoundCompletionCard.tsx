@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { TableResultLine, TableResultScores } from "@/components/TableResult";
 import { SUIT_SYMBOLS } from "@/engine/cards";
 import { resolveContractMode } from "@/engine/contractMode";
 import { playerName, teamName } from "@/engine/players";
-import type { Contract, GameState, TeamId } from "@/engine/types";
+import { playerTeam } from "@/engine/rules";
+import type { Contract, GameState, PlayerId } from "@/engine/types";
 import type { PlayerGameView } from "@/engine/views";
 import { usePlayerPreferences } from "@/components/settings/PlayerPreferencesProvider";
 import { isPreferenceAnimationEnabled } from "@/lib/preferences/presentation";
@@ -14,6 +16,7 @@ type RoundCompletionCardProps = {
   disabled?: boolean;
   onAction: () => void;
   state: RoundCompletionState;
+  viewerPlayerId?: PlayerId;
 };
 
 function compactContractLabel(contract: Contract): string {
@@ -23,59 +26,108 @@ function compactContractLabel(contract: Contract): string {
   return `${value} ${modeLabel}`;
 }
 
-function winningRoundTeam(state: RoundCompletionState): TeamId | null {
-  if (state.roundScore[0] === state.roundScore[1]) return null;
-  return state.roundScore[0] > state.roundScore[1] ? 0 : 1;
-}
-
-export function RoundCompletionCard({ actionLabel, disabled = false, onAction, state }: RoundCompletionCardProps) {
+export function RoundCompletionCard({ actionLabel, disabled = false, onAction, state, viewerPlayerId }: RoundCompletionCardProps) {
   const { effectiveReducedMotion, preferences } = usePlayerPreferences();
   const result = state.result?.kind === "played" ? state.result : null;
-  const success = result?.contractSucceeded ?? false;
-  const winnerTeam = winningRoundTeam(state);
+  const gameOver = state.phase === "game-over";
+  const scope = `${state.roundNumber}:${state.phase}`;
+  const [dismissedScope, setDismissedScope] = useState<string>();
+  const dismissed = dismissedScope === scope;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const reopenRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    (dismissed ? reopenRef.current : headingRef.current)?.focus({ preventScroll: true });
+  }, [dismissed, scope]);
+  const allPass = state.result?.kind === "all-pass";
+  const viewer = viewerPlayerId ?? ("viewerPlayerId" in state ? state.viewerPlayerId : 0);
+  const us = playerTeam(viewer);
+  const them = us === 0 ? 1 : 0;
+  const outcome = gameOver ? (state.winnerTeam === null ? "neutral" : state.winnerTeam === us ? "win" : "loss")
+    : result ? (result.contractSucceeded ? "win" : "loss") : "neutral";
+  const title = gameOver ? (outcome === "win" ? "Victoire" : outcome === "loss" ? "Défaite" : "Partie terminée")
+    : allPass ? "Tous ont passé" : result ? (result.contractSucceeded ? "Contrat réussi" : "Contrat chuté") : "Manche terminée";
+  const headlineScore = gameOver ? state.totalScore : state.roundScore;
+  const names = state.playerNames;
+  const matchTeams = `${teamName(us, names)} contre ${teamName(them, names)}`;
   const lastTrick = state.completedTricks.at(-1);
   const animated = isPreferenceAnimationEnabled(preferences, "trick", effectiveReducedMotion);
-  const names = state.playerNames;
+  const lastRound = state.roundHistory.at(-1);
+  const previousTotal = state.roundHistory.at(-2)?.totalScoreAfterRound ?? (state.roundNumber === 1 ? { 0: 0, 1: 0 } : null);
+  const rows = result ? [
+    { label: "Points de plis", points: result.trickPointsByTeam },
+    { label: "Points détaillés", points: result.totalPointsByTeam },
+    ...(result.belotePointsByTeam[0] || result.belotePointsByTeam[1] ? [{ label: "Belote", points: result.belotePointsByTeam }] : []),
+    ...(result.announcementPointsByTeam[0] || result.announcementPointsByTeam[1] ? [{ label: "Annonces", points: result.announcementPointsByTeam }] : []),
+    { label: "Score marqué", points: state.roundScore },
+  ] : [];
+  const details = rows.length > 0 || (gameOver && lastRound);
+  const label = gameOver ? "Résultat de la partie" : "Résultat de la manche";
+
+  function handleDialogKey(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      setDismissedScope(scope);
+    } else if (event.key === "Tab") {
+      const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button:not(:disabled), summary"));
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === headingRef.current)) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+  }
+
+  if (dismissed) return <button className="club-table-result-reopen" onClick={() => setDismissedScope(undefined)} ref={reopenRef} type="button">Voir le résultat</button>;
 
   return (
-    <div className="coinche-round-overlay coinche-fullscreen-safe pointer-events-none fixed inset-0 z-40 flex items-end justify-center bg-black/45 sm:items-center">
+    <div className="coinche-round-overlay coinche-fullscreen-safe club-table-result-overlay fixed inset-0 z-[70]">
       <section
-        aria-label="Résultat de la manche"
-        className={`coinche-round-completion pointer-events-auto w-full max-w-md overflow-y-auto rounded-2xl border p-3 text-center shadow-[0_20px_70px_var(--shadow)] backdrop-blur-xl sm:p-4 ${success ? "coinche-round-completion--success" : "border-red-300/35"} ${animated ? "coinche-card-enter" : ""}`}
+        aria-label={label}
+        aria-modal="true"
+        onKeyDown={handleDialogKey}
+        role="dialog"
+        className={`club-table-result coinche-round-completion ${animated ? "coinche-card-enter" : ""}`}
+        data-outcome={outcome}
       >
-        <p className={`text-xs font-black uppercase tracking-[0.18em] ${success ? "coinche-round-success-label" : "text-red-300"}`}>
-          {result ? (success ? "Contrat réussi ✓" : "Contrat chuté") : "Manche terminée"}
-        </p>
-        {result ? <p className="mt-1 text-lg font-black text-[#f3ead2]">{compactContractLabel(result.contract)} <span className="text-white/35">—</span> {playerName(result.contract.playerId, names)}</p> : null}
+        <header className="club-table-result-header">
+          <div className="club-table-result-top"><span>{gameOver ? "Partie terminée" : `Manche ${state.roundNumber}`}</span><button aria-label="Fermer le résultat" onClick={() => setDismissedScope(scope)} type="button">×</button></div>
+          <h2 ref={headingRef} tabIndex={-1}>{title}</h2>
+          {gameOver ? <p title={matchTeams}>{matchTeams}</p>
+            : allPass ? <p>Nouvelle donne · aucun point marqué</p>
+            : result ? <p>{compactContractLabel(result.contract)} · {playerName(result.contract.playerId, names)}</p> : null}
+        </header>
 
-        <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5">
-          <p className="text-2xl font-black tabular-nums">{state.roundScore[0]} <span className="text-white/30">—</span> {state.roundScore[1]}</p>
-          <p className="mt-0.5 text-xs font-semibold text-white/70">
-            {winnerTeam === null ? "Score de manche partagé" : `${teamName(winnerTeam, names)} remportent la manche`}
-          </p>
-          <p className="mt-2 border-t border-white/10 pt-2 text-xs font-bold text-[#e7d7ae]/75">Partie : {state.totalScore[0]} — {state.totalScore[1]}</p>
+        <TableResultScores sides={[
+          { score: headlineScore[us], label: "Nous" },
+          { score: headlineScore[them], label: "Eux" },
+        ]} />
+
+        <div className="club-table-result-meta">
+          {gameOver ? <>
+            <TableResultLine label="Objectif">{state.settings.targetScore.toLocaleString("fr-FR")} points</TableResultLine>
+            <TableResultLine label="Dernière manche">{state.roundScore[us]} — {state.roundScore[them]}</TableResultLine>
+          </> : <TableResultLine label="Score de la partie">{state.totalScore[us]} — {state.totalScore[them]}</TableResultLine>}
         </div>
 
-        <button
-          className="mt-3 min-h-11 w-full rounded-xl border border-amber-200/30 bg-[#f3ead2] px-5 py-2.5 text-sm font-black text-[#10251b] shadow-lg transition hover:bg-white focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-200 disabled:cursor-not-allowed disabled:opacity-55"
-          disabled={disabled}
-          onClick={onAction}
-          type="button"
-        >
-          {actionLabel}
-        </button>
+        <button className="club-table-result-action" disabled={disabled} onClick={onAction} type="button">{actionLabel}</button>
 
-        {result ? (
-          <details className="mt-2 rounded-xl border border-white/10 bg-black/15 text-left text-xs text-white/70">
-            <summary className="cursor-pointer rounded-xl px-3 py-2 text-center font-bold text-white/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Détails</summary>
-            <div className="grid gap-1 border-t border-white/10 px-3 py-2.5 sm:grid-cols-2">
-              <p>Points de plis : {result.trickPointsByTeam[0]} — {result.trickPointsByTeam[1]}</p>
-              <p>Points détaillés : {result.totalPointsByTeam[0]} — {result.totalPointsByTeam[1]}</p>
-              {(result.belotePointsByTeam[0] || result.belotePointsByTeam[1]) ? <p>Belote : {result.belotePointsByTeam[0]} — {result.belotePointsByTeam[1]}</p> : null}
-              {(result.announcementPointsByTeam[0] || result.announcementPointsByTeam[1]) ? <p>Annonces : {result.announcementPointsByTeam[0]} — {result.announcementPointsByTeam[1]}</p> : null}
-              {result.multiplier > 1 ? <p>Multiplicateur : ×{result.multiplier}</p> : null}
-              {lastTrick ? <p>Dernier pli : {playerName(lastTrick.winnerId, names)} · {lastTrick.points} points</p> : null}
-            </div>
+        {details ? (
+          <details className="club-table-result-details">
+            <summary>{gameOver ? "Détails" : "Détails de la manche"}</summary>
+            <table>
+              <thead><tr><th scope="col">Décompte</th><th scope="col">Nous</th><th scope="col">Eux</th></tr></thead>
+              <tbody>
+                {gameOver && previousTotal ? <tr><th scope="row">Avant la dernière manche</th><td>{previousTotal[us]}</td><td>{previousTotal[them]}</td></tr> : null}
+                {rows.map(({ label, points }) => <tr key={label}><th scope="row">{label}</th><td>{points[us]}</td><td>{points[them]}</td></tr>)}
+              </tbody>
+            </table>
+            {result && result.multiplier > 1 ? <p>Multiplicateur ×{result.multiplier}</p> : null}
+            {lastTrick ? <p>Dernier pli · {playerName(lastTrick.winnerId, names)} · {lastTrick.points} points</p> : null}
           </details>
         ) : null}
       </section>

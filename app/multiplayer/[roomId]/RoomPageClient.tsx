@@ -435,10 +435,10 @@ export default function MultiplayerRoomPage() {
               >
                 <div className={`flex min-h-0 flex-col gap-2 ${isMobileLandscape ? "gap-0" : ""}`}>
                   {takeoverCandidates.length > 0 ? (
-                    <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-stone-700">
+                    <div className="club-table-status flex flex-wrap items-center gap-2 px-2 py-1.5 text-xs">
                       {takeoverCandidates.map((player) => (
                         <button
-                          className="rounded-md border border-amber-300 bg-white px-2 py-1 font-semibold hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="club-table-status-action px-2 py-1 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                           disabled={takeoverSeatInFlight !== null}
                           key={player.seat_index}
                           onClick={() => void handleEnableBotTakeover(player.seat_index)}
@@ -455,7 +455,7 @@ export default function MultiplayerRoomPage() {
                     onCompletionVisibilityChange={(visible) => setPresentedCompletionScope(visible ? completionScope : null)}
                     completion={displayedRoomStatus === "finished" && finishedPresentation ? <FinishedRoomCard
                       isHost={roomWithPlayers.isHost} isResettingRoom={isResettingRoom} onRematch={handleRematch}
-                      presentation={finishedPresentation} rating={finishedRating} />
+                      presentation={finishedPresentation} rating={finishedRating} roundScore={playerView.result ? playerView.roundScore : undefined} targetScore={playerView.settings.targetScore} />
                       : playerView.phase === "finished" && canShowNextRoundButton ? <RoundCompletionCard actionLabel="Manche suivante" disabled={isStartingNextRound} onAction={handleStartNextRound} state={playerView} /> : null}
                     replaceWithCompletion={displayedRoomStatus === "finished"}
                     optimisticCard={visiblePendingCardValue ? { playerId: playerView.viewerPlayerId, card: visiblePendingCardValue } : null}

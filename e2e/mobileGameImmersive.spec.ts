@@ -73,7 +73,8 @@ for (const viewport of sizes) test(`@mobile @immersive-v2 round result and detai
   const state=mobileGameState('playing');state.phase='finished';state.roundScore={0:250,1:0};state.result={kind:'played',contract:state.contract!,takerPoints:110,defenderPoints:52,trickPointsByTeam:{0:110,1:52},totalPointsByTeam:{0:110,1:52},announcementPointsByTeam:{0:0,1:0},belotePointsByTeam:{0:0,1:0},capotTeam:null,contractSucceeded:true,scoringMode:'ffb',multiplier:1,roundScore:state.roundScore};
   await installMobileGameFixture(page,state);await page.setViewportSize(viewport);await page.goto('/solo');await simulateSafeAreas(page,safe);
   const result=page.getByLabel('Résultat de la manche',{exact:true});await expectInsideSafeViewport(page,result,safe);
-  await target(page,result.getByRole('button',{name:'Manche suivante'}));await target(page,result.locator('summary'));await result.locator('summary').click();await expect(result.getByText('Points de plis : 110 — 52')).toBeVisible();
+  await target(page,result.getByRole('button',{name:'Manche suivante'}));await target(page,result.locator('summary'));await result.locator('summary').click();const points = result.getByRole('row', {name:'Points de plis 110 52'}); await expect(points).toBeVisible();
+  await expect(points.getByRole('cell')).toHaveText(['110','52']);
   await expectNoPageHorizontalOverflow(page);await snapshot(page,`result-${viewport.width}`,info.project.name);
 });
 
