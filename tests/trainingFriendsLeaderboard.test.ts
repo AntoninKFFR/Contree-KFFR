@@ -36,7 +36,7 @@ describe("friends training leaderboard on the hub", () => {
     ] });
     render(createElement(TrainingFriendsLeaderboard, { signedIn: true, authEpoch: 0, authGeneration: { current: 0 } }));
     const table = await screen.findByRole("table", { name: "Classement entre amis" });
-    const rows = [...table.querySelectorAll("tbody tr")].map((row) => [...row.cells].map(cell => cell.textContent));
+    const rows = [...table.querySelectorAll<HTMLTableRowElement>("tbody tr")].map((row) => [...row.cells].map(cell => cell.textContent));
     expect(rows[0]).toEqual(["1", "Béatrice", "10 / 10", "18,4 s"]);
     expect(rows[1]).toEqual(["2", "Alice", "9,75 / 10", "—"]);
     expect(rows[1]).not.toContain("null");
