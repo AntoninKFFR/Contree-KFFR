@@ -465,8 +465,6 @@ textarea {
 .coinche-home-hero { border-color: var(--border); border-radius: var(--radius-hero); background: var(--surface); color: var(--text-primary); }
 @media (max-height: 450px) and (max-width: 900px) { .coinche-home-logo { display: none; } }
 .coinche-app-section { min-width: 0; }
-.coinche-rule-section { border-bottom: 1px solid var(--border); padding: 1.25rem 0 1.6rem; }
-.coinche-rule-section:last-child { border-bottom: 0; }
 .coinche-app-card { min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-raised); padding: 1.25rem; }
 .coinche-social-list { border-top: 1px solid var(--border); }
 .coinche-social-row { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--border); padding: .9rem .35rem; }
@@ -1727,16 +1725,8 @@ summary:focus-visible {
 .training-player-badge { display: inline-block; margin-top: .5rem; margin-right: .35rem; border: 1px solid var(--border); border-radius: 999px; padding: .2rem .55rem; font-size: .72rem; font-weight: 800; }
 .training-start-action { min-width: 10rem; }
 .training-wait { border: 1px solid var(--accent); border-radius: 1rem; background: var(--accent-soft); padding: 1.25rem; }
-.training-conventions-nav { display: flex; flex-wrap: wrap; gap: .4rem; position: sticky; top: calc(var(--header-shell-height) + .5rem); z-index: 10; border-bottom: 1px solid var(--border); background: var(--app-bg); padding: .5rem 0; }
-.training-conventions-nav a { border-radius: var(--radius-control); padding: .55rem .8rem; color: var(--text-secondary); font-size: .85rem; font-weight: 750; }
-.training-conventions-nav a:hover, .training-conventions-nav a:focus-visible { background: var(--accent-soft); color: var(--text-primary); }
-.training-convention-section { border-bottom: 1px solid var(--border); padding-block: 1rem 1.5rem; scroll-margin-top: 9rem; }
-.training-convention-section:last-child { border-bottom: 0; }
-.training-convention-section h2[id] { scroll-margin-top: 9rem; }
-.training-convention-section p.rounded-lg { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
 @media (max-width: 639px) { .training-start-action, .training-duo-home form button { width: 100%; } }
 @keyframes training-appear { from { opacity: .5; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@media (max-width: 700px) { .training-conventions-nav { position: static; } }
 @media (max-width: 639px) {
   .training-auction-list { flex-direction: column; gap: 1.8rem; padding-right: 0; }
   .training-auction-bid { flex: 0 0 auto; width: 100%; }

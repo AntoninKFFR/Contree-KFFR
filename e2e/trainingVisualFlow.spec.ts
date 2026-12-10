@@ -46,10 +46,10 @@ for (const viewport of viewports) {
     await noHorizontalScroll();
 
     await page.goto("/training/conventions/bidding");
-    const nav = page.getByRole("navigation", { name: "Sections des conventions" });
+    const nav = page.getByRole("navigation", { name: "Sommaire" });
     await nav.getByRole("link", { name: "Coinche", exact: true }).click();
     await expect(page.locator("#coinche")).toBeVisible();
-    const sectionOrder = await page.locator(".training-convention-section h2").evaluateAll((headings) => headings.map((heading) => heading.id));
+    const sectionOrder = await page.getByRole("tabpanel", { name: "Conventions d’annonces" }).getByRole("heading", { level: 3 }).evaluateAll((headings) => headings.map((heading) => heading.id));
     expect(sectionOrder.indexOf("lecture")).toBeGreaterThan(sectionOrder.indexOf("surcoinche"));
     expect(sectionOrder.indexOf("lecture")).toBeLessThan(sectionOrder.indexOf("reglement"));
     await noHorizontalScroll();
