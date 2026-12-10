@@ -254,14 +254,6 @@
   .club-table-result-top button { position: absolute; top: 0; right: 0; }
 }
 
-/* Exact tile from the supplied V4 prototype, scoped to active web tables. */
-.coinche-game-table.coinche-game-scene {
-  background-color: #244636;
-  background-image: linear-gradient(0deg, #00000008, #ffffff03), url("/club-table-felt.png");
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 512px 512px;
-}
-.coinche-game-table.coinche-game-scene::after { background: radial-gradient(ellipse at center, transparent 58%, #00000018 100%); }
 .coinche-game-scene .club-table-announcement[data-dominant="true"] { background: #dce5d8; border-color: #dce5d8; color: #172b23; }
 .club-table-result-header > p, .club-table-result-scores :is(span, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
