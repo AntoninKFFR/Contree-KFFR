@@ -88,7 +88,7 @@ for (const mode of ['solo','multi'] as const) test(`@mobile @game-mobile ${mode}
   await expect(page.locator('.coinche-global-header')).toHaveAttribute('data-header-variant','default');
   await expect(page.locator('.coinche-global-header')).toHaveCSS('height','56px');
   if (mode === 'solo') {
-    const result = page.getByLabel('Résultat de la manche', {exact:true});
+    const result = page.getByRole('dialog', {name:'Résultat de la partie',exact:true});
     await expect(result).toBeVisible(); await expect(result.getByRole('button', {name:'Nouvelle partie'})).toBeInViewport();
   } else await expect(page.locator('.coinche-game-scene')).toHaveCount(0);
 });

@@ -41,10 +41,10 @@ export function GameMenuPanel({
   const regularActions = menuActions.filter((action) => action.tone !== "danger");
   const dangerActions = menuActions.filter((action) => action.tone === "danger");
 
-  return <aside aria-label="Menu de partie" className="coinche-popover coinche-game-menu fixed z-[80] overflow-y-auto overscroll-contain rounded-2xl border p-3 shadow-2xl sm:absolute sm:mt-2" id="game-menu-panel">
+  return <aside aria-label="Menu de partie" className="coinche-popover coinche-game-menu fixed z-[80] overflow-y-auto overscroll-contain club-table-menu border p-3 sm:absolute sm:mt-2" id="game-menu-panel">
     {showFocusMode ? <>
       <p className="coinche-nav-section-label mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.18em]">Affichage</p>
-      <button aria-checked={!focusMode} className="coinche-drawer-action flex w-full items-center justify-between gap-4" onClick={() => onSelect(onToggleFocusMode)} role="switch" type="button"><span>Scores en direct</span><span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full shadow-inner transition ${focusMode ? "bg-white/15" : "bg-emerald-600"}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${focusMode ? "left-0.5" : "left-0.5 translate-x-5"}`} /></span></button>
+      <button aria-checked={!focusMode} className="coinche-drawer-action flex w-full items-center justify-between gap-4" onClick={() => onSelect(onToggleFocusMode)} role="switch" type="button"><span>Scores en direct</span><span aria-hidden="true" className="club-table-menu-switch relative h-6 w-11 shrink-0 rounded-full"><span className={`club-table-menu-thumb absolute top-0.5 h-5 w-5 rounded-full transition-transform ${focusMode ? "left-0.5" : "left-0.5 translate-x-5"}`} /></span></button>
     </> : null}
 
     <div className="coinche-game-theme flex min-h-11 items-center justify-between gap-4 px-1"><span className="text-sm font-semibold">Thème</span><ThemeToggle /></div>
@@ -57,8 +57,8 @@ export function GameMenuPanel({
     </div>
 
     {dangerActions.length ? <div className="mt-4 border-t border-[var(--border)] pt-3">
-      <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-red-300">Zone dangereuse</p>
-      <div className="grid gap-2">{dangerActions.map((action) => <button className="w-full rounded-xl border border-red-400/25 bg-red-950/30 px-4 py-3 text-left text-sm font-bold text-red-200 transition hover:bg-red-900/40 disabled:opacity-40" disabled={action.disabled} key={action.label} onClick={() => onSelect(action.onSelect)} type="button">{action.label}</button>)}</div>
+      <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--danger)]">Zone dangereuse</p>
+      <div className="grid gap-2">{dangerActions.map((action) => <button className="coinche-drawer-action club-table-menu-danger disabled:opacity-40" disabled={action.disabled} key={action.label} onClick={() => onSelect(action.onSelect)} type="button">{action.label}</button>)}</div>
     </div> : null}
   </aside>;
 }

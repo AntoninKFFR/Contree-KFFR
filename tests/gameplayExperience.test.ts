@@ -71,7 +71,7 @@ describe("premium gameplay shell", () => {
     expect(markup).toContain("Manche suivante");
     expect(markup).toContain("Contrat réussi");
     expect(markup).toContain("90 ♦");
-    expect(markup).toContain("Partie : 200 — 50");
+    expect(markup).toContain("<span>Score de la partie</span><strong>200 — 50</strong>");
     expect(markup).toContain("Détails");
     expect(markup).not.toContain("open=\"\"");
     expect(markup).not.toContain(initial.message);

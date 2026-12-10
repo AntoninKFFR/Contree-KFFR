@@ -520,7 +520,7 @@ test.describe("@smoke public production readiness", () => {
         await startSoloGame(page);
         const bidding = page.locator(".coinche-bidding-panel");
         await expect(bidding).toBeVisible();
-        await expect(bidding).toHaveCSS("background-color", theme === "dark" ? "rgb(34, 43, 37)" : "rgb(232, 235, 226)");
+        await expect(bidding).toHaveCSS("background-color", theme === "dark" ? "rgb(23, 28, 25)" : "rgb(244, 242, 235)");
         await expect(bidding.getByRole("button", { name: "Annoncer" })).toHaveCSS("background-color", theme === "dark" ? "rgb(165, 180, 155)" : "rgb(69, 99, 77)");
         await expect(bidding.getByRole("button", { name: "Passer" })).toHaveCSS("color", theme === "dark" ? "rgb(237, 233, 223)" : "rgb(35, 44, 37)");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

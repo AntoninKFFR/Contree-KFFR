@@ -1,0 +1,317 @@
+/* In-game surfaces use the Club palette; items on the felt retain a fixed contrast. */
+.coinche-game-scene,
+.coinche-app-chrome[data-game-chrome="compact-game"] {
+  --table-ink: #f0eee6;
+  --table-muted: #c6cfc3;
+  --table-line: #718a78;
+  --table-panel: #172b23e8;
+  --table-panel-soft: #172b239c;
+}
+
+.coinche-game-scene .club-table-on-felt,
+.coinche-game-scene .club-table-points,
+.coinche-game-scene .coinche-show-last-trick > span,
+.coinche-app-chrome[data-game-chrome="compact-game"] :is(.coinche-game-burger, .coinche-header-controls button, #app-topnav-game-actions button[aria-label="Menu Partie"]) {
+  border: 1px solid var(--table-line);
+  border-radius: 5px;
+  background: var(--table-panel);
+  color: var(--table-ink);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.coinche-game-scene .club-table-on-felt-muted { color: var(--table-muted); }
+
+.coinche-game-scene .coinche-player-panel.club-table-on-felt {
+  background: var(--table-panel-soft);
+  border-radius: 7px;
+}
+
+.coinche-game-scene .coinche-player-panel[aria-current="true"] {
+  border-color: var(--table-muted);
+  background: var(--table-panel);
+  box-shadow: 0 0 0 1px #c6cfc342;
+}
+
+.coinche-game-scene .club-table-seat-tag {
+  border: 1px solid var(--table-line);
+  border-radius: 3px;
+  color: var(--table-ink);
+}
+
+.coinche-game-scene .coinche-player-panel [role="timer"] { background: var(--table-panel); }
+.coinche-game-scene .club-table-seat-tag-urgent { border-color: #e6a99d; color: #ffe2dc; }
+.club-table-connection { background: var(--table-muted); }
+.club-table-connection[data-connected="true"] { background: #a5b49b; }
+
+.coinche-game-scene .club-table-announcement {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  width: max-content;
+  max-width: 100px;
+  min-height: 23px;
+  padding: 3px 7px;
+  border: 1px solid var(--table-line);
+  border-radius: 4px;
+  background: var(--table-panel);
+  color: var(--table-muted);
+  box-shadow: none;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.15;
+}
+.coinche-game-scene .club-table-announcement[data-tone="accent"] { color: var(--table-ink); }
+.coinche-game-scene .club-table-announcement[data-dominant="true"] { border-color: var(--table-muted); }
+.club-table-announcement small { font-size: .82em; }
+
+.club-table-points {
+  width: min(154px, 30%);
+  padding: 9px 11px;
+  font-size: 12px;
+}
+.club-table-points h2 { margin-bottom: 5px; color: var(--table-muted); font-size: 11px; font-weight: 500; }
+.club-table-points dl > div { display: flex; justify-content: space-between; gap: 7px; padding-block: 2px; }
+.club-table-points dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--table-muted); }
+.club-table-points dd { flex: none; font-weight: 650; }
+.club-table-points .club-table-contract-progress dt { white-space: normal; font-size: 10px; }
+.club-table-points dl + dl { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--table-line); }
+
+.coinche-game-scene .club-table-trick {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: #0d19148c;
+  box-shadow: none;
+  padding: 8px;
+}
+.club-table-trick-content {
+  width: min(280px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: var(--app-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.club-table-trick-content header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.club-table-trick-content h2 { font-size: 16px; font-weight: 600; }
+.club-table-trick-content button { min-width: 44px; min-height: 44px; font-size: 21px; color: var(--text-secondary); }
+.club-table-trick-content .coinche-last-trick-result { font-size: 12px; color: var(--text-secondary); }
+.club-table-trick-content .coinche-last-trick-cards { margin-inline: auto; }
+.club-table-trick-order { border: 1px solid var(--table-line); border-radius: 4px; background: var(--table-panel); color: var(--table-ink); }
+
+.club-table-menu { background: var(--app-bg); color: var(--text-primary); border-radius: 7px; box-shadow: 0 8px 26px #0003; }
+.club-table-menu .coinche-drawer-action { border-radius: 4px; box-shadow: none; font-weight: 550; }
+.club-table-menu .club-table-menu-danger { color: var(--danger); }
+.club-table-menu-switch { background: var(--border); }
+.club-table-menu button[aria-checked="true"] .club-table-menu-switch { background: var(--accent); }
+.club-table-menu-thumb { background: var(--app-bg); }
+.club-table-status { border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--text-primary); }
+.club-table-status-action { border: 1px solid var(--border); border-radius: 4px; background: var(--app-bg); }
+
+.coinche-game-scene .coinche-bidding-panel[data-table-auction] {
+  border-radius: 7px;
+  border-color: var(--border);
+  background: var(--app-bg);
+  box-shadow: 0 4px 16px #0002;
+}
+[data-table-auction] .coinche-bidding-header .coinche-ui-kicker { display: none; }
+[data-table-auction] .coinche-bidding-header h2 { font-weight: 600; }
+[data-table-auction] .coinche-bidding-header .coinche-bidding-chip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.club-auction-legend { padding-bottom: 4px; color: var(--text-secondary); font-size: 11px; }
+[data-table-auction] button { border-radius: 4px; box-shadow: none; }
+[data-table-auction] .coinche-bidding-primary { font-weight: 650; }
+[data-table-auction] .coinche-bidding-layout fieldset button:not([aria-pressed="true"]) { background: transparent; }
+[data-table-auction] :is([data-suit="diamonds"], [data-suit="hearts"]):not([aria-pressed="true"]) { color: var(--danger); }
+[data-table-auction] .coinche-bidding-empty { margin-inline: 5px; background: transparent; border: 0; color: var(--text-secondary); }
+
+@media (min-height: 501px) and (min-width: 768px), (min-width: 1120px) {
+  .coinche-game-scene .coinche-bidding-panel[data-table-auction] { padding: 12px 14px; }
+  [data-table-auction] .coinche-bidding-header { margin-bottom: 10px; }
+  [data-table-auction] .coinche-bidding-header h2 { font-size: 16px; }
+  [data-table-auction] .coinche-bidding-layout { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 10px 12px; }
+  [data-table-auction] .coinche-bidding-modes { display: grid; grid-template-columns: repeat(4, minmax(40px, 1fr)); gap: 4px; }
+  [data-table-auction] .coinche-bidding-actions { grid-column: 1 / -1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: minmax(0, 1.35fr); gap: 6px; }
+  [data-table-auction][data-action-only] .coinche-bidding-actions { grid-template-columns: none; }
+  [data-table-auction][data-action-only] fieldset,
+  [data-table-auction][data-action-only] .coinche-bidding-primary,
+  [data-table-auction][data-action-only] .coinche-bidding-secondary:disabled { display: none; }
+}
+
+@media (max-width: 1119px) and (max-height: 500px) and (orientation: landscape) {
+  .coinche-game-scene .club-table-announcement { width: 100%; max-width: none; min-height: 0; padding: 2px 3px; font-size: 9px; }
+  .coinche-game-scene .coinche-show-last-trick { border: 0; background: transparent; }
+  .coinche-game-scene .coinche-show-last-trick > span { border-radius: 4px; }
+  .coinche-game-scene .coinche-bidding-panel[data-table-auction] { box-shadow: none; }
+  .coinche-game-scene .coinche-bidding-header .coinche-bidding-chip { color: var(--table-muted); }
+  [data-table-auction] .club-auction-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+.club-table-result-overlay {
+  display: grid;
+  place-items: center;
+  background: #0d19148c;
+  backdrop-filter: none;
+}
+.club-table-result {
+  width: min(480px, 100%);
+  max-height: 100%;
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 28px;
+  color: var(--text-primary);
+  background: var(--app-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 35px #0003;
+}
+.club-table-result.coinche-round-completion { max-height: calc(var(--viewport-dynamic) - var(--safe-top) - var(--safe-bottom) - 24px); }
+.club-table-result-header > p { color: var(--text-secondary); font-size: 12px; }
+.club-table-result-header :is(h1, h2) { margin: 8px 0 5px; font-size: 26px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+.club-table-result[data-outcome="win"] .club-table-result-header :is(h1, h2) { color: var(--accent); }
+.club-table-result[data-outcome="loss"] .club-table-result-header :is(h1, h2) { color: var(--danger); }
+
+.club-table-result-scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+  align-items: center;
+  padding: 20px 0 16px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.club-table-result-scores strong { display: block; font-size: 39px; font-weight: 550; line-height: 1.05; letter-spacing: -.035em; }
+.club-table-result-scores :is(span, small) { display: block; color: var(--text-secondary); font-size: 12px; }
+.club-table-result-scores .club-table-result-dash { grid-area: 1 / 2; font-size: 22px; }
+.club-table-result-left { grid-area: 1 / 1; }
+.club-table-result-right { grid-area: 1 / 3; }
+.club-table-result-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 13px; }
+.club-table-result-line span, .club-table-result-wait { color: var(--text-secondary); }
+.club-table-result-line strong { font-weight: 600; }
+
+.club-table-result-action {
+  min-height: 44px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--action-primary-bg);
+  border-radius: 4px;
+  background: var(--action-primary-bg);
+  color: var(--action-primary-text);
+  font-weight: 650;
+}
+.club-table-result-action:hover:not(:disabled) { background: var(--action-primary-hover); }
+.club-table-result-action:disabled { opacity: .65; cursor: not-allowed; }
+.club-table-result-wait { margin-top: 10px; }
+
+.club-table-result-details, .club-table-rating { margin-top: 10px; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: 12px; }
+.club-table-result-details summary { min-height: 40px; padding-block: 10px; color: var(--text-primary); font-weight: 550; cursor: pointer; }
+.club-table-result-details table { width: 100%; border-collapse: collapse; }
+.club-table-result-details :is(th, td) { padding: 5px 0; border-bottom: 1px solid var(--border); text-align: right; font-weight: 450; }
+.club-table-result-details th:first-child { text-align: left; }
+.club-table-result-details p { margin-top: 7px; }
+.club-table-rating { padding-block-start: 8px; }
+.club-table-rating h2 { color: var(--text-primary); }
+.club-table-rating-delta { color: var(--text-primary); font-size: 22px; font-weight: 600; }
+
+@media (max-width: 767px) {
+  .club-table-result { padding: 16px 18px; }
+  .club-table-result-details summary { min-height: 44px; }
+}
+
+@media (max-width: 1119px) and (max-height: 500px) and (orientation: landscape) {
+  .club-table-result { padding: 12px 18px; }
+  .club-table-result-header :is(h1, h2) { margin: 4px 0; font-size: 23px; }
+  .club-table-result-scores { padding-block: 8px; margin-bottom: 5px; }
+  .club-table-result-scores strong { font-size: 32px; }
+  .club-table-result-details summary { min-height: 44px; }
+  .club-table-result--finished .club-table-result-scores { padding-block: 6px; }
+}
+
+.club-table-progress-inline { display: flex; justify-content: space-between; gap: 7px; }
+.coinche-live-score div + .club-table-progress-inline { border-top: 1px solid var(--table-line); margin-top: 3px; padding-top: 2px; }
+.club-table-waiting { position: absolute; z-index: 15; top: 43%; left: 50%; transform: translate(-50%, -50%); padding: 5px 9px; font-size: 11px; }
+
+.club-table-result-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: 12px; }
+.club-table-result-top button { min-width: 44px; min-height: 44px; border-radius: 4px; font-size: 21px; line-height: 1; }
+.club-table-result-top button:hover { background: var(--surface); }
+.club-table-result-header h2:focus { outline: none; }
+.club-table-result-reopen { position: fixed; z-index: 35; right: calc(12px + var(--safe-right)); bottom: calc(12px + var(--safe-bottom)); min-height: 44px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--app-bg); color: var(--text-primary); }
+.coinche-live-score { top: 5px; right: 56px; }
+@media (max-width: 1119px) and (max-height: 500px) and (orientation: landscape) {
+  .club-table-result-top { position: relative; min-height: 18px; padding-right: 44px; }
+  .club-table-result-top button { position: absolute; top: 0; right: 0; }
+}
+
+/* Exact tile from the supplied V4 prototype, scoped to active web tables. */
+.coinche-game-table.coinche-game-scene {
+  background-color: #244636;
+  background-image: linear-gradient(0deg, #00000008, #ffffff03), url("/club-table-felt.png");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 512px 512px;
+}
+.coinche-game-table.coinche-game-scene::after { background: radial-gradient(ellipse at center, transparent 58%, #00000018 100%); }
+.coinche-game-scene .club-table-announcement[data-dominant="true"] { background: #dce5d8; border-color: #dce5d8; color: #172b23; }
+.club-table-result-header > p, .club-table-result-scores :is(span, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1119px) and (max-height: 500px) and (orientation: landscape) {
+  .coinche-scene-bidding [data-table-auction]::before {
+    content: "";
+    position: absolute;
+    inset: -22px -1px auto;
+    height: 23px;
+    background: var(--app-bg);
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: 7px 7px 0 0;
+    pointer-events: none;
+  }
+  .coinche-game-scene .coinche-bidding-panel[data-table-auction] { border-radius: 0 0 7px 7px; }
+  .coinche-game-scene [data-table-auction] .coinche-bidding-header,
+  .coinche-game-scene [data-table-auction] .coinche-bidding-header .coinche-bidding-chip { color: var(--text-primary); }
+}
+
+@media (min-height: 501px) and (min-width: 768px), (min-width: 1120px) {
+  .coinche-game-scene [data-table-auction] { display: flex; flex-direction: column; }
+  [data-table-auction] .coinche-bidding-confirmation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    order: 1;
+    margin: 10px 0 0;
+    padding: 8px 0 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-table-auction] .coinche-bidding-confirmation > div { margin: 0; }
+}
+@media (max-width: 1119px) and (max-height: 340px) and (orientation: landscape) {
+  .coinche-round-completion.club-table-result {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+    gap: 4px 16px;
+  }
+  .coinche-round-completion .club-table-result-top { position: static; }
+  .coinche-round-completion .club-table-result-top button { top: 4px; right: 6px; }
+  .coinche-round-completion .club-table-result-header { grid-column: 1 / -1; }
+  .coinche-round-completion .club-table-result-scores { grid-area: 2 / 1; }
+  .coinche-round-completion .club-table-result-action { grid-area: 2 / 2; align-self: center; margin: 0; }
+  .coinche-round-completion .club-table-result-meta { grid-area: 3 / 1; }
+  .coinche-round-completion .club-table-result-details { grid-area: 3 / 2; margin-top: 0; }
+}

@@ -263,8 +263,8 @@ export default function SoloPage() {
             <GameTable
               presentationScope={sessionId ?? gameIdRef.current ?? "solo"}
               onCompletionVisibilityChange={(visible) => setPresentedCompletionScope(visible ? completionScope : null)}
-              completion={gameState.phase === "finished" ? <RoundCompletionCard actionLabel="Manche suivante" onAction={handleNextRound} state={gameState} />
-                : gameState.phase === "game-over" ? <RoundCompletionCard actionLabel="Nouvelle partie" onAction={handleNewGame} state={gameState} /> : null}
+              completion={gameState.phase === "finished" ? <RoundCompletionCard actionLabel="Manche suivante" onAction={handleNextRound} state={gameState} viewerPlayerId={localHumanPlayerId} />
+                : gameState.phase === "game-over" ? <RoundCompletionCard actionLabel="Nouvelle partie" onAction={handleNewGame} state={gameState} viewerPlayerId={localHumanPlayerId} /> : null}
               biddingControls={gameState.phase === "bidding" && humanCanBid ? <BiddingPanel
                 bids={gameState.bids}
                 biddingRules={gameRules?.bidding}

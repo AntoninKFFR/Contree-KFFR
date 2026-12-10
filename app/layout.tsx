@@ -10,6 +10,7 @@ import { ProgressionProvider } from "@/components/progression/ProgressionProvide
 import { MobileInstallGate } from "@/components/pwa/MobileInstallGate";
 import "./globals.css";
 import "./club.css";
+import "./table-club.css";
 
 export const metadata: Metadata = {
   title: {

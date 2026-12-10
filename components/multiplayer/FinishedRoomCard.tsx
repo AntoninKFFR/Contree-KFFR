@@ -1,4 +1,4 @@
-import { appPrimaryActionClass } from "@/components/ui/AppShell";
+import { TableResultLine, TableResultScores } from "@/components/TableResult";
 import type { FinishedRatingState } from "@/components/multiplayer/useFinishedRatingResult";
 import type { FinishedRoomPresentation } from "@/lib/multiplayerPostgame";
 
@@ -15,43 +15,43 @@ function RatingResult({ state }: { state: FinishedRatingState }) {
     const signedDelta = delta! > 0 ? `+${delta}` : String(delta);
     content = <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       <strong aria-label={`Variation Elo KFFR : ${delta! > 0 ? `plus ${delta}` : delta! < 0 ? `moins ${Math.abs(delta!)}` : "zéro"} points`}
-        className="text-3xl font-black tabular-nums text-[color:var(--text-primary)]">{signedDelta}</strong>
+        className="club-table-rating-delta">{signedDelta}</strong>
       <span className="text-sm font-semibold tabular-nums text-[color:var(--text-secondary)]">{ratingBefore} → {ratingAfter}</span>
     </div>;
   }
-  return <section aria-label="Elo KFFR" className="rounded-xl border border-[color:var(--border)] bg-[color:var(--surface-muted)] px-4 py-3 text-[color:var(--text-secondary)]">
-    <h2 className="mb-1 text-xs font-black uppercase tracking-wider text-[color:var(--text-primary)]">Elo KFFR</h2>
+  return <section aria-label="Elo KFFR" className="club-table-rating">
+    <h2 className="font-semibold">Elo KFFR</h2>
     {content}
   </section>;
 }
 
 export function FinishedRoomCard({
-  isHost, isResettingRoom, onRematch, presentation, rating,
+  isHost, isResettingRoom, onRematch, presentation, rating, roundScore, targetScore,
 }: {
   isHost: boolean;
   isResettingRoom: boolean;
   onRematch: () => void;
   presentation: FinishedRoomPresentation;
   rating: FinishedRatingState;
+  roundScore?: Record<0 | 1, number>;
+  targetScore?: number;
 }) {
-  return <section aria-label="Résultat de la partie" className="coinche-app-surface w-full rounded-2xl border p-4 shadow-xl sm:p-7">
-    <p className="coinche-ui-kicker text-xs font-semibold uppercase tracking-wide">Partie terminée</p>
-    <h1 className="mt-1 text-3xl font-black text-[color:var(--text-primary)] sm:text-4xl">{presentation.title}</h1>
-    <div className="my-5 grid gap-3 sm:grid-cols-2">
-      {presentation.teams.map((team) => <section aria-label={team.name}
-        className={`min-w-0 rounded-xl border px-4 py-3 ${team.isWinner ? "border-[color:var(--border-strong)] bg-[color:var(--accent-soft)]" : "border-[color:var(--border)] bg-[color:var(--surface-muted)]"}`}
-        key={team.id}>
-        <h2 className="truncate text-base font-bold text-[color:var(--text-primary)]">{team.name}</h2>
-        <p className="mt-1 text-xs text-[color:var(--text-secondary)]">{team.players.join(" · ")}</p>
-        <p className="mt-3 text-3xl font-black tabular-nums text-[color:var(--text-primary)]">{team.score}<span className="ml-1 text-xs font-semibold text-[color:var(--text-secondary)]">points</span></p>
-        {team.isWinner ? <p className="mt-1 text-xs font-bold text-[color:var(--text-primary)]">Équipe gagnante</p> : null}
-      </section>)}
-    </div>
+  const outcome = presentation.title.startsWith("Victoire") ? "win" : presentation.title.startsWith("Défaite") ? "loss" : "neutral";
+  const [ours, theirs] = presentation.teams;
+  return <section aria-label="Résultat de la partie" className="club-table-result club-table-result--finished" data-outcome={outcome}>
+    <header className="club-table-result-header"><p>Partie terminée</p><h1>{presentation.title}</h1></header>
+    <TableResultScores sides={[
+      { score: ours.score, label: ours.name, caption: ours.players.join(" · "), winner: ours.isWinner },
+      { score: theirs.score, label: theirs.name, caption: theirs.players.join(" · "), winner: theirs.isWinner },
+    ]} />
+    {targetScore !== undefined && <TableResultLine label="Objectif">{targetScore.toLocaleString("fr-FR")} points</TableResultLine>}
     <RatingResult state={rating} />
-    <div className="mt-5 flex flex-wrap items-center gap-3">
-      {isHost ? <button className={`${appPrimaryActionClass} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]`}
-        disabled={isResettingRoom} onClick={onRematch} type="button">{isResettingRoom ? "Retour en cours…" : "Retour au lobby"}</button>
-        : <p className="text-sm text-[color:var(--text-secondary)]">En attente de l’hôte pour revenir au lobby.</p>}
-    </div>
+    {isHost ? <button className="club-table-result-action" disabled={isResettingRoom} onClick={onRematch} type="button">
+      {isResettingRoom ? "Retour en cours…" : "Retour au lobby"}
+    </button> : <p className="club-table-result-wait">En attente de l’hôte pour revenir au lobby.</p>}
+    {roundScore && <details className="club-table-result-details">
+      <summary>Détails de la partie</summary>
+      <TableResultLine label="Dernière manche">{roundScore[0]} — {roundScore[1]}</TableResultLine>
+    </details>}
   </section>;
 }

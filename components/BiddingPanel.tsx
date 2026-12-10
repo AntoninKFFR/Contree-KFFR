@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePlayerPreferences } from "@/components/settings/PlayerPreferencesProvider";
-import { SUIT_LABELS, SUIT_SYMBOLS, SUITS } from "@/engine/cards";
+import { SUIT_LABELS, SUIT_SYMBOLS } from "@/engine/cards";
 import { canBidCapot, canBidGenerale, canBidGeneraleMode, getAvailableBidValues } from "@/engine/bidding";
 import { formatContractLabel } from "@/engine/contractMode";
 import type { GameRulesetSnapshot } from "@/engine/rulesets/types";
@@ -10,6 +10,8 @@ import type { Bid, BidValue, Contract, ContractMode, PlayerId, Suit } from "@/en
 
 
 import { shouldConfirmBidAction, bidConfirmationMessage, preferredBidMode, biddingTurnKey, shouldInitializeBidMode } from "@/lib/solo/biddingPresentation";
+const WEB_TRUMP_ORDER = ["clubs", "spades", "diamonds", "hearts"] as const satisfies readonly Suit[];
+
 export type { ConfirmableBidAction } from "@/lib/solo/biddingPresentation";
 export { shouldConfirmBidAction, bidConfirmationMessage, preferredBidMode, biddingTurnKey, shouldInitializeBidMode } from "@/lib/solo/biddingPresentation";
 type BidConfirmationFocusTarget = Pick<HTMLButtonElement, "disabled" | "focus" | "isConnected">;
@@ -60,6 +62,7 @@ export function BiddingPanel({
   playerId,
 }: BiddingPanelProps) {
   const { preferences } = usePlayerPreferences();
+  const selectionId = useId();
   const availableValues = useMemo(
     () => getAvailableBidValues(currentContract, biddingRules),
     [biddingRules, currentContract],
@@ -140,7 +143,9 @@ export function BiddingPanel({
 
   return (
     <section
+      aria-label="Enchères"
       data-action-only={actionOnly || undefined}
+      data-table-auction={!exerciseMode || undefined}
       className={`coinche-bidding-panel shrink-0 rounded-2xl border ${compact ? "p-2" : "px-3 py-2.5 sm:px-4"}`}
     >
       <div className="coinche-bidding-header mb-2 flex items-center justify-between gap-3">
@@ -168,18 +173,20 @@ export function BiddingPanel({
       ) : null}
 
       <div inert={activeConfirmation ? true : undefined} className={`coinche-bidding-layout grid gap-2 ${compact ? "grid-cols-[minmax(0,1fr)_auto]" : "lg:grid-cols-[1.15fr_1fr_1.35fr]"}`}>
-        <fieldset><legend className="sr-only">Valeur</legend><div className="coinche-bidding-values grid grid-cols-5 gap-1 pb-0.5">{availableValues.map((bidValue) => <button aria-label={`Valeur ${bidValue}`} aria-pressed={value === bidValue} className={`coinche-bidding-choice ${choiceHeight} min-w-11 rounded-lg px-2 text-xs font-black transition`} disabled={!canMakeBid} key={bidValue} onClick={() => setValue(bidValue)} type="button">{bidValue}</button>)}
+        <fieldset><legend className={exerciseMode ? "sr-only" : "club-auction-legend"}>Valeur</legend><div className="coinche-bidding-values grid grid-cols-5 gap-1 pb-0.5">{availableValues.map((bidValue) => <button aria-label={`Valeur ${bidValue}`} aria-pressed={value === bidValue} className={`coinche-bidding-choice ${choiceHeight} min-w-11 rounded-lg px-2 text-xs font-black transition`} disabled={!canMakeBid} key={bidValue} onClick={() => setValue(bidValue)} type="button">{bidValue}</button>)}
           <button className={`coinche-bidding-capot ${choiceHeight} min-w-11 rounded-lg px-2 text-xs font-bold`} disabled={!canMakeCapot} onClick={(event) => confirmed(bidConfirmationMessage("capot", currentContract, contractMode), shouldConfirmBidAction("capot", preferences), () => onCapot(contractMode), event.currentTarget)} type="button">Capot</button>
         </div></fieldset>
-        <fieldset><legend className="sr-only">Atout</legend><div className="coinche-bidding-modes flex gap-1 overflow-x-auto pb-0.5"><div className="coinche-bidding-suits">{SUITS.map((suit) => <button aria-label={`Atout ${SUIT_LABELS[suit]}`} aria-pressed={modeValue === suit} className={`coinche-bidding-choice ${choiceHeight} min-w-10 rounded-lg text-lg transition`} disabled={!canChooseMode} key={suit} onClick={() => setModeValue(suit)} type="button">{SUIT_SYMBOLS[suit]}</button>)}</div>{biddingRules?.allowNoTrump || biddingRules?.allowAllTrump ? <div className="coinche-bidding-special-modes">{biddingRules?.allowNoTrump ? <button aria-label="Atout Sans Atout" aria-pressed={modeValue === "no-trump"} className={`coinche-bidding-choice ${choiceHeight} min-w-10 rounded-lg px-2 text-[10px] font-black`} disabled={!canChooseMode} onClick={() => setModeValue("no-trump")} type="button">SA</button> : null}{biddingRules?.allowAllTrump ? <button aria-label="Atout Tout Atout" aria-pressed={modeValue === "all-trump"} className={`coinche-bidding-choice ${choiceHeight} min-w-10 rounded-lg px-2 text-[10px] font-black`} disabled={!canChooseMode} onClick={() => setModeValue("all-trump")} type="button">TA</button> : null}</div> : null}</div></fieldset>
+        <fieldset><legend className={exerciseMode ? "sr-only" : "club-auction-legend"}>Atout</legend><div className="coinche-bidding-modes flex gap-1 overflow-x-auto pb-0.5"><div className="coinche-bidding-suits">{WEB_TRUMP_ORDER.map((suit) => <button aria-label={`Atout ${SUIT_LABELS[suit]}`} data-suit={suit} aria-pressed={modeValue === suit} className={`coinche-bidding-choice ${choiceHeight} min-w-10 rounded-lg text-lg transition`} disabled={!canChooseMode} key={suit} onClick={() => setModeValue(suit)} type="button">{SUIT_SYMBOLS[suit]}</button>)}</div>{biddingRules?.allowNoTrump || biddingRules?.allowAllTrump ? <div className="coinche-bidding-special-modes">{biddingRules?.allowNoTrump ? <button aria-label="Atout Sans Atout" aria-pressed={modeValue === "no-trump"} className={`coinche-bidding-choice ${choiceHeight} min-w-10 rounded-lg px-2 text-[10px] font-black`} disabled={!canChooseMode} onClick={() => setModeValue("no-trump")} type="button">SA</button> : null}{biddingRules?.allowAllTrump ? <button aria-label="Atout Tout Atout" aria-pressed={modeValue === "all-trump"} className={`coinche-bidding-choice ${choiceHeight} min-w-10 rounded-lg px-2 text-[10px] font-black`} disabled={!canChooseMode} onClick={() => setModeValue("all-trump")} type="button">TA</button> : null}</div> : null}</div></fieldset>
         <div className={`coinche-bidding-actions ${compact ? "col-span-2" : ""}`}>
           <button
+            aria-label="Annoncer"
+            aria-describedby={canMakeBid && value !== "" && !exerciseMode ? selectionId : undefined}
             className={`coinche-bidding-primary rounded-lg px-2 py-2 text-xs font-black shadow ${exerciseTapHeight}`}
             disabled={!canMakeBid}
             onClick={handleBid}
             type="button"
           >
-            Annoncer
+            Annoncer{canMakeBid && value !== "" && !exerciseMode ? <span id={selectionId}> {value} {contractMode.kind === "suit" ? SUIT_SYMBOLS[contractMode.suit] : contractMode.kind === "no-trump" ? "SA" : "TA"}</span> : null}
           </button>
           <button
             className={`coinche-bidding-secondary rounded-lg px-2 py-2 text-xs font-bold ${exerciseTapHeight}`}
