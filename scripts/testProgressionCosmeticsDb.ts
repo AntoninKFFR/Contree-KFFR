@@ -319,7 +319,7 @@ try {
       .getByRole("button", { name: "Équiper Maître des enchères", exact: true })
       .waitFor();
     await page.goto(`${api}/profile`);
-    await page.getByRole("button", { name: "Modifier", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Modifier mon pseudo", exact: true }).waitFor();
     assert.equal(
       await page.locator("#profile-username .profile-title").count(),
       0,
