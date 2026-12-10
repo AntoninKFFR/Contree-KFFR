@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LeaderboardView } from "@/components/rating/LeaderboardView";
 import { PersonalRating } from "@/components/rating/PersonalRating";
-import { AppEmptyState, AppPage, AppPageHeader, appPrimaryActionClass, appSecondaryActionClass } from "@/components/ui/AppShell";
+import { AppEmptyState, AppPage, AppPageHeader, appPrimaryActionClass } from "@/components/ui/AppShell";
 import { getProfileUsername, MAX_USERNAME_LENGTH } from "@/lib/profiles";
 import { getRecentRatingHistory, type RatingHistoryPoint } from "@/lib/rating/history";
 import { getMyRatingSummary, getRatingLeaderboard, scanRatingLeaderboard, type LeaderboardEntry, type RatingSummary } from "@/lib/rating/queries";
@@ -90,12 +90,17 @@ function ConnectedLeaderboard({ userId }: { userId: string }) {
   useEffect(() => () => locateAbort.current?.abort(), []);
 
   useEffect(() => {
-    if (!focusOwnRow || query || state !== "ready") return;
+    if (!focusOwnRow || query || state === "loading") return;
     const row = board.current?.querySelector<HTMLElement>("[data-personal-rank=true]");
-    if (row) { row.focus({ preventScroll: true }); row.scrollIntoView({ block: "nearest" }); }
-    else setLocateNotice("Ta position a changé. Réessaie.");
+    if (state === "error") setLocateNotice("Impossible d’afficher ta ligne. Réessaie.");
+    else if (row) {
+      row.focus({ preventScroll: true });
+      row.scrollIntoView({ block: "nearest" });
+      const position = listing?.entries.find(entry => entry.username === username)?.position;
+      if (position) setSummary(value => value?.isRanked ? { ...value, position } : value);
+    } else setLocateNotice("Ta position a changé. Réessaie.");
     setFocusOwnRow(false);
-  }, [focusOwnRow, query, state, listing]);
+  }, [focusOwnRow, query, state, listing, username]);
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -118,7 +123,7 @@ function ConnectedLeaderboard({ userId }: { userId: string }) {
 
   async function findMe() {
     const client = getSupabaseClient();
-    if (!client || !username || !summary?.position || locating) return;
+    if (!client || !username || !summary?.isRanked || locating) return;
     const controller = new AbortController();
     locateAbort.current = controller;
     setLocating(true);
@@ -151,21 +156,21 @@ function ConnectedLeaderboard({ userId }: { userId: string }) {
   const hasNext = filtered ? (matches?.length ?? 0) > (page + 1) * PAGE_SIZE : listing?.hasNext ?? false;
 
   return <div className="club-leaderboard-grid">
-    <section ref={board} aria-label="Joueurs classés">
+    <section ref={board} aria-labelledby="leaderboard-general-title">
+      <h2 id="leaderboard-general-title">Classement général</h2>
       <div className="club-leaderboard-tools">
         <form role="search" aria-label="Recherche dans le classement" onSubmit={search}>
           <input type="search" aria-label="Rechercher un joueur" placeholder="Rechercher un joueur" maxLength={MAX_USERNAME_LENGTH} value={draft} onChange={(event) => setDraft(event.target.value)} />
-          <button type="submit" className={appSecondaryActionClass} disabled={locating}>Rechercher</button>
+          <button type="submit" className="club-multi-button" disabled={locating}>Rechercher</button>
         </form>
         {query ? <button className="club-text-action" disabled={locating} onClick={clearSearch} type="button">Effacer la recherche</button> : null}
-        {summary?.isRanked && username ? <button className={appSecondaryActionClass} disabled={locating} onClick={() => void findMe()} type="button">{locating ? "Recherche de ta position…" : "Me trouver"}</button> : null}
       </div>
-      {locateNotice ? <p className="club-leaderboard-notice" role="status">{locateNotice}</p> : null}
-      <LeaderboardView state={visibleState} entries={entries} page={page} hasNext={hasNext} username={username} filtered={filtered}
+      <LeaderboardView state={visibleState} entries={entries} page={page} hasNext={hasNext} username={username} filtered={filtered} locating={locating}
         onNext={() => setPage(value => value + 1)} onPrevious={() => setPage(value => Math.max(0, value - 1))}
         onRetry={() => setListRetry(value => value + 1)} />
     </section>
-    <PersonalRating summary={summary} failed={summaryFailed} history={history} onRetry={() => setPersonalRetry(value => value + 1)} />
+    <PersonalRating summary={summary} failed={summaryFailed} history={history} onRetry={() => setPersonalRetry(value => value + 1)}
+      locate={summary?.isRanked && username ? { pending: locating, notice: locateNotice, onClick: () => void findMe() } : undefined} />
   </div>;
 }
 
