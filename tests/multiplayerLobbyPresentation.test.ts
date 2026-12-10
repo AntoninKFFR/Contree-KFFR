@@ -115,7 +115,7 @@ describe("compact multiplayer lobby and finish", () => {
     expect(markup).not.toContain("Tu es assis.");
   });
 
-  it("uses theme text, surface and border tokens for the finished scores", () => {
+  it("uses the Club result and presents both scores and teams", () => {
     const markup = renderToStaticMarkup(React.createElement(FinishedRoomCard, {
       isHost: true, isResettingRoom: false, onRematch: () => undefined,
       presentation: {
@@ -126,14 +126,22 @@ describe("compact multiplayer lobby and finish", () => {
         ],
       },
       rating: { kind: "unrated" },
+      targetScore: 1000,
+      roundScore: { 0: 140, 1: 20 },
     }));
     expect(markup).toContain("Partie terminée");
     expect(markup).toContain("Koyora et Max");
     expect(markup).toContain("Zazou et Thomas");
     expect(markup).not.toContain("Score équipe 0");
     expect(markup).not.toContain("Score équipe 1");
-    expect(markup).toContain("text-[color:var(--text-primary)]");
-    expect(markup).toContain("text-[color:var(--text-secondary)]");
+    expect(markup).toContain('class="club-table-result club-table-result--finished" data-outcome="win"');
+    expect(markup).toContain('class="club-table-result-header"><p>Partie terminée</p><h1>Victoire</h1>');
+    expect(markup).toContain('class="club-table-result-left"><strong>720</strong>');
+    expect(markup).toContain('class="club-table-result-right"><strong>640</strong>');
+    expect(markup).toContain("Équipe gagnante");
+    expect(markup).toContain("Partie non classée");
+    expect(markup).toContain("Détails de la partie");
+    expect(markup).toContain("140 — 20");
     expect(markup).not.toContain("text-stone-800");
     expect(markup).toContain("Retour au lobby");
     expect(markup).not.toContain("Retour à la table");

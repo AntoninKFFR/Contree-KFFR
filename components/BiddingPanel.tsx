@@ -10,7 +10,7 @@ import type { Bid, BidValue, Contract, ContractMode, PlayerId, Suit } from "@/en
 
 
 import { shouldConfirmBidAction, bidConfirmationMessage, preferredBidMode, biddingTurnKey, shouldInitializeBidMode } from "@/lib/solo/biddingPresentation";
-const WEB_TRUMP_ORDER = ["clubs", "spades", "diamonds", "hearts"] as const satisfies readonly Suit[];
+const WEB_TRUMP_ORDER = ["clubs", "hearts", "spades", "diamonds"] as const satisfies readonly Suit[];
 
 export type { ConfirmableBidAction } from "@/lib/solo/biddingPresentation";
 export { shouldConfirmBidAction, bidConfirmationMessage, preferredBidMode, biddingTurnKey, shouldInitializeBidMode } from "@/lib/solo/biddingPresentation";

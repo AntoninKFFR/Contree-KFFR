@@ -60,7 +60,7 @@ describe("gameplay polish", () => {
       expect(markup).not.toContain(">Surcontrer</button>");
       expect(markup.includes(">Générale</button>")).toBe(generale);
       expect(markup).toContain('aria-label="Valeur 80"');
-      expect([...markup.matchAll(/data-suit="([^"]+)"/g)].map((match) => match[1])).toEqual(["clubs", "spades", "diamonds", "hearts"]);
+      expect([...markup.matchAll(/data-suit="([^"]+)"/g)].map((match) => match[1])).toEqual(["clubs", "hearts", "spades", "diamonds"]);
     }
   });
 
