@@ -369,7 +369,7 @@ export function PileCountClient({ mode }: { mode: PileCountMode }) {
       {phase === "scrolling" ? <div className="mt-5">
         <PileFacts compact exercise={exercise} />
         {isManual ? <div className="mt-3"><Chrono ms={elapsed} /></div> : null}
-        <div className="mt-4"><PileCard card={exercise.cards[shown]} position={shown + 1} total={cardTotal} /></div>
+        <div className="club-training-stage club-pile-stage mt-4"><PileCard card={exercise.cards[shown]} position={shown + 1} total={cardTotal} /></div>
         <p className="mt-4 text-center text-sm font-bold">Carte {shown + 1} / {cardTotal}</p>
         {progressBar}
         {isManual ? <>

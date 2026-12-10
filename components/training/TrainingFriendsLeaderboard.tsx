@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { AppSurface } from "@/components/ui/AppShell";
 import { formatDuration } from "@/components/training/pileCountCopy";
 import { MEMORY_AXIS_IDS, MEMORY_LABELS, MEMORY_LEVELS } from "@/engine/training/memory";
 import { OPPONENT_VOIDS_LEVELS } from "@/engine/training/opponentVoids";
@@ -17,8 +16,9 @@ const AXES: { id: PersistablePuzzleAxisId; label: string; levels: number }[] = [
 type QueryResult = { key: string; result: TrainingLeaderboardResult };
 const scoreFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 3 });
 
-export function TrainingFriendsLeaderboard({ signedIn, authEpoch, authGeneration }: {
+export function TrainingFriendsLeaderboard({ signedIn, username, authEpoch, authGeneration }: {
   signedIn: boolean | null;
+  username?: string | null;
   authEpoch: number;
   authGeneration: RefObject<number>;
 }) {
@@ -43,14 +43,15 @@ export function TrainingFriendsLeaderboard({ signedIn, authEpoch, authGeneration
   }, [signedIn, authEpoch, authGeneration, axisId, level]);
 
   const current = query?.key === key ? query.result : null;
-  return <AppSurface className="mt-4">
-    <h2 className="text-2xl font-black">Classement entre amis</h2>
+  return <section className="club-training-config" aria-label="Classement entre amis">
+    <h2>Classement entre amis</h2>
+    <p>Compare les séries vérifiées du même exercice et du même niveau.</p>
     {signedIn === false ? <p className="mt-3 text-sm text-[var(--text-secondary)]">Connecte-toi pour comparer tes records avec ceux de tes amis.</p>
       : signedIn === null ? <p className="mt-3 text-sm text-[var(--text-secondary)]" role="status">Chargement du compte…</p>
         : <>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">Axe
-              <select aria-label="Axe du classement" className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-[var(--text-primary)]"
+          <div className="club-training-filters">
+            <label >Exercice
+              <select aria-label="Axe du classement" className="club-training-select"
                 value={axisId} onChange={(event) => {
                   if (isPersistablePuzzleAxisId(event.target.value)) {
                     setAxisId(event.target.value);
@@ -60,8 +61,8 @@ export function TrainingFriendsLeaderboard({ signedIn, authEpoch, authGeneration
                 {AXES.map((axis) => <option key={axis.id} value={axis.id}>{axis.label}</option>)}
               </select>
             </label>
-            <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">Niveau
-              <select aria-label="Niveau du classement" className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-[var(--text-primary)]"
+            <label >Niveau
+              <select aria-label="Niveau du classement" className="club-training-select"
                 value={level} onChange={(event) => setLevel(Number(event.target.value))}>
                 {Array.from({ length: selectedAxis.levels }, (_, index) => index + 1)
                   .map((availableLevel) => <option key={availableLevel} value={availableLevel}>Niveau {availableLevel}</option>)}
@@ -72,15 +73,15 @@ export function TrainingFriendsLeaderboard({ signedIn, authEpoch, authGeneration
             : current.status === "failed" ? <p className="mt-4 text-sm text-[var(--text-secondary)]" role="status">Classement indisponible pour le moment.</p>
               : current.status === "signed-out" ? <p className="mt-4 text-sm text-[var(--text-secondary)]" role="status">Connecte-toi pour comparer tes records avec ceux de tes amis.</p>
                 : current.entries.length === 0 ? <p className="mt-4 text-sm text-[var(--text-secondary)]" role="status">Aucun record à afficher pour ce niveau.</p>
-                  : <ol className="mt-4 space-y-2" aria-label="Classement entre amis">
-                    {current.entries.map((entry, index) => <li key={`${entry.username}:${index}`} className="flex min-w-0 items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-3 py-2 text-sm">
-                      <span className="w-7 shrink-0 font-bold text-[var(--accent)]">{index + 1}.</span>
-                      <span className="min-w-0 flex-1 break-words font-semibold">{entry.username}</span>
-                      <span className="shrink-0 text-right tabular-nums">{scoreFormat.format(entry.bestScore)} / 10
-                        {entry.bestDurationMs !== null ? <span className="block text-xs text-[var(--text-secondary)]">{formatDuration(entry.bestDurationMs)}</span> : null}
-                      </span>
-                    </li>)}
-                  </ol>}
+                  : <table className="club-training-table" aria-label="Classement entre amis">
+                    <thead><tr><th scope="col">#</th><th scope="col">Joueur</th><th scope="col">Score</th><th scope="col">Temps</th></tr></thead>
+                    <tbody>{current.entries.map((entry, index) => <tr key={`${entry.username}:${index}`} data-viewer={entry.username === username || undefined}>
+                      <td>{index + 1}</td>
+                      <th scope="row">{entry.username}{entry.username === username ? <small> · Moi</small> : null}</th>
+                      <td>{scoreFormat.format(entry.bestScore)} / 10</td>
+                      <td>{entry.bestDurationMs !== null ? formatDuration(entry.bestDurationMs) : "—"}</td>
+                    </tr>)}</tbody>
+                  </table>}
         </>}
-  </AppSurface>;
+  </section>;
 }

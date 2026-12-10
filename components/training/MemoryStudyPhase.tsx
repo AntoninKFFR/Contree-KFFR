@@ -27,16 +27,18 @@ function PlayedCards({ cards, playerNames }: { cards: PlayedCard[]; playerNames:
   </ol>;
 }
 
-export function TrainingStudyPhase({ observation, trump, playerNames, instruction, onAnswer }: {
+export function TrainingStudyPhase({ observation, trump, playerNames, instruction, onAnswer, felt = false }: {
   observation: TrainingObservation;
   trump: Suit;
   playerNames: Record<PlayerId, string>;
   instruction: string;
   onAnswer: () => void;
+  felt?: boolean;
 }) {
   return <section aria-label="Phase d’observation">
     <p className="font-semibold">{instruction}</p>
     <p className="mt-1 text-sm text-[var(--text-secondary)]">Atout : {SUIT_SYMBOLS[trump]}</p>
+    <div className={felt ? "club-training-stage club-memory-stage mt-3" : "contents"}>
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {observation.completedTricks.map((cards, index) => <div key={index} className="rounded-xl border border-[var(--border)] p-2">
         <h2 className="mb-2 text-sm font-black">Pli {index + 1}</h2>
@@ -48,11 +50,12 @@ export function TrainingStudyPhase({ observation, trump, playerNames, instructio
       </div> : null}
     </div>
     {observation.ownHand ? <div className="mt-4"><TrainingOwnHand cards={observation.ownHand} /></div> : null}
+    </div>
     <button type="button" className="mt-5 min-h-11 rounded-xl bg-[var(--accent)] px-5 py-2 font-bold text-white" onClick={onAnswer}>Répondre</button>
   </section>;
 }
 
-export function MemoryStudyPhase({ exercise, onAnswer }: { exercise: MemoryExercise; onAnswer: () => void }) {
-  return <TrainingStudyPhase observation={exercise.observation} trump={exercise.trump} playerNames={exercise.playerNames}
+export function MemoryStudyPhase({ exercise, onAnswer, felt }: { exercise: MemoryExercise; onAnswer: () => void; felt?: boolean }) {
+  return <TrainingStudyPhase felt={felt} observation={exercise.observation} trump={exercise.trump} playerNames={exercise.playerNames}
     instruction="Observe les cartes jouées dans l’ordre des plis, puis mémorise-les." onAnswer={onAnswer} />;
 }

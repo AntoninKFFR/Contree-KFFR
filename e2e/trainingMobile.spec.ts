@@ -7,7 +7,8 @@ import { trainingUIFixture, LONG_TRAINING_NAME, LONG_TRAINING_LEVEL } from "./he
 
 const themes = ["dark", "light"] as const;
 const safe = { top: 24, bottom: 34, left: 0, right: 0 };
-const card = (page: Page, name: string) => page.locator(".training-mode-card").filter({ has: page.getByRole("heading", { name, exact: true }) });
+const choose = (page: Page, name: string) => page.getByRole("button", { name: `Choisir ${name}`, exact: true });
+const back = (page: Page) => page.getByRole("button", { name: /Tous les exercices/ });
 
 async function touchTargets(locator: Locator) {
   const boxes = await locator.evaluateAll((elements) => elements.map((element) => { const box = element.getBoundingClientRect(); return { width: box.width, height: box.height }; }));
@@ -22,7 +23,7 @@ async function reachable(page: Page, action: Locator) {
   await touchTargets(action);
 }
 async function anchorBelowHeader(page: Page, id: string) {
-  const heading = page.locator(`#${id} h2`);
+  const heading = page.locator(`#${id} h3`).first();
   await expect(heading).toBeInViewport({ ratio: 1 });
   // The h2 follows the section padding and kicker, in addition to the 12 px
   // visual scroll margin. 56 px allows that chrome, but not a second header.
@@ -42,49 +43,45 @@ for (const theme of themes) for (const records of ["guest", "empty", "multiple",
     const errors = monitorBrowserErrors(page);
     await installTrainingMobileFixture(page, { theme, records, unlocked: records === "multiple" });
     await page.goto("/training");
-    if (records === "guest") await expect(page.getByText("Connecte-toi pour synchroniser tes records. Les annonces restent locales.")).toBeVisible();
+    const tabs = page.getByRole("tablist", { name: "Rubriques d’entraînement" });
+    await tabs.getByRole("tab", { name: "Mes records" }).click();
+    if (records === "guest") await expect(page.getByText(/Connecte-toi pour synchroniser/)).toBeVisible();
     if (records === "error") await expect(page.getByText("Records du compte indisponibles pour le moment.")).toBeVisible();
     if (records === "multiple") {
-      await expect(page.getByText("Record compte : 10 / 10 · Meilleur temps : 123,4 s · Niveau 4")).toBeVisible();
-      await expect(card(page, "Valeur d’un pli").getByText("Niveau 1 · Record local : 10 / 10")).toBeVisible();
-      await expect(card(page, "Valeur d’un pli").locator(".training-card-record")).toHaveCount(4);
-      await expect(page.getByRole("link", { name: "Jouer en Survie" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Compter son tas en mode Normal" })).toBeVisible();
-    } else {
-      await expect(card(page, "Valeur d’un pli").getByRole("link", { name: "Niveau 1 · Fondamentaux" })).toHaveAttribute("aria-current", "step");
-      await expect(card(page, "Valeur d’un pli").getByLabel("Niveau 2 verrouillé")).toHaveJSProperty("tagName", "SPAN");
-      await expect(page.getByRole("link", { name: "Jouer en Survie" })).toHaveCount(0);
-      await expect(page.getByRole("link", { name: "Compter son tas en mode Normal" })).toHaveCount(0);
+      const table = page.getByRole("table", { name: "Records par exercice et niveau" });
+      await expect(table.getByRole("row", { name: /Cartes tombées.*Niveau 4.*10 \/ 10.*123,4 s.*Compte vérifié/ })).toBeVisible();
+      await expect(table.getByRole("row", { name: /Valeur d’un pli.*Fondamentaux.*10 \/ 10.*Local/ })).toBeVisible();
+      await expect(table.getByRole("row", { name: /Valeur d’un pli/ })).toHaveCount(4);
     }
-    const featured = card(page, "Lire les enchères");
-    await expect(featured).toHaveClass(/training-mode-card-featured/);
-    await expect(featured.getByRole("link", { name: "Jouer à deux" })).toHaveAttribute("href", "/training/duo");
-    await expect(featured.getByRole("link", { name: "Voir les conventions" })).toHaveAttribute("href", "/training/conventions/bidding");
+    await tabs.getByRole("tab", { name: "Exercices" }).click();
+    await choose(page, "Valeur d’un pli").click();
+    await expect(page.getByRole("button", { name: /Fondamentaux/ })).toBeEnabled();
+    await expect(page.getByRole("button", { name: /Confirmé/ })).toBeEnabled({ enabled: records === "multiple" });
+    await back(page).click();
+    await page.getByRole("button", { name: /Défis/ }).click();
+    await expect(page.getByRole("link", { name: "Jouer en Survie" })).toHaveCount(records === "multiple" ? 1 : 0);
+    await back(page).click();
+    await choose(page, "Compter son tas").click();
+    await expect(page.getByRole("button", { name: /Normal/ })).toBeEnabled({ enabled: records === "multiple" });
+    await back(page).click();
     for (const viewport of TRAINING_VIEWPORTS) {
       await setMobileViewport(page, viewport); await simulateSafeAreas(page, safe);
       await expectNoPageHorizontalOverflow(page);
-      if (viewport.width === 390 && records === "multiple") {
-        // Compare the scoped density with the existing base styles in the same
-        // browser: platform fonts can change wrapping and absolute heights.
-        await page.evaluate(() => document.fonts.ready);
-        const header = page.locator(".coinche-page-header");
-        const section = page.locator("#calculer");
-        const trickCard = card(page, "Valeur d’un pli");
-        const compact = { header: (await header.boundingBox())!.height, section: (await section.boundingBox())!.height, card: (await trickCard.boundingBox())!.height };
-        const trainingPage = page.locator(".training-page");
-        await trainingPage.evaluate((element) => element.classList.remove("training-page"));
-        const base = { header: (await header.boundingBox())!.height, section: (await section.boundingBox())!.height, card: (await trickCard.boundingBox())!.height };
-        await page.locator(".coinche-app-page").evaluate((element) => element.classList.add("training-page"));
-        expect(compact.header).toBeLessThan(base.header);
-        expect(compact.section).toBeLessThan(base.section * .85);
-        expect(compact.card).toBeLessThan(base.card * .9);
-        expect((await card(page, "Valeur d’un pli").locator(".training-level-track").boundingBox())!.height).toBe(44);
+      await touchTargets(page.locator(".club-training-categories button, .club-training-category button"));
+      for (const [label, expected] of [["Calculer",2], ["Mémoriser",4], ["Déduire",1], ["Annoncer",2]] as const) {
+        const category = page.getByRole("button", { name: label, exact: true });
+        await category.click();
+        await expect(category).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator(".club-training-category article")).toHaveCount(expected);
+        expect(await page.locator(".club-training-category article").evaluateAll(rows => rows.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
       }
-      await touchTargets(page.locator(".training-card-action, .training-level-available"));
-      // Do not hide overflowing descriptions, metadata or level tracks inside a card.
-      expect(await page.locator(".training-mode-card, .training-level-track").evaluateAll((elements) => elements.every((element) => element.scrollWidth <= element.clientWidth))).toBe(true);
-      for (const id of ["calculer", "memoriser", "deduire", "annoncer"]) await expect(page.locator(`#${id} h2`)).toBeVisible();
-      await reachable(page, featured.getByRole("link", { name: "Jouer en solo" }));
+      await expect(page.getByRole("link", { name: /Jouer à deux/ })).toHaveAttribute("href", "/training/duo");
+      await expect(page.getByRole("link", { name: /Consulter les conventions/ })).toHaveAttribute("href", "/training/conventions/bidding");
+      await choose(page, "Lire les enchères").click();
+      await touchTargets(page.locator(".club-training-levels button"));
+      await reachable(page, page.getByRole("link", { name: "Commencer la série" }));
+      await back(page).click();
+      await page.getByRole("button", { name: "Calculer", exact: true }).click();
     }
     if (records !== "error") errors.assertClean(); // The 500 response is intentional in the account failure fixture.
   });
@@ -104,7 +101,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
       try {
         await prepare(directPage);
         await directPage.goto(`/training#${id}`);
-        await expect(directPage.getByText("Connecte-toi pour synchroniser tes records. Les annonces restent locales.")).toBeVisible();
+        await expect(directPage.getByRole("tab", { name: "Exercices" })).toHaveAttribute("aria-selected", "true");
         await anchorBelowHeader(directPage, id); await expectNoPageHorizontalOverflow(directPage);
         expect(documentRequests).toBe(1); // Native target alignment must not reload the document.
       } finally { await directPage.close(); }
@@ -115,7 +112,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     await navigation.getByRole("button", { name: "Entraînement", exact: true }).click();
     await navigation.getByRole("link", { name: "Mémoriser", exact: true }).click();
     await expect(page).toHaveURL(/\/training#memoriser$/); await expect(page.getByRole("dialog", { name: "Navigation KFFR" })).toHaveCount(0);
-    await expect(page.getByText("Connecte-toi pour synchroniser tes records. Les annonces restent locales.")).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Exercices" })).toHaveAttribute("aria-selected", "true");
     await anchorBelowHeader(page, "memoriser");
   });
 

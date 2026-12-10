@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const pages = ["/training", "/solo", "/multiplayer", "/friends", "/rules", "/profile", "/history", "/leaderboard"];
+const pages = ["/solo", "/training", "/multiplayer", "/friends", "/rules", "/profile", "/history", "/leaderboard"];
 
 for (const viewport of [
   { width: 390, height: 844 },
@@ -22,7 +22,7 @@ for (const viewport of [
       const box = await header.boundingBox();
       expect(box).not.toBeNull();
       const bounds = { left: box!.x, right: box!.x + box!.width, width: box!.width };
-      if (expected && (isMultiplayer || isSocial)) {
+      if (expected && (isMultiplayer || isSocial || path === "/training")) {
         expect(Math.abs(bounds.left + bounds.width / 2 - (expected.left + expected.width / 2)), `${path} shares the page center`).toBeLessThanOrEqual(2);
       } else if (expected) {
         expect(Math.abs(bounds.left - expected.left), `${path} left edge`).toBeLessThanOrEqual(2);
@@ -57,17 +57,20 @@ for (const viewport of [
   });
 }
 
-test("@smoke Calculer keeps one exercise card with levels inside and challenges apart", async ({ page }) => {
+test("@smoke Calculer keeps a compact exercise list and opens levels and challenges separately", async ({ page }) => {
   await page.goto("/training");
-  const calculating = page.locator("section[aria-labelledby='calculer']");
-  const trick = calculating.locator("article.training-mode-card").filter({ has: page.getByRole("heading", { name: "Valeur d’un pli" }) });
-  await expect(trick).toHaveCount(1);
-  await expect(trick.getByLabel("Niveaux de Valeur d’un pli")).toBeVisible();
-  await expect(trick.getByRole("link", { name: "Niveau 1 · Fondamentaux" })).toHaveAttribute("href", "/training/puzzle/trick-value?level=1");
-  await expect(trick.getByLabel("Niveau 2 verrouillé")).toBeVisible();
-  await expect(calculating.getByRole("heading", { name: "Fondamentaux", exact: true })).toHaveCount(0);
-  await expect(calculating.getByRole("heading", { name: "Confirmé", exact: true })).toHaveCount(0);
-  await expect(calculating.getByRole("heading", { name: "Défis" })).toBeVisible();
-  await expect(calculating.getByRole("heading", { name: "Survie" })).toBeVisible();
-  await expect(calculating.getByRole("heading", { name: "Blitz" })).toBeVisible();
+  const calculating = page.locator("#calculer");
+  await expect(calculating.getByRole("article")).toHaveCount(2);
+  await expect(calculating.getByRole("heading", { name: "Valeur d’un pli" })).toHaveCount(1);
+  await expect(page.getByRole("group", { name: "Niveaux de Valeur d’un pli" })).toHaveCount(0);
+  await calculating.getByRole("button", { name: "Choisir Valeur d’un pli" }).click();
+  await expect(calculating).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Niveaux de Valeur d’un pli" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Confirmé.*Verrouillé/ })).toBeDisabled();
+  await expect(page.getByRole("link", { name: "Commencer la série" })).toHaveAttribute("href", "/training/puzzle/trick-value?level=1");
+  await page.getByRole("button", { name: /Tous les exercices/ }).click();
+  await page.getByRole("button", { name: /Défis/ }).click();
+  await expect(page.getByRole("heading", { name: "Défis" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Survie" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Blitz" })).toBeVisible();
 });

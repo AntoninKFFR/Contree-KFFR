@@ -23,9 +23,13 @@ async function preload(page: Page) {
 test("@smoke memory hub exposes all four axes", async ({ page }) => {
   const monitor = monitorBrowserErrors(page);
   await page.goto("/training");
-  await expect(page.getByRole("heading", { name: "Mémoriser", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Compter son tas" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Compter son tas en mode Débutant" })).toBeVisible();
+  await page.getByRole("button", { name: "Choisir Compter son tas" }).click();
+  await expect(page.getByRole("link", { name: "Commencer", exact: true })).toHaveAttribute("href", "/training/puzzle/pile-count?mode=beginner");
+  await page.getByRole("button", { name: /Tous les exercices/ }).click();
+  await page.getByRole("button", { name: "Mémoriser", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Mémoriser", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Compter son tas" })).toHaveCount(0);
   for (const label of ["Cartes maîtresses", "Maîtresses en main", "Cartes tombées", "Mémoire d’un pli"]) {
     await expect(page.getByRole("heading", { name: label })).toBeVisible();
   }

@@ -46,12 +46,13 @@ describe("shared visual system", () => {
     expect(empty).toContain("<h2>Aucune partie</h2>");
   });
 
-  it("keeps the trick-value levels in one card without a repeated resume panel", () => {
+  it("keeps exercise levels and launch in a separate configuration panel", () => {
     const hub = readFileSync("components/training/TrainingHubClient.tsx", "utf8");
     const ui = readFileSync("components/training/TrainingUI.tsx", "utf8");
-    expect(hub).toContain("recordLabel");
+    expect(hub).toContain("exerciseLevels(exercise, progress)");
     expect(hub).not.toContain('className="training-resume"');
-    expect(hub.match(/<TrainingLevelTrack title="Valeur d’un pli"/g)).toHaveLength(1);
+    expect(hub.match(/href=\{level\.href\}/g)).toHaveLength(1);
+    expect(hub).toContain('aria-label="Configuration de l’exercice"');
     expect(ui).toContain('className="sr-only"');
   });
 });

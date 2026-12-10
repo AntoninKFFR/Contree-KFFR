@@ -17,13 +17,13 @@ test("@smoke bid-reading hub, ten questions, local progress and no server record
     if (request.url().includes("/api/training/series") && request.method() === "POST") posts.push(request.url());
   });
   await page.goto("/training");
-  const card = page.locator("article").filter({ has: page.getByRole("heading", { name: "Lire les enchères" }) });
-  await expect(card).toBeVisible();
-  await expect(card.getByText("Niveau 1 · Lire une ouverture")).toBeVisible();
-  await expect(card.getByRole("link", { name: "Voir les conventions" })).toBeVisible();
-  await expect(card.getByRole("link", { name: "Jouer à deux" })).toHaveAttribute("href", "/training/duo");
-  await expect(card.getByText("Même série, deux réponses indépendantes.")).toBeVisible();
-  await card.getByRole("link", { name: "Jouer en solo" }).click();
+  await page.getByRole("button", { name: "Annoncer", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Lire les enchères", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Jouer à deux/ })).toHaveAttribute("href", "/training/duo");
+  await page.getByRole("button", { name: "Choisir Lire les enchères" }).click();
+  await expect(page.getByRole("button", { name: /Lire une ouverture/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("link", { name: "Voir les conventions V4.1" })).toBeVisible();
+  await page.getByRole("link", { name: "Commencer la série" }).click();
   for (let index = 1; index <= 10; index += 1) {
     await expect(page.getByLabel(`Exercice ${index} sur 10`)).toBeVisible();
     const history = page.getByRole("region", { name: "Historique public des enchères" });

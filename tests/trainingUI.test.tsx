@@ -50,7 +50,7 @@ describe("TrainingUI information and accessibility", () => {
     expect(screen.getByText("4").closest("p")?.textContent).toBe("Score 4");
     const progress = screen.getByRole("progressbar", { name: "Progression de la série" });
     expect(["aria-valuemin", "aria-valuemax", "aria-valuenow"].map((key) => progress.getAttribute(key))).toEqual(["0", "10", "3"]);
-    expect(screen.getByLabelText("Exercice 3 sur 10")).toBeTruthy(); expect(screen.getByText("30 %")).toBeTruthy();
+    expect(screen.getByLabelText("Exercice 3 sur 10")).toBeTruthy(); expect(screen.getByRole("progressbar", { name: "Progression de la série" }).getAttribute("aria-valuenow")).toBe("3");
     expect(screen.getByRole("link", { name: /Retour à l’entraînement/ }).getAttribute("href")).toBe("/training");
   });
   it("preserves the heading focus target used by shared sessions", () => {

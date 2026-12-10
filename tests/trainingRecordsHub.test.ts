@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React, { createElement } from "react";
-import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ readAccount: vi.fn(), onAuth: vi.fn(), client: vi.fn() }));
@@ -33,7 +33,7 @@ vi.stubGlobal("React", React);
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.client.mockReturnValue({ auth: { onAuthStateChange: mocks.onAuth } });
+  mocks.client.mockReturnValue({ auth: { onAuthStateChange: mocks.onAuth, getSession: async () => ({ data: { session: null } }) } });
   mocks.onAuth.mockReturnValue({ data: { subscription: { unsubscribe: () => {} } } });
 });
 
@@ -43,20 +43,22 @@ describe("training hub account records", () => {
       { axisId: "trick-value", level: 1, bestScore: 10, bestDurationMs: 42_300 },
     ] });
     render(createElement(TrainingHubClient));
+    fireEvent.click(screen.getByRole("button", { name: "Choisir Valeur d’un pli" }));
     await waitFor(() => expect(screen.getByText(/Record compte : 10 \/ 10/)).toBeTruthy());
-    const trickCard = screen.getByRole("heading", { name: "Valeur d’un pli" }).closest("article")!;
-    expect(within(trickCard).getByText("Record local · 8 / 10")).toBeTruthy();
-    expect(screen.getByText(/Meilleur temps : 42,3 s/)).toBeTruthy();
-    expect(within(trickCard).getByRole("link", { name: "Jouer" })).toBeTruthy();
+    expect(screen.getByText("Record local · 8 / 10")).toBeTruthy();
+    expect(screen.getByText(/42,3 s/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Commencer la série" }).getAttribute("href")).toBe("/training/puzzle/trick-value?level=1");
   });
 
   it("keeps anonymous puzzles accessible and shows no account record", async () => {
     mocks.readAccount.mockResolvedValue({ signedIn: false, failed: false, records: [] });
     render(createElement(TrainingHubClient));
-    await waitFor(() => expect(screen.getByText(/Connecte-toi pour synchroniser tes records/)).toBeTruthy());
-    expect(screen.queryByText(/Record compte :/)).toBeNull();
-    const trickCard = screen.getByRole("heading", { name: "Valeur d’un pli" }).closest("article")!;
-    expect(within(trickCard).getByRole("link", { name: "Jouer" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Mes records" }));
+    await waitFor(() => expect(screen.getByText(/Connecte-toi pour synchroniser/)).toBeTruthy());
+    expect(screen.queryByText("Compte vérifié")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Exercices" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choisir Valeur d’un pli" }));
+    expect(screen.getByRole("link", { name: "Commencer la série" })).toBeTruthy();
   });
 
   it("discards a pending account A read after sign-out", async () => {
@@ -64,15 +66,16 @@ describe("training hub account records", () => {
     mocks.readAccount.mockReturnValue(pendingA.promise);
     render(createElement(TrainingHubClient));
     expect(mocks.readAccount).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("tab", { name: "Mes records" }));
 
     await act(async () => { authCallback()("SIGNED_OUT", null); });
-    expect(screen.getByText(/Connecte-toi pour synchroniser tes records/)).toBeTruthy();
+    expect(screen.getByText(/Connecte-toi pour synchroniser/)).toBeTruthy();
 
     await act(async () => { pendingA.resolve({ signedIn: true, failed: false, records: [
       { axisId: "trick-value", level: 1, bestScore: 10, bestDurationMs: 30_000 },
     ] }); });
-    expect(screen.queryByText(/Record compte : 10 \/ 10/)).toBeNull();
-    expect(screen.getByText(/Connecte-toi pour synchroniser tes records/)).toBeTruthy();
+    expect(screen.queryByRole("row", { name: /10 \/ 10.*Compte vérifié/ })).toBeNull();
+    expect(screen.getByText(/Connecte-toi pour synchroniser/)).toBeTruthy();
   });
 
   it("keeps account B's records when the older account A read finishes last", async () => {
@@ -81,18 +84,19 @@ describe("training hub account records", () => {
     mocks.readAccount.mockReturnValueOnce(pendingA.promise).mockReturnValueOnce(pendingB.promise);
     render(createElement(TrainingHubClient));
     expect(mocks.readAccount).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("tab", { name: "Mes records" }));
 
     await act(async () => { authCallback()("SIGNED_IN", { access_token: "account-b" }); });
     await waitFor(() => expect(mocks.readAccount).toHaveBeenCalledTimes(2));
     await act(async () => { pendingB.resolve({ signedIn: true, failed: false, records: [
       { axisId: "trick-value", level: 1, bestScore: 7, bestDurationMs: null },
     ] }); });
-    expect(screen.getByText(/Record compte : 7 \/ 10/)).toBeTruthy();
+    expect(screen.getByRole("row", { name: /7 \/ 10.*Compte vérifié/ })).toBeTruthy();
 
     await act(async () => { pendingA.resolve({ signedIn: true, failed: false, records: [
       { axisId: "trick-value", level: 1, bestScore: 10, bestDurationMs: 30_000 },
     ] }); });
-    expect(screen.getByText(/Record compte : 7 \/ 10/)).toBeTruthy();
-    expect(screen.queryByText(/Record compte : 10 \/ 10/)).toBeNull();
+    expect(screen.getByRole("row", { name: /7 \/ 10.*Compte vérifié/ })).toBeTruthy();
+    expect(screen.queryByRole("row", { name: /10 \/ 10.*Compte vérifié/ })).toBeNull();
   });
 });

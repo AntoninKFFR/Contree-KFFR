@@ -12,11 +12,11 @@ for (const viewport of viewports) {
 
     await page.goto("/training");
     await expect(page.getByRole("heading", { name: "Entraînement", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Annoncer", exact: true })).toBeVisible();
-    const reading = page.locator("article").filter({ has: page.getByRole("heading", { name: "Lire les enchères" }) });
-    await expect(reading.getByRole("link", { name: "Jouer en solo" })).toBeVisible();
-    await expect(reading.getByRole("link", { name: "Jouer à deux" })).toBeVisible();
-    const action = reading.getByRole("link", { name: "Jouer en solo" });
+    await page.getByRole("button", { name: "Annoncer", exact: true }).click();
+    await expect(page.getByRole("link", { name: /Jouer à deux/ })).toBeVisible();
+    await page.getByRole("button", { name: "Choisir Lire les enchères" }).click();
+    const action = page.getByRole("link", { name: "Commencer la série" });
+    await expect(action).toBeVisible();
     expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await noHorizontalScroll();
 

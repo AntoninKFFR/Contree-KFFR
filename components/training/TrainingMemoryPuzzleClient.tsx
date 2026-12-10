@@ -116,10 +116,10 @@ export function TrainingMemoryPuzzleClient({ axisId, level }: { axisId: MemoryAx
     <AppSurface className="mx-auto w-full min-w-0">
       <TrainingSessionHeader title={MEMORY_LABELS[axisId]} level={level} index={index + 1} total={MEMORY_SERIES_LENGTH} score={score} />
       <div className="training-exercise-body mt-5 min-w-0">
-        {studying ? <MemoryStudyPhase exercise={exercise} onAnswer={() => setStudying(false)} /> : <section aria-label="Question mémoire">
+        {studying ? <MemoryStudyPhase felt exercise={exercise} onAnswer={() => setStudying(false)} /> : <section aria-label="Question mémoire">
           <h2 className="text-lg font-black">{exercise.question}</h2>
           {exercise.axisId === "master-in-hand" ? <p className="mt-1 text-sm text-[var(--text-secondary)]">Sélectionne parmi les cartes de ta main.</p> : null}
-          <div className="mt-4"><CardSelection cards={exercise.candidates} selectedCardIds={selected} onToggle={toggle} disabled={grade !== null} maxSelections={exercise.maxSelections} /></div>
+          <div className="club-training-stage club-memory-stage mt-4"><CardSelection cards={exercise.candidates} selectedCardIds={selected} onToggle={toggle} disabled={grade !== null} maxSelections={exercise.maxSelections} /></div>
           {exercise.requiresPlayers && selected.length > 0 ? <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {selected.map((id) => {
               const card = exercise.candidates.find((candidate) => cardId(candidate) === id)!;

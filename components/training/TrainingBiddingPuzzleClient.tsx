@@ -98,7 +98,7 @@ export function TrainingBiddingPuzzleClient({ level }: { level: BiddingLevel }) 
   return <AppPage width="wide" className="training-exercise">
     <AppSurface className="mx-auto w-full min-w-0">
       <TrainingSessionHeader title="Faire son annonce" level={level} levelName={BIDDING_LEVEL_NAMES[level]} index={index + 1} total={BIDDING_SERIES_LENGTH} score={score} />
-      <div className="training-exercise-body mt-4"><BiddingExerciseBoard exercise={exercise} /></div>
+      <div className="training-exercise-body club-training-stage club-training-auction-stage mt-4"><BiddingExerciseBoard exercise={exercise} /></div>
       <div className="training-exercise-body mt-4 min-w-0">
         {!grade ? <BiddingPanel key={index} exerciseMode compact bids={exercise.publicBids} playerId={0} canBid
           canCoinche={canCoinche(0, contract, rules)} canSurcoinche={canSurcoinche(0, contract, rules)}
