@@ -338,41 +338,85 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
 .club-leaderboard-tools input::placeholder { color: var(--text-secondary); }
 .club-text-action { color: var(--accent); min-height: 44px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .club-leaderboard-notice { margin-bottom: 10px; color: var(--text-secondary); }
-.club-leaderboard-table { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 0; }
-.club-leaderboard-row { display: grid; min-width: 0; grid-template-columns: 3rem 2.5rem minmax(0, 1fr) max-content; align-items: center; column-gap: 12px; padding: 10px 12px; color: var(--text-secondary); scroll-margin-top: 76px; }
-.club-leaderboard-labels { border-bottom: 1px solid var(--border); font-size: 12px; }
-.club-leaderboard-row > :last-child { text-align: right; }
+.club-leaderboard-grid h2 { font-size: 16px; font-weight: 600; }
+#leaderboard-general-title { margin-bottom: 10px; }
+.club-leaderboard-table { background: transparent; border: 0; border-radius: 0; padding: 0; }
+.club-leaderboard-table table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.club-leaderboard-table :is(th, td) { padding: 8px 10px; text-align: start; border-bottom: 1px solid var(--border); }
+.club-leaderboard-table thead th { color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+.club-leaderboard-table th:first-child { width: 4.5rem; }
+.club-leaderboard-table th:nth-child(3) { width: 34%; }
+.club-leaderboard-table th:last-child { width: 5.25rem; }
+.club-leaderboard-table :is(th, td):last-child { text-align: end; }
+.club-leaderboard-row { color: var(--text-secondary); scroll-margin-top: 76px; scroll-margin-bottom: calc(12px + var(--safe-bottom)); }
 .club-leaderboard-row[data-leader] { background: var(--surface); }
 .club-leaderboard-row[data-personal-rank] { background: var(--accent-soft); box-shadow: inset 3px 0 var(--accent); }
-.club-leaderboard-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-.club-leaderboard-player { min-width: 0; overflow-wrap: anywhere; }
-.club-leaderboard-player > span { display: block; font-size: 12px; }
-.club-leaderboard-player > small { color: var(--accent); margin-left: 8px; }
-.club-leaderboard-podium { color: var(--accent); font-weight: 600; }
+.club-leaderboard-row:focus { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.club-leaderboard-player { overflow-wrap: anywhere; font-weight: 400; }
+.club-leaderboard-player > small { color: var(--accent); margin-inline-start: 6px; }
 .club-leaderboard-player strong, .club-leaderboard-score { color: var(--text-primary); font-weight: 600; }
-.club-personal-elo { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
-.club-personal-elo h2 { font-size: 14px; }
+.club-leaderboard-rank { display: flex; align-items: center; gap: 8px; line-height: 1.25; }
+.club-leaderboard-rank .coinche-rank-emblem { flex: none; }
+.club-personal-elo { display: grid; gap: 10px; padding-top: 1px; min-width: 0; }
+.club-personal-rank { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.club-personal-rank strong { font-weight: 550; }
+.club-personal-elo :is(.club-multi-link, .club-multi-button) { justify-self: start; }
 .club-personal-elo p { color: var(--text-secondary); }
-.club-personal-elo .club-elo-number { color: var(--text-primary); font-size: clamp(30px, 4vw, 42px); font-weight: 600; line-height: 1.1; }
+.club-personal-elo .club-elo-number { color: var(--text-primary); font-size: clamp(29px, 4vw, 36px); font-weight: 600; line-height: 1.1; }
 .club-elo-number small { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
 .club-rank-progress progress { display: block; width: 100%; height: 6px; overflow: hidden; border-radius: 4px; appearance: none; background: var(--border); accent-color: var(--accent); }
 .club-rank-progress progress::-webkit-progress-bar { background: var(--border); }
 .club-rank-progress progress::-webkit-progress-value { background: var(--accent); }
 .club-rank-progress progress::-moz-progress-bar { background: var(--accent); }
-.club-rank-progress p { margin-top: 5px; font-size: 12px; }
+.club-rank-progress p { margin-top: 6px; font-size: 12px; }
+.club-placement { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-block: 9px; }
+.club-placement span { height: 6px; border-radius: 4px; background: var(--border); }
+.club-placement span[data-done] { background: var(--accent); }
+.club-rank-guide, .club-elo-history { border-top: 1px solid var(--border); padding-top: 8px; }
+.club-rank-guide summary, .club-elo-history summary { min-height: 44px; cursor: pointer; }
+.club-rank-guide summary { display: flex; align-items: center; justify-content: space-between; list-style: none; font-size: 14px; font-weight: 550; }
+.club-rank-guide summary::-webkit-details-marker { display: none; }
+.club-rank-guide summary::after { content: "+"; color: var(--text-secondary); }
+.club-rank-guide[open] summary::after { content: "−"; }
+.club-rank-guide dl > div { display: flex; justify-content: space-between; gap: 8px; padding-block: 7px; border-bottom: 1px solid var(--border); font-size: 12px; }
+.club-rank-guide dl > div[data-current] { color: var(--accent); font-weight: 600; }
+.club-rank-guide p { margin-top: 9px; font-size: 12px; }
 .club-elo-stats { display: grid; grid-template-columns: 1fr 1fr; padding: 10px 0; border-block: 1px solid var(--border); }
 .club-elo-stats dt, .club-elo-dates, .club-elo-empty { font-size: 12px; color: var(--text-secondary); }
-.club-elo-stats dd { font-weight: 600; }
-.club-elo-history figcaption { margin-bottom: 6px; font-weight: 600; }
-.club-elo-history svg { width: 100%; }
-.club-elo-guide { fill: none; stroke: var(--border); }
-.club-elo-history polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
-.club-elo-history circle { fill: var(--accent); }
+.club-elo-stats dd { font-size: 18px; font-weight: 550; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.club-elo-history figcaption { margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+.club-elo-chart { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 8px; row-gap: 4px; }
+.club-elo-axis { position: relative; width: max-content; min-width: 5ch; color: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.club-elo-axis span { display: block; position: relative; height: 0; transform: translateY(-.65em); text-align: end; white-space: nowrap; }
+.club-elo-plot { position: relative; min-width: 0; height: 100px; }
+.club-elo-plot svg { display: block; width: 100%; height: 100%; }
+.club-elo-guide { fill: none; stroke: var(--border); vector-effect: non-scaling-stroke; }
+.club-elo-history polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.club-elo-history circle { fill: var(--accent); stroke: var(--club-bg); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.club-elo-points { position: absolute; inset: 0; display: grid; }
+.club-elo-points button { min-width: 0; border-radius: 3px; cursor: pointer; }
+.club-leaderboard-page :is(.club-elo-points button, .club-elo-history summary, .club-rank-guide summary):focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: -2px;
+}
+.club-elo-tooltip { position: absolute; z-index: 1; inset: 0 0 auto auto; pointer-events: none; display: grid; gap: 2px;
+  max-width: 100%; padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface);
+  color: var(--text-primary); font-size: 11px;
+}
+.club-elo-dates { grid-column: 2; }
 .club-elo-dates, .club-elo-history li { display: flex; justify-content: space-between; gap: 8px; }
-.club-elo-history summary { min-height: 44px; padding-block: 12px; font-size: 12px; cursor: pointer; }
+.club-elo-history summary { padding-block: 12px; font-size: 12px; }
 .club-elo-history li { padding: 4px 0; font-size: 12px; }
+@media (max-width: 850px), (pointer: coarse) {
+  .club-leaderboard-tools input { font-size: 16px; }
+}
 @media (max-width: 760px) { .club-leaderboard-grid { grid-template-columns: minmax(0, 1fr); } .club-personal-elo { grid-row: 1; } }
-@media (max-width: 400px) { .club-leaderboard-row { grid-template-columns: 2.5rem 2.25rem minmax(0, 1fr) max-content; column-gap: 8px; padding-inline: 8px; } }
+@media (max-width: 400px) {
+  .club-leaderboard-table :is(th, td) { padding-inline: 5px; }
+  .club-leaderboard-table th:first-child { width: 3.4rem; }
+  .club-leaderboard-table th:last-child { width: 3.4rem; }
+  .club-leaderboard-rank { gap: 4px; font-size: 12px; }
+  .club-leaderboard-rank .coinche-rank-emblem-image { width: 23px; height: 23px; }
+}
 
 .club-section-nav { display: flex; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--border); }
 .club-section-nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(--text-secondary); font-weight: 500; border-bottom: 2px solid transparent; }

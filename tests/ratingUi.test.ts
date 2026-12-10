@@ -16,7 +16,7 @@ const card = (summary: RatingSummary) => renderToStaticMarkup(React.createElemen
 const noop = () => undefined;
 const board = (entries: React.ComponentProps<typeof LeaderboardView>["entries"], page = 0, hasNext = false) =>
   renderToStaticMarkup(React.createElement(LeaderboardView, {
-    state: "ready", entries, page, hasNext, username: "Alice", filtered: false, onNext: noop, onPrevious: noop, onRetry: noop,
+    state: "ready", entries, page, hasNext, username: "Alice", filtered: false, locating: false, onNext: noop, onPrevious: noop, onRetry: noop,
   }));
 
 describe("rating UI", () => {
@@ -64,6 +64,7 @@ describe("rating UI", () => {
       { username: "Bob", rating: 1600, rank: "Capot de Capi IV", position: 1 },
       { username: "Claire", rating: 1500, rank: "Sait jouer I", position: 2 },
     ]);
+    expect(html).toContain('<th scope="col">Position</th><th scope="col">Joueur</th><th scope="col">Rang</th><th scope="col">Elo</th>');
     expect(html.match(/#1/g)).toHaveLength(2);
     expect(html.match(/#2/g)).toHaveLength(1);
     expect(html.match(/data-personal-rank="true"/g)).toHaveLength(1);
