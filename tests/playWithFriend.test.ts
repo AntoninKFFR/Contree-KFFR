@@ -49,10 +49,18 @@ beforeEach(() => {
   inviteDuo.mockResolvedValue({ status: "pending" });
 });
 
+function creationAction(row: Awaited<ReturnType<typeof friendRow>>, flow: "play" | "training") {
+  if (flow === "play") return row.getByRole("button", { name: "Jouer" });
+  const more = row.getByRole("button", { name: /Plus d’actions/ });
+  expect(more).toHaveProperty("disabled", false);
+  fireEvent.click(more);
+  return screen.getByRole("menuitem", { name: "S’entraîner ensemble" });
+}
+
 describe("train with a friend", () => {
   async function open(username = "Alice") {
     render(React.createElement(FriendsPageClient));
-    const button = (await friendRow(username)).getByRole("button", { name: "S’entraîner" });
+    const button = creationAction(await friendRow(username), "training");
     expect(button).toHaveProperty("disabled", false);
     fireEvent.click(button);
     return screen.getByRole("dialog", { name: `S’entraîner avec ${username}` });
@@ -86,7 +94,7 @@ describe("train with a friend", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Créer le duo" }));
     expect(await screen.findByRole("status")).toHaveProperty("textContent", "Duo indisponible.");
     expect(push).not.toHaveBeenCalled(); expect(inviteDuo).not.toHaveBeenCalled();
-    expect((await friendRow("Alice")).getByRole("button", { name: "S’entraîner" })).toHaveProperty("disabled", false);
+    expect(creationAction(await friendRow("Alice"), "training")).toHaveProperty("disabled", false);
   });
   it("keeps the created duo and requests the retry dialog when invitation fails", async () => {
     inviteDuo.mockRejectedValue(new Error("Invitation failed"));
@@ -181,7 +189,7 @@ describe.each(["play", "training"] as const)("%s deferred friendGamePath regress
     const view = render(React.createElement(FriendsPageClient));
     const row = await friendRow("Alice");
     expect(row.getByRole("link", { name: /Voir le profil de/ })).toHaveProperty("href", expect.stringContaining("/friends/alice"));
-    fireEvent.click(row.getByRole("button", { name: flow === "play" ? "Jouer" : "S’entraîner" }));
+    fireEvent.click(creationAction(row, flow));
     if (flow === "training") fireEvent.click(screen.getByRole("button", { name: "Créer le duo" }));
     return view;
   }
@@ -203,12 +211,11 @@ describe.each(["play", "training"] as const)("%s deferred friendGamePath regress
     expect(push).not.toHaveBeenCalled();
     for (const username of ["Alice", "Bob"]) {
       const row = await friendRow(username);
-      const train = row.queryByRole("button", { name: "S’entraîner" });
-      if (train) { expect(train).toHaveProperty("disabled", true); fireEvent.click(train); }
       const more = row.getByRole("button", { name: `Plus d’actions pour ${username}` });
       expect(more).toHaveProperty("disabled", true); fireEvent.click(more);
     }
-    expect(screen.queryByRole("menuitem", { name: "Supprimer de mes amis" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Retirer de mes amis" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "S’entraîner ensemble" })).toBeNull();
     await act(async () => { result.resolve(resolved); await result.promise; });
     expect(push).toHaveBeenCalledExactlyOnceWith(path);
     // Keep the successful creation locked until router navigation unmounts Friends.
@@ -236,7 +243,7 @@ describe.each(["play", "training"] as const)("%s deferred friendGamePath regress
     expect(push).not.toHaveBeenCalled();
     expect(screen.getAllByRole("link", { name: /Voir le profil de/ })).toHaveLength(2);
     const row = await friendRow("Alice");
-    const button = row.getByRole("button", { name: flow === "play" ? "Jouer" : "S’entraîner" });
+    const button = creationAction(row, flow);
     expect(button).toHaveProperty("disabled", false);
     fireEvent.click(button);
     if (flow === "training") fireEvent.click(screen.getByRole("button", { name: "Créer le duo" }));

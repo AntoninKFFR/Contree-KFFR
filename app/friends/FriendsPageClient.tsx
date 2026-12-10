@@ -45,6 +45,7 @@ export function FriendsPageClient() {
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SocialSearchResult[]>([]);
   const [searchState, setSearchState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [searchRevision, setSearchRevision] = useState(0);
   const [searchError, setSearchError] = useState<string | null>(null);
   const snapshotSequence = useRef(0);
   const searchSequence = useRef(0);
@@ -161,7 +162,7 @@ export function FriendsPageClient() {
       }
     }, 350);
     return () => window.clearTimeout(timeout);
-  }, [pageState, query, session]);
+  }, [pageState, query, searchRevision, session]);
 
   async function runMutation<T>(
     key: string,
@@ -264,25 +265,20 @@ export function FriendsPageClient() {
     void runMutation(`friend:${userId}`, (token) => removeFriend(userId, token), `${username} a été retiré de tes amis.`);
   }
 
-  function handleAnswerRequest(requestId: string) {
-    const target = document.getElementById(`friend-request-${requestId}`);
-    target?.scrollIntoView({ behavior: "smooth", block: "center" });
-    target?.focus({ preventScroll: true });
-  }
-
   return (
     <><FriendsView
       actionMessage={actionMessage}
       currentUserId={session?.user.id}
       gameInvitations={gameInvitations}
       onAccept={(id) => void runMutation(`request:${id}`, (token) => acceptFriendRequest(id, token), "Demande acceptée.")}
-      onAnswerRequest={handleAnswerRequest}
       onCancel={(id) => void runMutation(`request:${id}`, (token) => cancelFriendRequest(id, token), "Demande annulée.")}
       onDecline={(id) => void runMutation(`request:${id}`, (token) => declineFriendRequest(id, token), "Demande refusée.")}
       onCancelGameInvitation={(id) => void runMutation(`game-invitation:${id}`, (token) => cancelGameInvitation(id, token), "Invitation annulée.")}
       onDeclineGameInvitation={(id) => void runMutation(`game-invitation:${id}`, (token) => declineGameInvitation(id, token), "Invitation refusée.")}
       onJoinGameInvitation={(id) => void handleJoinGameInvitation(id)}
       onQueryChange={setQuery}
+      onSearch={() => setSearchRevision(value => value + 1)}
+      onRefresh={() => refreshSnapshot(session)}
       onlineIds={onlineIds}
       onRemove={handleRemove}
       onPlayWithFriend={(userId) => void handlePlayWithFriend(userId)}

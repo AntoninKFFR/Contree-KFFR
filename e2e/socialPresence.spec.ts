@@ -82,7 +82,7 @@ test.describe("@social private friend presence", () => {
       await expect(a.getByRole("heading", { name: "En ligne · 1" })).toBeVisible();
       // Auth/focus refresh can briefly replace this entire list with loading
       // after the text assertions (the failed CI screenshots show that state).
-      await expect(friendRow.locator(".friend-presence-dot--online")).toHaveCount(1);
+      await expect(friendRow.locator(".club-friend-dot[data-online]")).toHaveCount(1);
       // Reproduce that real same-account lifecycle deterministically against
       // local Supabase: pause the snapshot while the SDK delivers SIGNED_IN.
       let releaseSnapshot!: () => void;
@@ -96,14 +96,14 @@ test.describe("@social private friend presence", () => {
           channel.postMessage({ event: "SIGNED_IN", session: JSON.parse(localStorage.getItem(key)!) }); channel.close();
         });
         await expect(a.getByRole("heading", { name: "Chargement…" })).toBeVisible();
-        expect(await friendRow.locator(".friend-presence-dot--online").count()).toBe(0);
+        expect(await friendRow.locator(".club-friend-dot[data-online]").count()).toBe(0);
       } finally { releaseSnapshot(); }
-      await expect(friendRow.locator(".friend-presence-dot--online")).toHaveCount(1);
+      await expect(friendRow.locator(".club-friend-dot[data-online]")).toHaveCount(1);
       await expect(friendRow).toContainText("En ligne");
       await a.unroute("**/api/social", holdSnapshot);
       for (const theme of ["dark", "light"]) {
         await a.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
-        const dot = friendRow.locator(".friend-presence-dot--online");
+        const dot = friendRow.locator(".club-friend-dot[data-online]");
         await expect(dot).toBeVisible();
         const colors = await dot.evaluate((element) => {
           const reference = document.createElement("span");
@@ -118,9 +118,9 @@ test.describe("@social private friend presence", () => {
       }
       await a.screenshot({ path: testInfo.outputPath("presence-online.png") });
       await a.getByLabel("Pseudo").fill(usernameB);
-      const searchRow = a.locator("li.coinche-social-row").filter({ hasText: usernameB });
+      const searchRow = a.locator("li.friends-search-row").filter({ hasText: usernameB });
       await expect(searchRow).toBeVisible();
-      expect(await searchRow.locator(".friend-presence-dot").count()).toBe(0);
+      expect(await searchRow.locator(".club-friend-dot").count()).toBe(0);
       expect(await searchRow.getByText("En ligne").count()).toBe(0);
 
       // A UI-only long-list fixture proves the list actually scrolls without
@@ -211,7 +211,7 @@ test.describe("@social private friend presence", () => {
       await expect(offlineRow).toContainText("Hors ligne");
       for (const theme of ["dark", "light"]) {
         await a.evaluate((value) => { document.documentElement.dataset.theme = value; }, theme);
-        const dot = offlineRow.locator(".friend-presence-dot");
+        const dot = offlineRow.locator(".club-friend-dot");
         await expect(dot).toBeVisible();
         const colors = await dot.evaluate((element) => ({
           dot: getComputedStyle(element).backgroundColor,

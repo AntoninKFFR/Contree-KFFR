@@ -1,12 +1,15 @@
+// @vitest-environment jsdom
 import React from "react";
+import { cleanup, fireEvent, render as renderInteractive, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FriendsView } from "@/components/friends/FriendsView";
 import type { GameInvitationsSnapshot, SocialSnapshot } from "@/lib/socialApi";
 import { appNavigationItems } from "@/lib/ui/appNavigation";
 
 vi.stubGlobal("React", React);
+afterEach(cleanup);
 const noop = () => undefined;
 const emptySnapshot: SocialSnapshot = {
   friends: [], received: [], sent: [], counts: { friends: 0, received: 0, sent: 0 },
@@ -38,16 +41,17 @@ describe("friends page", () => {
 
   it("keeps empty social sections compact on the wide canvas", () => {
     const markup = render("ready", emptySnapshot);
-    expect(markup).toContain("max-w-6xl");
+    expect(markup).toContain("club-social-page");
     expect(markup).toContain("Mes amis");
     expect(markup).toContain("Tu n&#x27;as pas encore d&#x27;amis ajoutés.");
-    expect(markup).toContain("Demandes · aucune en attente");
+    expect(markup).toContain("Demandes");
+    expect(markup).not.toContain("Demandes reçues");
     expect(markup).toContain("Ajouter un ami");
     expect(markup).not.toContain("Aucune invitation de partie en attente.");
     expect(markup).not.toContain("coinche-app-card");
   });
 
-  it("uses the shared error notice for a failed player search", () => {
+  it("uses the accessible error notice for a failed player search", () => {
     const markup = renderToStaticMarkup(React.createElement(FriendsView, {
       state: "ready",
       snapshot: emptySnapshot,
@@ -57,11 +61,11 @@ describe("friends page", () => {
       searchError: "Recherche indisponible.",
       onQueryChange: noop,
     }));
-    expect(markup).toContain('class="coinche-notice mt-3" data-tone="error" role="alert"');
+    expect(markup).toContain('class="club-social-search-note" role="alert"');
     expect(markup).toContain("Recherche indisponible.");
   });
 
-  it("shows received and sent actions plus an existing friendship state", () => {
+  it("shows the existing friendship states while requests are in a dedicated tab", () => {
     const snapshot: SocialSnapshot = {
       friends: [{ userId: "alice", username: "Alice", createdAt: "now", level: 1 }],
       received: [{ id: "r1", userId: "bob", username: "Bob", createdAt: "now" }],
@@ -81,17 +85,16 @@ describe("friends page", () => {
       searchState: "ready",
       onQueryChange: noop,
     }));
-    expect(markup).toContain("Accepter");
-    expect(markup).toContain("Refuser");
-    expect(markup).toContain("Annuler");
+    expect(markup).not.toContain("Demandes reçues");
+    expect(markup).not.toContain("Demandes envoyées");
     expect(markup).toContain("Plus d’actions pour Alice");
     expect(markup).toContain("Voir le profil de Alice");
-    expect(markup).not.toContain("Supprimer de mes amis");
+    expect(markup).not.toContain("Retirer de mes amis");
     expect(markup).toContain("Déjà ami");
     expect(markup).toContain("Répondre à la demande");
     expect(markup).toContain("Demande envoyée");
     expect(markup).toContain("Ajouter");
-    expect(markup).toContain("coinche-social-row");
+    expect(markup).toContain("club-social-row");
     expect(markup).not.toContain("coinche-app-card");
   });
 
@@ -112,21 +115,19 @@ describe("friends page", () => {
       ],
       counts: { receivedPending: 1, sentPending: 1 },
     };
-    const markup = renderToStaticMarkup(React.createElement(FriendsView, {
-      state: "ready",
-      snapshot: emptySnapshot,
-      gameInvitations: invitations,
-      currentUserId: "viewer",
-      query: "",
-      searchResults: [],
-      searchState: "idle",
+    const join = vi.fn(), decline = vi.fn(), cancel = vi.fn();
+    renderInteractive(React.createElement(FriendsView, {
+      state: "ready", snapshot: emptySnapshot, gameInvitations: invitations, currentUserId: "viewer",
+      query: "", searchResults: [], searchState: "idle",
+      onJoinGameInvitation: join, onDeclineGameInvitation: decline, onCancelGameInvitation: cancel,
     }));
-    expect(markup).toContain("Invitations de partie");
-    expect(markup).toContain("Table ABCDEF");
-    expect(markup).toContain("Rejoindre");
-    expect(markup).toContain("Refuser");
-    expect(markup).toContain("Envoyées");
-    expect(markup).toContain("Annuler");
+    fireEvent.click(screen.getByRole("tab", { name: "Invitations 1" }));
+    expect(screen.getByText(/^Table ABCDEF/)).toBeTruthy();
+    expect(screen.getByText(/^Table GHIJKL/)).toBeTruthy();
+    for (const action of ["Rejoindre", "Refuser", "Annuler"]) fireEvent.click(screen.getByRole("button", { name: action }));
+    expect(join).toHaveBeenCalledExactlyOnceWith("g1");
+    expect(decline).toHaveBeenCalledExactlyOnceWith("g1");
+    expect(cancel).toHaveBeenCalledExactlyOnceWith("g2");
   });
 
   it("resolves before navigation and accepts only from the seated room view", () => {

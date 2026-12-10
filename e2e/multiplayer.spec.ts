@@ -474,12 +474,12 @@ test.describe("@multiplayer four authenticated browser contexts", () => {
       if (!partner || opponents.length !== 2) throw new Error("The lifecycle teams are incomplete.");
 
       await hostPage.goto("/history");
-      await hostPage.getByRole("button", { name: "Multijoueur", exact: true }).click();
-      const latestHistory = hostPage.locator("li").first();
+      await hostPage.getByRole("tab", { name: /^Multijoueur/ }).click();
+      const latestHistory = hostPage.getByRole("list", { name: "Parties enregistrées" }).getByRole("listitem").first();
       await expect(latestHistory).toContainText("Multijoueur", { timeout: 15_000 });
-      await latestHistory.getByText("Voir les détails", { exact: true }).click();
-      await expect(latestHistory.getByText("Fin : abandon", { exact: true })).toBeVisible();
-      await expect(latestHistory).toContainText(`Partenaire : ${partner.display_name}`);
+      await latestHistory.locator("details > summary").first().click();
+      await expect(latestHistory.getByText("Fin", { exact: true }).locator("..").getByText("abandon", { exact: true })).toBeVisible();
+      await expect(latestHistory.getByText("Partenaire", { exact: true }).locator("..").getByText(partner.display_name!, { exact: true })).toBeVisible();
       for (const opponent of opponents) await expect(latestHistory).toContainText(opponent.display_name!);
 
       const seatsBeforeRematch = finished.players

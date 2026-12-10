@@ -9,16 +9,16 @@ type Operation = "play" | "training" | "remove" | "search" | "resolve" | "reques
 
 // Presentation fixtures layer only the exercised Social endpoints over the existing
 // authenticated/standalone helpers. The real authenticated suites remain unchanged.
-export async function installFriendsMobileFixture(page: Page, options: { theme?: "dark" | "light"; count?: 0 | 1 | 20; sections?: boolean; search?: "ready" | "empty" | "error" } = {}, navigation?: Awaited<ReturnType<typeof installMobileNavigationFixture>>) {
+export async function installFriendsMobileFixture(page: Page, options: { theme?: "dark" | "light"; count?: 0 | 1 | 4 | 20; sections?: boolean; presentation?: boolean; search?: "ready" | "empty" | "error" } = {}, navigation?: Awaited<ReturnType<typeof installMobileNavigationFixture>>) {
   const base = navigation ?? await installMobileNavigationFixture(page, { theme: options.theme, username: "Mon pseudo", notifications: false, xp: 5 });
   const createdAt = new Date().toISOString();
-  const friends = Array.from({length: options.count ?? 20}, (_, index) => ({userId:id(index+1), username:index === 0 ? "Alice" : index === 1 ? LONG_FRIEND_USERNAME : `Ami ${String(index+1).padStart(2,"0")}`, level:index === 0 ? 1 : 311, createdAt}));
-  const snapshot: SocialSnapshot = {friends, received:options.sections ? [{id:id(201),userId:id(101),username:"Reçue".padEnd(40,"R"),createdAt}] : [], sent:options.sections ? [{id:id(202),userId:id(102),username:"Envoyée".padEnd(40,"E"),createdAt}] : [], counts:{friends:friends.length,received:options.sections ? 1 : 0,sent:options.sections ? 1 : 0}};
+  const friends = Array.from({length: options.count ?? 20}, (_, index) => ({userId:id(index+1), username:options.presentation ? ["Allan", "Julien", "Baptiste", "Ben"][index] ?? `Ami ${index + 1}` : index === 0 ? "Alice" : index === 1 ? LONG_FRIEND_USERNAME : `Ami ${String(index+1).padStart(2,"0")}`, level:options.presentation ? index + 6 : index === 0 ? 1 : 311, createdAt}));
+  const snapshot: SocialSnapshot = {friends, received:options.sections ? [{id:id(201),userId:id(101),username:options.presentation ? "Marius" : "Reçue".padEnd(40,"R"),createdAt}] : [], sent:options.sections ? [{id:id(202),userId:id(102),username:options.presentation ? "Léo" : "Envoyée".padEnd(40,"E"),createdAt}] : [], counts:{friends:friends.length,received:options.sections ? 1 : 0,sent:options.sections ? 1 : 0}};
   const roomId = base.path.split("/").at(-1)!;
   const duo = duoFixture(); duo.session.id=id(300);
   const invitations: GameInvitationsSnapshot = {invitations:options.sections ? [
-    {id:id(401),roomId,roomCode:"ABCDEF",inviterId:id(103),inviteeId:base.user.id,otherUsername:"Invitation".padEnd(40,"I"),status:"pending",createdAt,expiresAt:new Date(Date.now()+1800000).toISOString(),resolvedAt:null},
-    {id:id(402),roomId,roomCode:"GHIJKL",inviterId:base.user.id,inviteeId:id(104),otherUsername:"Sortante".padEnd(40,"S"),status:"pending",createdAt,expiresAt:new Date(Date.now()+1800000).toISOString(),resolvedAt:null},
+    {id:id(401),roomId,roomCode:"ABCDEF",inviterId:id(103),inviteeId:base.user.id,otherUsername:options.presentation ? "Allan" : "Invitation".padEnd(40,"I"),status:"pending",createdAt,expiresAt:new Date(Date.now()+1800000).toISOString(),resolvedAt:null},
+    {id:id(402),roomId,roomCode:"GHIJKL",inviterId:base.user.id,inviteeId:id(104),otherUsername:options.presentation ? "Baptiste" : "Sortante".padEnd(40,"S"),status:"pending",createdAt,expiresAt:new Date(Date.now()+1800000).toISOString(),resolvedAt:null},
   ] : [],counts:{receivedPending:options.sections ? 1 : 0,sentPending:options.sections ? 1 : 0}};
   const searchResults = [{userId:id(1),username:"Alice"},...snapshot.received,...snapshot.sent,...Array.from({length:7},(_,index)=>({userId:id(110+index),username:index === 6 ? "Recherche".padEnd(40,"R") : `Résultat ${index+1}`}))];
   const requests: {method:string;path:string;body:unknown}[] = [];

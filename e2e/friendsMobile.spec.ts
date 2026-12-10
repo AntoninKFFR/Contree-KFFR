@@ -4,6 +4,11 @@ import { DESKTOP_VIEWPORTS, MOBILE_VIEWPORTS, expectInsideSafeViewport, expectNo
 
 const viewports = [...MOBILE_VIEWPORTS, {width:768,height:900}, {width:1024,height:900}, ...DESKTOP_VIEWPORTS];
 const rowFor = (page: Page, username: string) => page.locator(".friend-presence-row").filter({has:page.getByText(username,{exact:true})});
+const friendsTab = (page: Page, name: string) => page.getByRole("tab", {name: new RegExp("^" + name)});
+async function openTraining(row: Locator, page: Page) {
+  await row.getByRole("button", {name:/Plus d’actions/}).click();
+  await page.getByRole("menuitem", {name:"S’entraîner ensemble"}).click();
+}
 async function hitbox(control: Locator) {
   const box = await control.boundingBox(); expect(box).not.toBeNull();
   expect(box!.height).toBeGreaterThanOrEqual(44); expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -13,7 +18,7 @@ for (const theme of ["dark", "light"] as const) {
   for (const viewport of viewports) test(`@mobile @friends-mobile ${theme} ${viewport.width}x${viewport.height}: compact social rows, long names, actions and training`, async ({page},info) => {
     const fixture = await installFriendsMobileFixture(page,{theme, count:20, sections:true});
     await setMobileViewport(page,viewport); await page.goto("/friends"); await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("heading",{name:"Mes amis · 20"})).toBeVisible();
+    await expect(page.getByRole("heading",{name:/20 amis.*10 en ligne/})).toBeVisible();
     await expect(page.getByRole("heading",{name:"En ligne · 10"})).toBeVisible();
     await expect(page.getByRole("heading",{name:"Hors ligne · 10"})).toBeVisible();
     await expect(page.locator(".friend-presence-row")).toHaveCount(20);
@@ -24,7 +29,7 @@ for (const theme of ["dark", "light"] as const) {
     await expect(identity).toHaveAttribute("title",LONG_FRIEND_USERNAME);
     await expect(identity).toHaveAccessibleDescription("Niv. 311 Hors ligne");
     await expect(longRow).toContainText("Niv. 311"); await expect(longRow).toContainText("Hors ligne");
-    for (const control of [identity,longRow.getByRole("button",{name:"Jouer"}),longRow.getByRole("button",{name:"S’entraîner"}),longRow.getByRole("button",{name:/Plus d’actions/})]) await hitbox(control);
+    for (const control of [identity,longRow.getByRole("button",{name:"Jouer"}),longRow.getByRole("button",{name:/Plus d’actions/})]) await hitbox(control);
     const layout = await longRow.evaluate(row => {
       const identity=row.querySelector(".friends-identity")!.getBoundingClientRect();
       const actions=row.querySelector(".friends-actions")!.getBoundingClientRect();
@@ -35,19 +40,26 @@ for (const theme of ["dark", "light"] as const) {
     if (viewport.width >= 640) expect(layout.sameLine).toBe(true);
     const requestsBeforeMenu=fixture.requests.length;
     await longRow.getByRole("button",{name:/Plus d’actions/}).click();
-    const item = page.getByRole("menuitem",{name:"Supprimer de mes amis"}); await expect(item).toBeFocused(); await hitbox(item);
+    const item = page.getByRole("menuitem",{name:"Retirer de mes amis"}); await expect(page.getByRole("menuitem",{name:"Consulter le profil"})).toBeFocused();
+    for (const action of await page.getByRole("menuitem").all()) await hitbox(action);
     const contained = await item.evaluate(element => { const item=element.getBoundingClientRect(), list=element.closest(".friend-presence-scroll")!.getBoundingClientRect(); return item.top >= list.top && item.bottom <= list.bottom+1 && item.left >= list.left && item.right <= list.right+1; });
     expect(contained).toBe(true); await expectNoPageHorizontalOverflow(page);
     expect(fixture.requests.length).toBe(requestsBeforeMenu);
     await page.keyboard.press("Escape"); await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(longRow.getByRole("button",{name:/Plus d’actions/})).toBeFocused();
+    await friendsTab(page,"Demandes").click();
+    await expect(page.getByRole("tabpanel")).toHaveCount(1);
     const received = page.locator(".friends-request-row").filter({hasText:fixture.snapshot.received[0].username});
     await expect(received.locator("p[title]")).toHaveAttribute("title",fixture.snapshot.received[0].username);
     for (const control of [received.getByRole("button",{name:"Accepter"}),received.getByRole("button",{name:"Refuser"}),page.locator(".friends-request-row").getByRole("button",{name:"Annuler"})]) await hitbox(control);
     expect((await received.boundingBox())!.height).toBeLessThanOrEqual(viewport.width < 1120 ? 64 : 75);
+    await friendsTab(page,"Invitations").click();
+    await expect(received).toHaveCount(0);
     const invitation = page.locator(".friends-invitation-row").filter({hasText:"ABCDEF"});
     await expect(invitation.locator("p[title]")).toHaveAttribute("title",fixture.invitations.invitations[0].otherUsername);
     await expect(invitation).toContainText("expire"); for (const name of ["Rejoindre", "Refuser"]) await hitbox(invitation.getByRole("button",{name}));
+    await friendsTab(page,"Mes amis").click();
+    await expect(invitation).toHaveCount(0);
     await page.getByRole("textbox",{name:"Pseudo"}).fill("Ali");
     await expect(page.locator(".friends-search-row")).toHaveCount(fixture.searchResults.length);
     await expect(page.locator(".friends-search-row").last().locator("p[title]")).toHaveAttribute("title",fixture.searchResults.at(-1)!.username);
@@ -55,7 +67,7 @@ for (const theme of ["dark", "light"] as const) {
     for (const control of await page.locator(".friends-search-row button").all()) await hitbox(control);
     await expectNoPageHorizontalOverflow(page);
     await page.screenshot({path:info.outputPath("friends-social-sections.png"),fullPage:true});
-    await longRow.getByRole("button",{name:"S’entraîner"}).click();
+    await openTraining(longRow,page);
     const dialog = page.getByRole("dialog",{name:`S’entraîner avec ${LONG_FRIEND_USERNAME}`});
     await expectInsideSafeViewport(page,dialog);
     const title = dialog.getByRole("heading");
@@ -71,7 +83,7 @@ for (const theme of ["dark", "light"] as const) {
 
   for (const count of [0,1] as const) test(`@mobile @friends-mobile ${theme} ${count} friend: compact empty and immediately actionable identity`,async({page})=>{
     const fixture=await installFriendsMobileFixture(page,{theme,count}); await setMobileViewport(page,{width:390,height:844}); await page.goto("/friends"); await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("heading",{name:`Mes amis · ${count}`})).toBeVisible(); await expect(page.locator(".friend-presence-row")).toHaveCount(count);
+    await expect(page.getByRole("heading",{name:count ? "1 ami · 1 en ligne" : "0 amis · 0 en ligne"})).toBeVisible(); await expect(page.locator(".friend-presence-row")).toHaveCount(count);
     if(!count) await expect(page.getByText("Tu n'as pas encore d'amis ajoutés.")).toBeVisible();
     else {const row=rowFor(page,"Alice"); await expectInsideSafeViewport(page,row); await row.getByRole("link",{name:"Voir le profil de Alice"}).click(); await expect(page).toHaveURL(new RegExp(`/friends/${fixture.snapshot.friends[0].userId}$`));}
     await expectNoPageHorizontalOverflow(page);
@@ -96,26 +108,29 @@ for (const theme of ["dark", "light"] as const) {
     await page.mouse.wheel(0,450); await setMobileViewport(page,{width:390,height:844});
     expect(await page.evaluate(()=>scrollY)).toBe(bodyBefore);
     const more=last.getByRole("button",{name:/Plus d’actions/}); await more.click();
-    await expectInsideSafeViewport(page,page.getByRole("menuitem",{name:"Supprimer de mes amis"}));
+    await expectInsideSafeViewport(page,page.getByRole("menuitem",{name:"Retirer de mes amis"}));
     await expectNoPageHorizontalOverflow(page); await page.screenshot({path:info.outputPath("friends-20-last-menu.png")});
   });
 
   test(`@mobile @friends-mobile ${theme} native keyboard identity/actions and inline menu closing paths`,async({page})=>{
     await installFriendsMobileFixture(page,{theme,count:20}); await setMobileViewport(page,{width:390,height:844}); await page.goto("/friends"); await page.waitForLoadState("networkidle");
     const row=rowFor(page,"Alice"), identity=row.getByRole("link",{name:"Voir le profil de Alice"}), more=row.getByRole("button",{name:/Plus d’actions/});
-    await page.getByRole("button",{name:"Ouvrir le menu"}).focus(); await page.keyboard.press("Tab"); await expect(identity).toBeFocused();
+    await friendsTab(page,"Mes amis").focus();
+    await page.keyboard.press("ArrowRight"); await expect(friendsTab(page,"Demandes")).toBeFocused();
+    await page.keyboard.press("Home"); await expect(friendsTab(page,"Mes amis")).toBeFocused();
+    await page.keyboard.press("Tab"); await expect(page.getByRole("tabpanel")).toBeFocused();
+    await page.keyboard.press("Tab"); await expect(identity).toBeFocused();
     await page.keyboard.press("Tab"); await expect(row.getByRole("button",{name:"Jouer"})).toBeFocused();
-    await page.keyboard.press("Tab"); await expect(row.getByRole("button",{name:"S’entraîner"})).toBeFocused();
     await page.keyboard.press("Tab"); await expect(more).toBeFocused();
-    await page.keyboard.press("Shift+Tab"); await expect(row.getByRole("button",{name:"S’entraîner"})).toBeFocused();
     await page.keyboard.press("Shift+Tab"); await expect(row.getByRole("button",{name:"Jouer"})).toBeFocused();
     await page.keyboard.press("Shift+Tab"); await expect(identity).toBeFocused();
     await more.focus();
-    await page.keyboard.press("ArrowDown"); await expect(page.getByRole("menuitem",{name:"Supprimer de mes amis"})).toBeFocused();
-    for(const arrow of ["ArrowUp","ArrowDown"]){
-      await page.keyboard.press("Shift+Tab"); await expect(more).toBeFocused();
-      await page.keyboard.press(arrow); await expect(page.getByRole("menuitem",{name:"Supprimer de mes amis"})).toBeFocused();
-    }
+    await page.keyboard.press("ArrowDown"); await expect(page.getByRole("menuitem",{name:"Consulter le profil"})).toBeFocused();
+    await page.keyboard.press("ArrowDown"); await expect(page.getByRole("menuitem",{name:"S’entraîner ensemble"})).toBeFocused();
+    await page.keyboard.press("End"); await expect(page.getByRole("menuitem",{name:"Retirer de mes amis"})).toBeFocused();
+    await page.keyboard.press("ArrowDown"); await expect(page.getByRole("menuitem",{name:"Consulter le profil"})).toBeFocused();
+    await page.keyboard.press("Shift+Tab"); await expect(more).toBeFocused();
+    await page.keyboard.press("ArrowUp"); await expect(page.getByRole("menuitem",{name:"Retirer de mes amis"})).toBeFocused();
     await page.keyboard.press("Escape"); await expect(more).toBeFocused(); await expect(more).toHaveAttribute("aria-expanded","false");
     await more.click(); const other=rowFor(page,"Ami 03").getByRole("button",{name:/Plus d’actions/}); await other.click();
     await expect(page.getByRole("menu")).toHaveCount(1); await expect(page.getByRole("menu",{name:"Actions pour Ami 03"})).toBeVisible();
@@ -129,10 +144,10 @@ for (const theme of ["dark", "light"] as const) {
     const fixture=await installFriendsMobileFixture(page,{theme,count:20}); const release=fixture.hold("remove");
     await setMobileViewport(page,{width:390,height:844}); await page.goto("/friends"); await page.waitForLoadState("networkidle"); const row=rowFor(page,LONG_FRIEND_USERNAME), more=row.getByRole("button",{name:/Plus d’actions/});
     await more.click(); page.once("dialog", async dialog=>{expect(dialog.message()).toBe(`Supprimer ${LONG_FRIEND_USERNAME} de tes amis ?`);await dialog.dismiss();});
-    await page.getByRole("menuitem",{name:"Supprimer de mes amis"}).click(); expect(fixture.requests.some(request=>request.method === "DELETE")).toBe(false); await expect(row).toBeVisible();
+    await page.getByRole("menuitem",{name:"Retirer de mes amis"}).click(); expect(fixture.requests.some(request=>request.method === "DELETE")).toBe(false); await expect(row).toBeVisible();
     try {
       await more.click(); page.once("dialog",async dialog=>{expect(dialog.message()).toBe(`Supprimer ${LONG_FRIEND_USERNAME} de tes amis ?`);await dialog.accept();});
-      await page.getByRole("menuitem",{name:"Supprimer de mes amis"}).click(); await expect(row.getByRole("status")).toHaveText("Suppression…");
+      await page.getByRole("menuitem",{name:"Retirer de mes amis"}).click(); await expect(row.getByRole("status")).toHaveText("Suppression…");
       await expect(page.locator(".friend-presence-row")).toHaveCount(20); for(const control of await page.locator(".friend-presence-row button").all()) await expect(control).toBeDisabled();
       await page.screenshot({path:info.outputPath("friends-remove-pending.png")}); release();
       await expect(page.locator(".friend-presence-row")).toHaveCount(19); await expect(page.getByRole("status")).toHaveText(`${LONG_FRIEND_USERNAME} a été retiré de tes amis.`);
@@ -144,12 +159,19 @@ for (const theme of ["dark", "light"] as const) {
     const fixture=await installFriendsMobileFixture(page,{theme,count:20,sections:true}); const release=fixture.hold(flow);
     await setMobileViewport(page,{width:390,height:844}); await page.goto("/friends"); await page.waitForLoadState("networkidle"); const row=rowFor(page,"Alice");
     try {
-      await row.getByRole("button",{name:flow === "play" ? "Jouer" : "S’entraîner"}).click();
+      if (flow === "play") await row.getByRole("button",{name:"Jouer"}).click();
+      else await openTraining(row,page);
       if(flow === "training") await page.getByRole("dialog").getByRole("button",{name:"Créer le duo"}).click();
       await expect(row.getByRole("button",{name:"Création…"})).toBeDisabled();
       await expect(row.getByRole("link",{name:"Voir le profil de Alice"})).toHaveCount(0);
       const profile=row.getByRole("button",{name:"Voir le profil de Alice"}); await expect(profile).toBeDisabled(); await profile.dispatchEvent("click");
-      for(const button of await page.locator(".friend-presence-row button, .friends-request-row button, .friends-invitation-row button").all()) {await expect(button).toBeDisabled(); await button.dispatchEvent("click");}
+      for (const [name, selector] of [["Mes amis", ".friend-presence-row"], ["Demandes", ".friends-request-row"], ["Invitations", ".friends-invitation-row"]]) {
+        if (flow === "training") await friendsTab(page,name).dispatchEvent("click");
+        else await friendsTab(page,name).click();
+        const controls = page.locator(selector + " button");
+        await expect(controls.first()).toBeDisabled();
+        for (const button of await controls.all()) { await expect(button).toBeDisabled(); await button.dispatchEvent("click"); }
+      }
       await expect(page.getByRole("menuitem")).toHaveCount(0); await expect(page).toHaveURL(/\/friends$/);
       expect(fixture.requests.filter(request=>request.method === "POST" && (request.path === "/api/multiplayer/rooms" || request.path === "/api/training/duo/sessions"))).toHaveLength(1);
       expect(fixture.requests.filter(request=>request.method === "DELETE" || /friend-requests|\/resolve/.test(request.path))).toHaveLength(0);
@@ -170,6 +192,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(page.locator(".friends-search-row")).toHaveCount(fixture.searchResults.length);
       await expect(page.getByText("Déjà ami",{exact:true})).toBeVisible();await expect(page.getByText("Demande envoyée",{exact:true})).toBeVisible();
       await page.getByRole("button",{name:"Répondre à la demande"}).click(); await expect(page.locator(`#friend-request-${fixture.snapshot.received[0].id}`)).toBeFocused();
+      await friendsTab(page,"Mes amis").click();
       await input.focus(); await setMobileViewport(page,{width:390,height:380});
       const last=page.locator(".friends-search-row").last(); await last.scrollIntoViewIfNeeded(); await expectInsideSafeViewport(page,last.getByRole("button",{name:"Ajouter"}));
       await page.screenshot({path:info.outputPath("friends-search-keyboard.png")}); await last.getByRole("button",{name:"Ajouter"}).click(); await expect(page.getByRole("status")).toHaveText("Demande envoyée.");
@@ -187,6 +210,7 @@ for (const theme of ["dark", "light"] as const) {
 
 for(const action of ["accept", "decline", "cancel"] as const) test(`@mobile @friends-mobile existing friend request ${action} callback and snapshot refresh`,async({page})=>{
   const fixture=await installFriendsMobileFixture(page,{count:1,sections:true}); const release=fixture.hold("request"); await setMobileViewport(page,{width:390,height:844});await page.goto("/friends"); await page.waitForLoadState("networkidle");
+  await friendsTab(page,"Demandes").click();
   const request=action === "cancel" ? fixture.snapshot.sent[0] : fixture.snapshot.received[0];
   const row=page.locator(".friends-request-row").filter({hasText:request.username});
   try {
@@ -199,6 +223,7 @@ for(const action of ["accept", "decline", "cancel"] as const) test(`@mobile @fri
 
 test("@mobile @friends-mobile game invitation resolve retains the room query without accepting before seating",async({page})=>{
   const fixture=await installFriendsMobileFixture(page,{count:1,sections:true}); const release=fixture.hold("resolve"); await setMobileViewport(page,{width:390,height:844});await page.goto("/friends"); await page.waitForLoadState("networkidle");
+  await friendsTab(page,"Invitations").click();
   fixture.spectate();
   try {
   await page.getByRole("button",{name:"Rejoindre",exact:true}).click();
@@ -213,6 +238,7 @@ test("@mobile @friends-mobile game invitation resolve retains the room query wit
 for (const action of ["decline", "cancel"] as const) test(`@mobile @friends-mobile game invitation ${action} preserves delayed action and refresh`, async ({page}) => {
   const fixture = await installFriendsMobileFixture(page, {count:1,sections:true}); const release=fixture.hold("invitation");
   await setMobileViewport(page,{width:390,height:844}); await page.goto("/friends"); await page.waitForLoadState("networkidle");
+  await friendsTab(page,"Invitations").click();
   const invitation=fixture.invitations.invitations[action === "decline" ? 0 : 1]; const row=page.locator(".friends-invitation-row").filter({hasText:invitation.otherUsername});
   try {
     await row.getByRole("button",{name:action === "decline" ? "Refuser" : "Annuler"}).click();

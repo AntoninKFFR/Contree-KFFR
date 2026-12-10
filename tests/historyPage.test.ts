@@ -4,7 +4,7 @@ import React from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HistoryPage from "@/app/history/page";
-import { formatDate, scoringModeLabel, type GameRow } from "@/lib/stats";
+import { scoringModeLabel, type GameRow } from "@/lib/stats";
 import type { MultiplayerHistoryGame } from "@/lib/multiplayerHistory";
 import { buildCustomRuleset } from "@/engine/rulesets/custom";
 import { scoreRound } from "@/engine/scoring";
@@ -54,7 +54,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-const rows = () => within(screen.getByRole("list", { name: "Parties enregistrées" })).getAllByRole("listitem");
+const rows = () => Array.from(screen.getByRole("list", { name: "Parties enregistrées" }).querySelectorAll<HTMLLIElement>(":scope > li"));
 const summary = () => screen.getByLabelText("Résumé du filtre");
 function expectSummary(values: string[]) {
   expect([...summary().querySelectorAll("dd")].map((value) => value.textContent)).toEqual(values);
@@ -64,24 +64,24 @@ describe("unified history composition", () => {
   it("defaults to Toutes, keeps chronological order and updates rows and summary with each filter", async () => {
     render(React.createElement(HistoryPage));
     await screen.findByRole("list", { name: "Parties enregistrées" });
-    expect(screen.getByRole("button", { name: "Toutes 3" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("link", { name: "← Profil" }).getAttribute("href")).toBe("/profile");
+    expect(screen.getByRole("tab", { name: "Toutes 3" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("link", { name: "← Mon profil" }).getAttribute("href")).toBe("/profile");
     expectSummary(["3", "2", "1", "67 %"]);
     const dates = [soloGames[1].created_at, multiplayerGames[0].finished_at, soloGames[0].created_at];
-    rows().forEach((row, index) => expect(row.textContent).toContain(formatDate(dates[index])));
+    rows().forEach((row, index) => expect(row.querySelector("time")?.dateTime).toBe(dates[index]));
 
-    fireEvent.click(screen.getByRole("button", { name: "Solo 2" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Solo 2" }));
     expectSummary(["2", "2", "0", "100 %"]);
     expect(rows()).toHaveLength(2);
     rows().forEach((row) => { expect(row.textContent).toContain("Solo"); expect(row.textContent).not.toContain("Multijoueur"); });
-    expect(rows()[0].textContent).toContain(formatDate(soloGames[1].created_at));
+    expect(rows()[0].querySelector("time")?.dateTime).toBe(soloGames[1].created_at);
 
-    fireEvent.click(screen.getByRole("button", { name: "Multijoueur 1" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Multijoueur 1" }));
     expectSummary(["1", "0", "1", "0 %"]);
     expect(rows()).toHaveLength(1);
     expect(rows()[0].textContent).toContain("Multijoueur");
     expect(rows()[0].textContent).not.toContain("Solo");
-    fireEvent.click(screen.getByRole("button", { name: "Toutes 3" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Toutes 3" }));
     expectSummary(["3", "2", "1", "67 %"]);
     expect(rows()).toHaveLength(3);
   });
@@ -90,30 +90,30 @@ describe("unified history composition", () => {
     render(React.createElement(HistoryPage));
     await screen.findByRole("list", { name: "Parties enregistrées" });
     const [newSolo, multi, oldSolo] = rows();
-    expect(newSolo.textContent).toContain("1050 — 870");
+    expect(newSolo.textContent).toContain("1 050 – 870");
     expect(newSolo.textContent).toContain(scoringModeLabel("made-points"));
     expect(within(newSolo).getByText("Victoire")).toBeDefined();
-    expect(multi.textContent).toContain("780 — 1020");
+    expect(multi.textContent).toContain("780 – 1 020");
     expect(within(multi).getByText("Défaite")).toBeDefined();
-    expect(within(multi).getByText("Partenaire : Koyora").closest("details")).toBeNull();
-    expect(within(multi).getByText("Adversaires : Ben, Romain").closest("details")).toBeNull();
+    expect(multi.querySelector("summary")?.textContent).toContain("Koyora");
+    expect(multi.querySelector("summary")?.textContent).toContain("Ben, Romain");
 
     for (const row of [oldSolo, multi]) {
       const details = row.querySelector("details")!;
       expect(details.open).toBe(false);
-      fireEvent.click(within(row).getByText("Voir les détails"));
+      fireEvent.click(details.querySelector("summary")!);
       expect(details.open).toBe(true);
-      expect(details.textContent).toContain("Cible : 1000");
+      expect(within(row).getByText("Objectif").nextElementSibling?.textContent).toBe("1 000 pts");
     }
-    expect(oldSolo.querySelector("details")!.textContent).toContain("Bots affrontés : Bot Alpha, Bot Beta");
+    expect(within(oldSolo).getByText("Bots affrontés").nextElementSibling?.textContent).toBe("Bot Alpha, Bot Beta");
     expect(oldSolo.querySelector("details")!.textContent).toContain("Générale");
     expect(oldSolo.querySelector("details")!.textContent).toContain("par Antonin · réussie");
-    expect(oldSolo.querySelector("details")!.textContent).toContain("Manches : 1");
+    expect(within(oldSolo).getByText("Manches").nextElementSibling?.textContent).toBe("1");
     const rulesDetails = oldSolo.querySelector("details details")! as HTMLDetailsElement;
-    fireEvent.click(within(oldSolo).getByText("Variante personnalisée · Voir les règles"));
+    fireEvent.click(within(oldSolo).getByText("Voir les règles de la partie"));
     expect(rulesDetails.open).toBe(true);
     expect(within(oldSolo).getByRole("region", { name: "Résumé des règles" })).toBeDefined();
-    expect(multi.querySelector("details")!.textContent).toContain("Fin : abandon");
-    expect(multi.querySelector("details")!.textContent).toContain("Manches : 8");
+    expect(within(multi).getByText("Fin").nextElementSibling?.textContent).toBe("abandon");
+    expect(within(multi).getByText("Manches").nextElementSibling?.textContent).toBe("8");
   });
 });
