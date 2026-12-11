@@ -25,7 +25,7 @@ async function openCenter() {
   render(React.createElement(SocialNotificationsProvider, null, React.createElement(SocialNotificationTrigger)));
   await waitFor(() => expect(mocks.list).toHaveBeenCalled());
   await screen.findByRole("button", { name: "Notifications" });
-  await waitFor(() => expect(screen.getByText("1 notifications en attente")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("1 notification en attente")).toBeTruthy());
   expect(screen.queryByLabelText("Nouvelles notifications")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
 }
@@ -61,4 +61,18 @@ it("toasts new invitations and clears them on logout", async () => {
   expect(await screen.findByLabelText("Nouvelles notifications")).toBeTruthy();
   mocks.auth?.("SIGNED_OUT", null);
   await waitFor(() => expect(screen.queryByLabelText("Nouvelles notifications")).toBeNull());
+});
+
+it.each([0, 1, 2])("agrees the notification label for %i pending invitations", async (count) => {
+  mocks.list.mockResolvedValue(Array.from({ length: count }, (_, index) => ({ ...invitation, id: 'invitation-' + index })));
+  render(React.createElement(SocialNotificationsProvider, null, React.createElement(SocialNotificationTrigger)));
+  const button = await screen.findByRole("button", { name: "Notifications" });
+  const label = count + ' notification' + (count === 1 ? '' : 's') + ' en attente';
+  await waitFor(() => expect(button.getAttribute("title")).toBe(count ? label : "Notifications"));
+  if (count) expect(screen.getByText(label)).toBeTruthy();
+  else {
+    expect(button.getAttribute("aria-describedby")).toBeNull();
+    fireEvent.click(button);
+    expect(screen.getByText("Aucune notification en attente.")).toBeTruthy();
+  }
 });

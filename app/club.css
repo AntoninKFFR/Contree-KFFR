@@ -17,6 +17,10 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
 .coinche-topnav-link--active { border-color: transparent; border-bottom: 2px solid var(--accent); background: transparent; color: var(--text-primary); }
 .coinche-segmented-item { border-radius: 0; background: transparent; border-color: transparent; border-bottom: 2px solid transparent; font-weight: 500; }
 .coinche-segmented-item[aria-pressed=true], .coinche-segmented-item[aria-selected=true] { border-color: transparent; border-bottom-color: var(--accent); background: transparent; }
+/* Authentication tabs use the active Club palette in every enabled state. */
+.coinche-login-modes .coinche-segmented-item { color: var(--club-muted); }
+.coinche-login-modes .coinche-segmented-item[aria-pressed=true],
+.coinche-login-modes .coinche-segmented-item:enabled:is(:hover, :focus-visible) { color: var(--club-ink); }
 .coinche-home-page { max-width: 1000px; padding-top: 24px; }
 .club-home-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .club-home-heading h1 { font-size: 32px; font-weight: 600; letter-spacing: -.7px; }

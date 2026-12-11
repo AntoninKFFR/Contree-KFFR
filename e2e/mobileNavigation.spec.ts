@@ -34,7 +34,7 @@ for (const theme of ["dark", "light"] as const) {
       const fixture = await installMobileNavigationFixture(page, { theme });
       await setMobileViewport(page, viewport); await page.goto("/");
       const notifications = page.getByRole("button", { name: "Notifications", exact: true });
-      await expect(notifications).toHaveAttribute("title", "1 notifications en attente");
+      await expect(notifications).toHaveAttribute("title", "1 notification en attente");
       await expect(page.locator(".progression-account-name")).toHaveText(LONG_NAVIGATION_USERNAME);
       await page.waitForLoadState("networkidle");
       let accountReads = 0;
