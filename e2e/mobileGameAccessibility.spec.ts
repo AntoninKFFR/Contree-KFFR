@@ -25,8 +25,8 @@ test('@mobile @game-mobile large text, contrast, reduced motion, focus mode and 
   const trigger=page.getByRole('button',{name:'Menu Partie'});await trigger.click();
   const menu=page.getByRole('complementary',{name:'Menu de partie'});await expectInsideSafeViewport(page,menu,safe);
   await menu.getByRole('switch',{name:'Scores en direct'}).click();await expect(page.locator('.coinche-table-hud')).toBeVisible();
-  await trigger.click();await menu.getByRole('button',{name:'Paramètres',exact:true}).click();
-  const settings=page.getByRole('dialog',{name:'Paramètres',exact:true});await expectInsideSafeViewport(page,settings.locator('.coinche-dialog'),safe);
+  await trigger.click();await menu.getByRole('button',{name:'Préférences',exact:true}).click();
+  const settings=page.getByRole('dialog',{name:'Préférences',exact:true});await expectInsideSafeViewport(page,settings.locator('.coinche-dialog'),safe);
   await page.keyboard.press('Escape');await expect(settings).toHaveCount(0);
   await trigger.click();await menu.getByRole('button',{name:'Règles de la prochaine partie'}).click();
   const rules=page.getByRole('dialog',{name:'Règles de la prochaine partie',exact:true});await expectInsideSafeViewport(page,rules.locator('.coinche-dialog'),safe);

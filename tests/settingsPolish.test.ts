@@ -13,38 +13,15 @@ import { clonePlayerPreferences, normalizePlayerPreferences, withCustomTiming } 
 
 const noop = () => undefined;
 
-describe("premium settings navigation", () => {
-  it("exposes compact mobile and sidebar desktop navigation", () => {
+describe("Club preferences", () => {
+  it("renders a searchable navigation and uses the rules editor switch", () => {
     vi.stubGlobal("React", React);
     const markup = renderToStaticMarkup(React.createElement(PlayerPreferencesProvider, null, React.createElement(PlayerSettingsPanel)));
-    expect(markup).toContain('aria-label="Sections des paramètres"');
-    expect(markup).toContain("overflow-x-auto");
-    expect(markup).toContain("md:grid-cols-[210px_minmax(0,1fr)]");
-    expect(markup).toContain("Rechercher un paramètre");
-    expect(markup).toContain("coinche-settings-panel");
-    expect(markup).toContain("peer-checked:bg-emerald-600");
-    expect(markup).toContain("overflow-y-auto");
-    expect(markup).toContain("bg-[var(--coinche-settings-canvas)]");
-    expect(markup).toContain("bg-[var(--coinche-settings-surface)]");
-    expect(markup).toContain("text-[#f4ead0]");
-    expect(markup).not.toContain("bg-[#eeeade]");
-    expect(markup).not.toContain("bg-[#f6f2e8]");
-    expect(markup).not.toContain("bg-[#e5e3d9]");
-    expect(markup.match(/Réinitialiser mes paramètres/g)).toHaveLength(1);
-  });
-
-  it("uses semantic dark and warm-ivory light tokens", () => {
-    const styles = readFileSync("app/globals.css", "utf8");
-    expect(styles).toContain("--coinche-settings-canvas: #091711");
-    expect(styles).toContain("--coinche-settings-sidebar: #0c1c15");
-    expect(styles).toContain("--coinche-settings-light-canvas: var(--app-bg)");
-    expect(styles).toContain("--coinche-settings-light-header: var(--surface)");
-    expect(styles).toContain("--coinche-settings-light-sidebar: var(--app-bg)");
-    expect(styles).toContain("--coinche-settings-light-surface: var(--surface)");
-    expect(styles).toContain('.coinche-settings-panel button[aria-current="page"]');
-    expect(styles).toContain(':root[data-theme="light"]');
-    expect(styles).toContain("--club-bg: #F4F2EB");
-    expect(styles).toContain("--club-ink: #232C25");
+    expect(markup).toContain('aria-label="Sections des préférences"');
+    expect(markup).toContain('aria-label="Rechercher une préférence"');
+    expect(markup).toContain("club-preferences-panel");
+    expect(markup).toContain("club-rules-switch");
+    expect(markup.match(/Réinitialiser mes préférences/g)).toHaveLength(1);
   });
 
   it("bootstraps the persisted theme on the root before hydration", () => {
@@ -65,33 +42,18 @@ describe("premium settings navigation", () => {
     expect(formatPreferenceDuration(1200)).toBe("1,2 s");
   });
 
-  it("uses a labelled, stable modal with a compact close action", () => {
-    const markup = renderToStaticMarkup(React.createElement(PlayerPreferencesProvider, null, React.createElement(PlayerSettingsDialog, { onClose: noop })));
-    expect(markup).toContain('role="dialog"');
-    expect(markup).toContain('aria-modal="true"');
-    expect(markup).not.toContain("Ces réglages ne changent que ton interface");
-    expect(markup).not.toContain("Enregistré automatiquement");
-    expect(markup).not.toContain("MES PARAMÈTRES");
-    expect(markup).toContain('aria-label="Fermer les paramètres"');
-    expect(markup).toContain("coinche-dialog--stable");
-    expect(markup).toContain("<svg");
-    expect(markup).not.toContain("Les règles des parties ne seront pas modifiées");
-  });
-
-  it("uses the same premium settings shell in multiplayer", () => {
-    const markup = renderToStaticMarkup(React.createElement(PlayerPreferencesProvider, null, React.createElement(PlayerSettingsDialog, {
-      context: { mode: "multiplayer", isHost: false },
-      onClose: noop,
-    })));
-    expect(markup).toContain('aria-label="Fermer les préférences"');
-    expect(markup).toContain("coinche-settings-panel");
-    expect(markup).toContain("coinche-dialog--stable");
-    expect(markup).toContain("bg-[var(--coinche-settings-canvas)]");
-    expect(markup).toContain("bg-[var(--coinche-settings-surface)]");
-    expect(markup.match(/Réinitialiser mes paramètres/g)).toHaveLength(1);
-    expect(markup).not.toContain("border-sky-200");
-    expect(markup).not.toContain("bg-sky-50");
-  });
+  it.each([{ mode: "solo" }, { mode: "multiplayer", isHost: false }] as const)(
+    "reuses the same accessible Club dialog in $mode",
+    (context) => {
+      const markup = renderToStaticMarkup(React.createElement(PlayerPreferencesProvider, null, React.createElement(PlayerSettingsDialog, { context, onClose: noop })));
+      expect(markup).toContain('role="dialog"');
+      expect(markup).toContain('aria-modal="true"');
+      expect(markup).toContain('aria-label="Fermer les préférences"');
+      expect(markup).toContain("club-preferences-backdrop");
+      expect(markup).toContain("coinche-dialog--stable");
+      expect(markup).not.toContain("Enregistrer");
+    },
+  );
 });
 
 describe("custom presentation preferences", () => {

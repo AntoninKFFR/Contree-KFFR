@@ -540,41 +540,6 @@ textarea {
 .coinche-notice[data-tone="warning"] { border-left-color: var(--accent); color: var(--text-primary); }
 .coinche-notice[data-tone="info"] { border-left-color: var(--brand); }
 
-.coinche-settings-panel {
-  color-scheme: dark;
-  --coinche-settings-canvas: #091711;
-  --coinche-settings-header: #102219;
-  --coinche-settings-sidebar: #0c1c15;
-  --coinche-settings-surface: rgb(255 255 255 / 4.5%);
-  --coinche-settings-field: rgb(0 0 0 / 20%);
-  --coinche-settings-text: #f5f1e7;
-  --coinche-settings-muted: rgb(255 255 255 / 58%);
-}
-
-:root[data-theme="light"] .coinche-settings-panel {
-  color-scheme: light;
-  --coinche-settings-canvas: var(--coinche-settings-light-canvas);
-  --coinche-settings-header: var(--coinche-settings-light-header);
-  --coinche-settings-sidebar: var(--coinche-settings-light-sidebar);
-  --coinche-settings-surface: var(--coinche-settings-light-surface);
-  --coinche-settings-field: var(--field-bg);
-  --coinche-settings-text: var(--coinche-settings-light-text);
-  --coinche-settings-muted: var(--text-secondary);
-}
-
-.coinche-settings-panel select,
-.coinche-settings-panel input[type="search"] {
-  border-color: rgb(255 255 255 / 14%);
-  background: var(--coinche-settings-field);
-  color: var(--coinche-settings-text);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 20%);
-}
-
-.coinche-settings-panel select option {
-  background: var(--coinche-settings-header);
-  color: var(--coinche-settings-text);
-}
-
 .coinche-app-field input,
 .coinche-app-field select {
   min-height: 2.75rem;
@@ -1081,7 +1046,6 @@ summary:focus-visible {
 /* Keep larger fields unchanged; prevent Safari focus zoom on small controls. */
 @media (max-width: 1119px) and (pointer: coarse), (max-width: 600px) {
   .coinche-input.text-sm, .coinche-input.text-xs,
-  .coinche-settings-panel input[type="search"],
   .coinche-app-field input, .coinche-app-field select { font-size: 16px; }
 }
 
@@ -1499,43 +1463,7 @@ summary:focus-visible {
   background: transparent !important;
 }
 
-.coinche-settings-panel {
-  scrollbar-color: var(--border-strong) transparent;
-  scrollbar-width: thin;
-}
-
 /* Light-theme compatibility for existing presentation utilities. Functional card/suit colours are excluded. */
-:root[data-theme="light"] .coinche-settings-panel {
-  background: var(--coinche-settings-canvas) !important;
-  color: var(--text-primary) !important;
-}
-
-:root[data-theme="light"] .coinche-settings-panel .text-stone-100,
-:root[data-theme="light"] .coinche-settings-panel .text-white,
-:root[data-theme="light"] .coinche-settings-panel .text-\[\#f4ead0\] { color: var(--text-primary) !important; }
-
-:root[data-theme="light"] .coinche-settings-panel [class*="text-white/"],
-:root[data-theme="light"] .coinche-settings-panel .text-stone-500 { color: var(--text-secondary) !important; }
-
-:root[data-theme="light"] .coinche-settings-panel [class*="border-white"] { border-color: var(--border) !important; }
-
-:root[data-theme="light"] .coinche-settings-panel [class*="bg-white/"],
-:root[data-theme="light"] .coinche-settings-panel [class*="bg-black/"] { background: var(--surface-muted) !important; }
-
-:root[data-theme="light"] .coinche-settings-panel nav { border-color: var(--border) !important; }
-
-.coinche-settings-panel button[aria-current="page"] {
-  border-color: var(--accent) !important;
-  border-radius: var(--radius-control);
-  background: var(--accent-soft) !important;
-  color: var(--text-primary) !important;
-  box-shadow: none;
-}
-
-:root[data-theme="light"] .coinche-settings-panel .peer:checked + span {
-  background: var(--brand-strong) !important;
-}
-
 :root[data-theme="light"] .coinche-app-page .text-stone-50,
 :root[data-theme="light"] .coinche-app-page .text-stone-100,
 :root[data-theme="light"] .coinche-app-page .text-white,
@@ -1553,8 +1481,7 @@ summary:focus-visible {
 :root[data-theme="light"] .coinche-app-page .text-amber-100,
 :root[data-theme="light"] .coinche-app-surface .text-amber-100 { color: #765613 !important; }
 :root[data-theme="light"] .coinche-app-page .text-red-100,
-:root[data-theme="light"] .coinche-app-surface .text-red-100,
-:root[data-theme="light"] .coinche-settings-panel .text-red-100 { color: #991b1b !important; }
+:root[data-theme="light"] .coinche-app-surface .text-red-100 { color: #991b1b !important; }
 :root[data-theme="light"] .coinche-app-page .text-purple-100,
 :root[data-theme="light"] .coinche-app-surface .text-purple-100 { color: #6b21a8 !important; }
 

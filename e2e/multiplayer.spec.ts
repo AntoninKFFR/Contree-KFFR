@@ -12,6 +12,61 @@ test.describe("@multiplayer four authenticated browser contexts", () => {
   test.skip(auth.missing.length > 0, `Missing authenticated E2E variables: ${auth.missing.join(", ")}`);
   test.describe.configure({ mode: "serial" });
 
+  test("shares the new table pace and keeps personal reset independent", async ({ browser, baseURL }) => {
+    test.setTimeout(90_000);
+    const contexts = await Promise.all(auth.credentials.slice(0, 2).map(() => browser.newContext({ baseURL })));
+    const [host, guest] = await Promise.all(contexts.map((context) => context.newPage()));
+    let roomId: string | null = null;
+    const preferences = (page: Page) => page.getByRole("dialog", { name: "Préférences" });
+
+    try {
+      await Promise.all([loginAs(host, auth.credentials[0]), loginAs(guest, auth.credentials[1])]);
+      const created = await createRoomThroughUi(host);
+      roomId = created.roomId;
+      await joinRoomThroughUi(guest, created.code);
+      const guestLobby = await roomView(guest, roomId);
+      if (guestLobby.viewerSeatIndex === null) {
+        expect((await sendIntent(guest, roomId, guestLobby.room.state_version, { type: "join-seat", seatIndex: 1 })).status).toBe(200);
+      }
+      await expectRoom(host, roomId, "guest seated", (view) => view.players[1].kind === "human");
+
+      for (const page of [host, guest]) await page.getByRole("button", { name: "Préférences", exact: true }).click();
+      const hostPrefs = preferences(host);
+      const guestPrefs = preferences(guest);
+      const speed = hostPrefs.getByLabel("Vitesse de jeu de la table");
+      const apply = hostPrefs.getByRole("button", { name: "Appliquer à la table" });
+      await expect(speed).toHaveValue("fast");
+      await expect(apply).toBeDisabled();
+      await expect(guestPrefs.getByText("Rapide", { exact: true })).toBeVisible();
+      await expect(guestPrefs.getByRole("combobox", { name: "Vitesse de jeu de la table" })).toHaveCount(0);
+      await expect(guestPrefs.getByRole("button", { name: "Appliquer à la table" })).toHaveCount(0);
+
+      await speed.selectOption("normal");
+      await expect(guestPrefs.getByText("Rapide", { exact: true })).toBeVisible();
+      await apply.click();
+      await expect(guestPrefs.getByText("Normale", { exact: true })).toBeVisible({ timeout: 15_000 });
+      await expect(apply).toBeDisabled();
+      await hostPrefs.getByRole("button", { name: "Réinitialiser mes préférences" }).click();
+      await hostPrefs.getByRole("button", { name: "Confirmer", exact: true }).click();
+      await expect(speed).toHaveValue("normal");
+
+      for (const page of [host, guest]) {
+        await preferences(page).getByRole("button", { name: "Fermer les préférences" }).click();
+        await page.getByRole("button", { name: "Prêt", exact: true }).click();
+      }
+      await host.getByRole("button", { name: "Lancer la partie" }).click();
+      await expectRoom(guest, roomId, "game started", (view) => view.room.status === "playing");
+      await guest.getByRole("button", { name: "Menu Partie" }).click();
+      await guest.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Préférences" }).click();
+      await expect(guestPrefs.getByText("Normale", { exact: true })).toBeVisible();
+      await guest.keyboard.press("Escape");
+      await expect(guest.getByRole("button", { name: "Menu Partie" })).toBeFocused();
+    } finally {
+      if (roomId) await bestEffortFinishRoom([host, guest], roomId);
+      await Promise.all(contexts.map((context) => context.close()));
+    }
+  });
+
   test("covers room lifecycle, privacy, Realtime, CAS, reconnect and preferences", async ({ browser, baseURL }) => {
     test.setTimeout(300_000);
     const contexts: BrowserContext[] = [];

@@ -30,10 +30,10 @@ describe("premium gameplay shell", () => {
       onOpenPreferences: () => undefined,
       onSelect: (action) => action(),
       onToggleFocusMode: () => undefined,
-      preferencesLabel: "Paramètres",
       menuActions: [{ label: "Abandonner la partie", tone: "danger", onSelect: () => undefined }],
     }));
     expect(markup).toContain("Scores en direct");
+    expect(markup).toContain("Préférences");
     expect(markup).toContain('role="switch"');
     expect(markup).toContain('aria-checked="true"');
     expect(markup).toContain("Abandonner la partie");

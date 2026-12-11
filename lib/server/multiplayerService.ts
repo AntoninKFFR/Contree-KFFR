@@ -28,7 +28,7 @@ import {
   viewerSeatIndex,
 } from "./multiplayerGame";
 import { getSupabaseAdmin } from "./supabaseAdmin";
-import { DEFAULT_MULTIPLAYER_TABLE_PREFERENCES, normalizeMultiplayerTablePreferences } from "@/lib/multiplayerTablePreferences";
+import { NEW_MULTIPLAYER_TABLE_PREFERENCES, normalizeMultiplayerTablePreferences } from "@/lib/multiplayerTablePreferences";
 import { cleanUsername, validateUsername } from "@/lib/profiles";
 import { resolveBotRating } from "./botRatings";
 import { assertProgressionArchiveReady } from "./progressionReadiness";
@@ -465,7 +465,7 @@ export async function createRoom(input: {
   for (let attempt = 0; attempt < 8 && !room; attempt += 1) {
     const result = await db.from("rooms").insert({
       code: code(), host_user_id: input.userId, ...fields, status: "lobby",
-      presentation_settings: DEFAULT_MULTIPLAYER_TABLE_PREFERENCES,
+      presentation_settings: NEW_MULTIPLAYER_TABLE_PREFERENCES,
     }).select(ROOM_COLUMNS).single();
     if (!result.error) room = result.data as RoomRow;
     else if (result.error.code !== "23505") throw result.error;

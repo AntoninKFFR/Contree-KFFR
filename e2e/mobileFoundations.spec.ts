@@ -72,9 +72,11 @@ for (const theme of ["dark", "light"] as const) {
     await expectInsideSafeViewport(page, page.locator(".coinche-mobile-notice > div"), areas);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
     await page.getByRole("button", { name: "Menu Partie" }).click();
-    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Paramètres" }).click();
-    await expectInsideSafeViewport(page, page.getByRole("dialog", { name: "Paramètres" }).locator(".coinche-dialog"), areas);
-    await expect(page.getByRole("searchbox", { name: "Rechercher un paramètre" })).toHaveCSS("font-size", "16px");
+    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Préférences" }).click();
+    await expectInsideSafeViewport(page, page.getByRole("dialog", { name: "Préférences" }).locator(".coinche-dialog"), areas);
+    const search = page.getByRole("searchbox", { name: "Rechercher une préférence" });
+    await expect(search).toHaveCSS("font-size", "16px");
+    expect((await search.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await page.keyboard.press("Escape");
 
     let hand: string[] | null = null;
@@ -97,11 +99,11 @@ for (const theme of ["dark", "light"] as const) {
         await page.getByRole("button", { name: "Menu Partie" }).click();
         const menu = page.getByRole("complementary", { name: "Menu de partie" });
         await expectInsideSafeViewport(page, menu, landscapeAreas);
-        await menu.getByRole("button", { name: "Paramètres" }).click();
-        const dialog = page.getByRole("dialog", { name: "Paramètres" });
+        await menu.getByRole("button", { name: "Préférences" }).click();
+        const dialog = page.getByRole("dialog", { name: "Préférences" });
         await expectInsideSafeViewport(page, dialog.locator(".coinche-dialog"), landscapeAreas);
         await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
-        const controls = dialog.locator(".overflow-y-auto").last();
+        const controls = dialog.locator(".club-preferences-content");
         await controls.evaluate((el) => { el.scrollTop = el.scrollHeight; });
         expect(await controls.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThanOrEqual(1);
         await page.keyboard.press("Escape");
@@ -243,11 +245,11 @@ test("@mobile audio popover fits 320px and mobile menu releases body scroll on d
   await expect(page.getByRole("dialog", { name: "Navigation KFFR" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Menu Partie" }).click();
-  await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Paramètres" }).click();
-  await expect(page.getByRole("dialog", { name: "Paramètres" })).toBeVisible();
+  await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Préférences" }).click();
+  await expect(page.getByRole("dialog", { name: "Préférences" })).toBeVisible();
   await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Paramètres" })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Préférences" })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Navigation mobile" })).toHaveCount(0);
   await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
   await page.getByRole("button", { name: "Ouvrir le menu" }).click();
