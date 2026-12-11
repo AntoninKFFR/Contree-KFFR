@@ -59,3 +59,33 @@ Les mesures après modification seront relevées sur cette PR, en distinguant du
 
 Une mission classique termine après les validations locales ciblées, le commit, le push et la PR en brouillon. Une mission /goal suit les résultats GitHub et Vercel du dernier SHA et corrige les échecs jusqu’à stabilisation complète. Conserver un polling espacé et lire les logs seulement lors d’un changement significatif.
 
+
+## Première mesure sur la PR #172
+
+Le run 48815605980, tentative 1, teste be444f28a668f3711213fe5850d5d7b716ce6bfa en mode exhaustif. Il comporte 19 jobs, contre 16 dans la mesure historique #171. Les trois jobs supplémentaires séparent la sélection, les contrôles et le garde requis.
+
+| Mesure | Avant, PR #171 | Premier passage optimisé |
+| --- | --- | --- |
+| Builds web simulés | 5 | 1 |
+| Builds authentifiés | 4 | 4 |
+| Durée du job smoke | 573 s, contrôles et build compris | 346 s, navigateur et installation |
+| Chemin critique observé | 1 000 s, responsive hors attente | 1 017 s, ensemble du run |
+| Minutes cumulées | 98,95 | 111,78, avant relance du job classement |
+
+Ces deux durées de smoke n’ont pas le même périmètre. La séparation corrige le risque d’interruption dû au plafond cumulé. La compilation partagée prend 43 secondes dans le premier passage. Le transfert de son artefact reste de l’ordre de quelques secondes par consommateur.
+
+La première mesure exhaustive ne démontre pas une réduction globale du temps runner. L’installation Playwright de Progression UI prend 457 secondes, pour 53 secondes de tests. Les relances nécessaires à la stabilisation sont à comptabiliser séparément. Le gain de sélection sur les changements visuels reste une projection, les huit jobs natifs et authentifiés évités représentaient 42 minutes sur #171.
+
+| Type de diff isolé | Jobs sélectionnés, gardes compris | Builds |
+| --- | --- | --- |
+| Documentation | 2 | 0 |
+| Présentation web | 11 | 1 |
+| Application native | 8 | 1 |
+| Bibliothèques partagées | 14 | 1 |
+| Multijoueur web | 13 | 3 |
+| Entraînement web | 13 | 2 |
+| Progression et classement | 13 | 3 |
+| Sécurité, dépendances, CI ou fichier inconnu | 19 | 5 |
+
+Ces nombres proviennent du graphe et du sélecteur. Ils excluent les entrées skipped sans runner et ne constituent pas des temps mesurés. Un diff mêlant plusieurs catégories cumule leurs validations.
+
