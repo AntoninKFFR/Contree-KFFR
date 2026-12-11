@@ -1,82 +1,7 @@
 name: Social DB security
 
 on:
-  pull_request:
-    paths:
-      # Final Mobile/PWA QA must retain the real server guarantees.
-      - "e2e/mobilePwaFinalQa.spec.ts"
-      - "e2e/helpers/mobilePwaFinalQa.ts"
-      - "scripts/collectMobilePwaQa.mjs"
-      - "supabase/migrations/**"
-      - "app/api/training/duo/**"
-      - "components/training/*Duo*"
-      - "lib/trainingDuo*"
-      - "lib/server/trainingDuo*"
-      - "tests/*DuoInvitation*"
-      - "tests/socialDuoNotifications.test.ts"
-      - "scripts/testSocialDb.mjs"
-      - "scripts/provisionSocialE2e.mjs"
-      - "scripts/testSocialPublication.sql"
-      - "scripts/testFriendProfile*"
-      - "e2e/friendProfile.spec.ts"
-      - "app/friends/**"
-      - "app/api/social/friends/**"
-      - "lib/friendProfile.ts"
-      - "lib/friendGameActions.ts"
-      - "components/friends/**"
-      - "e2e/socialNotifications.spec.ts"
-      - "e2e/socialPresence.spec.ts"
-      - "components/social/**"
-      - "components/friends/FriendsView.tsx"
-      - "components/multiplayer/GameInvitationDialog.tsx"
-      - "components/AppTopNav.tsx"
-      - "app/layout.tsx"
-      - "app/globals.css"
-      - "app/friends/FriendsPageClient.tsx"
-      - "app/api/social/presence/**"
-      - "lib/social*.ts"
-      - "lib/server/socialService.ts"
-      - "lib/friendPresence.ts"
-      - ".github/workflows/social-db.yml"
-      - "package.json"
-  push:
-    branches: [main]
-    paths:
-      - "e2e/mobilePwaFinalQa.spec.ts"
-      - "e2e/helpers/mobilePwaFinalQa.ts"
-      - "scripts/collectMobilePwaQa.mjs"
-      - "supabase/migrations/**"
-      - "app/api/training/duo/**"
-      - "components/training/*Duo*"
-      - "lib/trainingDuo*"
-      - "lib/server/trainingDuo*"
-      - "tests/*DuoInvitation*"
-      - "tests/socialDuoNotifications.test.ts"
-      - "scripts/testSocialDb.mjs"
-      - "scripts/provisionSocialE2e.mjs"
-      - "scripts/testSocialPublication.sql"
-      - "scripts/testFriendProfile*"
-      - "e2e/friendProfile.spec.ts"
-      - "app/friends/**"
-      - "app/api/social/friends/**"
-      - "lib/friendProfile.ts"
-      - "lib/friendGameActions.ts"
-      - "components/friends/**"
-      - "e2e/socialNotifications.spec.ts"
-      - "e2e/socialPresence.spec.ts"
-      - "components/social/**"
-      - "components/friends/FriendsView.tsx"
-      - "components/multiplayer/GameInvitationDialog.tsx"
-      - "components/AppTopNav.tsx"
-      - "app/layout.tsx"
-      - "app/globals.css"
-      - "app/friends/FriendsPageClient.tsx"
-      - "app/api/social/presence/**"
-      - "lib/social*.ts"
-      - "lib/server/socialService.ts"
-      - "lib/friendPresence.ts"
-      - ".github/workflows/social-db.yml"
-      - "package.json"
+  workflow_call:
 
 jobs:
   local-supabase:
@@ -127,7 +52,9 @@ jobs:
           set +a
           node scripts/provisionSocialE2e.mjs
           printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\nSUPABASE_SECRET_KEY=%s\n' "$SOCIAL_TEST_SUPABASE_URL" "$SOCIAL_TEST_SUPABASE_ANON_KEY" "$SOCIAL_TEST_SUPABASE_SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
       - run: npm run build
       - name: Test global social notifications with two browsers
         run: npx playwright test --project=social
