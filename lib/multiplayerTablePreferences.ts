@@ -27,6 +27,13 @@ export const DEFAULT_MULTIPLAYER_TABLE_PREFERENCES: Readonly<MultiplayerTablePre
   trickDisplayMs: MULTIPLAYER_SLOW_PACING.trickDisplayMs,
 });
 
+// Applied only on creation; rooms without stored settings retain the historical fallback.
+export const NEW_MULTIPLAYER_TABLE_PREFERENCES: Readonly<MultiplayerTablePreferences> = Object.freeze({
+  ...DEFAULT_MULTIPLAYER_TABLE_PREFERENCES,
+  gameSpeed: "fast",
+  trickDisplayMs: multiplayerPacingForSpeed("fast").trickDisplayMs,
+});
+
 const SPEEDS = new Set<MultiplayerTablePreferences["gameSpeed"]>([
   "slow", "normal", "fast", "instant", "custom",
 ]);

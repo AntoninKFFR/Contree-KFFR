@@ -20,7 +20,6 @@ type GameMenuPopoverProps = {
   menuActions?: GameMenuAction[];
   onOpenPreferences: () => void;
   onToggleFocusMode: () => void;
-  preferencesLabel?: "Paramètres" | "Préférences";
   showFocusMode?: boolean;
   exitDescription?: string;
 };
@@ -35,7 +34,6 @@ export function GameMenuPanel({
   onOpenPreferences,
   onSelect,
   onToggleFocusMode,
-  preferencesLabel = "Préférences",
   showFocusMode = true,
 }: GameMenuPanelProps) {
   const regularActions = menuActions.filter((action) => action.tone !== "danger");
@@ -52,7 +50,7 @@ export function GameMenuPanel({
 
     <p className={`coinche-nav-section-label mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.18em] ${showFocusMode ? "mt-4" : ""}`}>Partie</p>
     <div className="grid gap-2">
-      <button className="coinche-drawer-action" onClick={() => onSelect(onOpenPreferences)} type="button">{preferencesLabel}</button>
+      <button className="coinche-drawer-action" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); onSelect(onOpenPreferences); }} type="button">Préférences</button>
       {regularActions.map((action) => <button className="coinche-drawer-action" disabled={action.disabled} key={action.label} onClick={() => onSelect(action.onSelect)} type="button">{action.label}</button>)}
     </div>
 
@@ -68,7 +66,6 @@ export function GameMenuPopover({
   menuActions = [],
   onOpenPreferences,
   onToggleFocusMode,
-  preferencesLabel = "Préférences",
   showFocusMode = true,
   exitDescription,
 }: GameMenuPopoverProps) {
@@ -115,7 +112,7 @@ export function GameMenuPopover({
       <span aria-hidden="true" className="sm:hidden">•••</span>
       <span aria-hidden="true" className="coinche-game-edge-arrow">{isOpen ? "›" : "‹"}</span>
     </button>
-    {isOpen ? <GameMenuPanel focusMode={focusMode} menuActions={menuActions} onOpenPreferences={onOpenPreferences} onSelect={run} onToggleFocusMode={onToggleFocusMode} preferencesLabel={preferencesLabel} showFocusMode={showFocusMode} /> : null}
+    {isOpen ? <GameMenuPanel focusMode={focusMode} menuActions={menuActions} onOpenPreferences={onOpenPreferences} onSelect={run} onToggleFocusMode={onToggleFocusMode} showFocusMode={showFocusMode} /> : null}
   </div>
     {exitDescription ? <button aria-label="Quitter la table et revenir à l’accueil" className="coinche-game-exit coinche-table-control" onClick={(event) => { event.currentTarget.focus(); setExitOpen(true); }} type="button"><span aria-hidden="true">←</span></button> : null}
     {exitOpen ? <AccessibleDialog title="Revenir à l’accueil ?" description={exitDescription} width="medium" onClose={() => setExitOpen(false)} footer={<div className="flex justify-end gap-2"><button className={appSecondaryActionClass} onClick={() => setExitOpen(false)} type="button">Continuer la partie</button><button className={appPrimaryActionClass} onClick={() => { setExitOpen(false); router.push("/"); }} type="button">Revenir à l’accueil</button></div>}><div /></AccessibleDialog> : null}

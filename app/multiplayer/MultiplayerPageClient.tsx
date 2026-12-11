@@ -203,7 +203,7 @@ export default function MultiplayerPage() {
     <main className="coinche-app-page club-multi-frame coinche-multiplayer-landing">
         <header className="coinche-multiplayer-header">
           <div><h1>Multijoueur</h1><p>Jouer à quatre, avec tes amis.</p></div>
-          <button className="club-multi-button" type="button" onClick={() => setIsSettingsOpen(true)}>Préférences</button>
+          <button className="club-multi-button" type="button" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setIsSettingsOpen(true); }}>Préférences</button>
         </header>
 
         {pageState === "unavailable" ? (

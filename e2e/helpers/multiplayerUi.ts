@@ -40,9 +40,9 @@ export async function setLocalPreferences(
   await page.getByRole("button", { name: "Préférences" }).click();
   const dialog = page.getByRole("dialog", { name: "Préférences" });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "CARTES" }).click();
+  await dialog.getByRole("button", { name: "Cartes" }).click();
   await dialog.getByLabel("Taille des cartes").selectOption(values.cardSize);
-  await dialog.getByRole("button", { name: "AFFICHAGE" }).click();
+  await dialog.getByRole("button", { name: "Affichage" }).click();
   await dialog.getByLabel("Tapis de jeu").selectOption(values.theme);
   await dialog.getByRole("button", { name: "Fermer les préférences" }).click();
   await expect(dialog).toBeHidden();

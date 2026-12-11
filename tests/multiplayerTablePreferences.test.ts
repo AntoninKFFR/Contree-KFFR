@@ -129,8 +129,7 @@ describe("settings UI contexts", () => {
     expect(markup).toContain("Rythme de la table");
     expect(markup).toContain("Vitesse de jeu de la table");
     expect(markup).toContain("Durée d&#x27;affichage d&#x27;un pli");
-    expect(markup).toContain("bg-[var(--coinche-settings-surface)]");
-    expect(markup).not.toContain("border-sky-200");
+    expect(markup).toContain("Appliquer à la table");
     expect(markup).not.toContain("Temps de réflexion visuel des bots");
     expect(markup).not.toContain("Délai entre enchères");
   });
@@ -140,7 +139,8 @@ describe("settings UI contexts", () => {
       mode: "multiplayer", isHost: false,
       tablePreferences: { ...DEFAULT_MULTIPLAYER_TABLE_PREFERENCES },
     });
-    expect(markup).toContain("Rythme de la table : Lente");
+    expect(markup).toContain("Rythme de la table");
+    expect(markup).toContain("<strong>Lente</strong>");
     expect(markup).toContain("Confirmer la Coinche");
     expect(markup).not.toContain("Appliquer à la table");
   });
@@ -166,10 +166,6 @@ describe("atomic persistence and client synchronization", () => {
     expect(client).toContain("trickPresentationPolicy={{ autoCollect: tablePreferences.autoCollectTricks");
     expect(client).toContain("useMultiplayerRoomSync(roomId)");
     expect(roomSync).toContain("subscribeToRoomRealtime");
-  });
-
-  it("writes the shared slow default when creating a room", () => {
-    expect(service).toContain("presentation_settings: DEFAULT_MULTIPLAYER_TABLE_PREFERENCES");
   });
 
   it("does not add presentation or gameplay actions to automatic lobby retries", () => {

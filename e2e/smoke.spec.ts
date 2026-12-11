@@ -64,9 +64,9 @@ test.describe("@smoke public production readiness", () => {
     await header.getByRole("button", { name: "Piste précédente" }).click();
 
     await header.getByRole("button", { name: "Menu Partie" }).click();
-    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Paramètres" }).click();
-    const dialog = page.getByRole("dialog", { name: "Paramètres" });
-    await dialog.getByRole("button", { name: "SON" }).click();
+    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Préférences" }).click();
+    const dialog = page.getByRole("dialog", { name: "Préférences" });
+    await dialog.getByRole("button", { name: "Son" }).click();
     await expect(dialog.getByRole("slider", { name: "Volume musique" })).toHaveValue("40");
     await expect(dialog.getByRole("slider", { name: "Volume des effets" })).toHaveValue("50");
     await dialog.getByRole("slider", { name: "Volume musique" }).fill("70");
@@ -374,7 +374,7 @@ test.describe("@smoke public production readiness", () => {
       expect(panelWidth).toBeGreaterThanOrEqual(260);
       expect(panelWidth).toBeLessThanOrEqual(320);
       await expect(panel.getByRole("switch", { name: "Scores en direct" })).toHaveCount(0);
-      await expect(panel.getByRole("button", { name: "Paramètres" })).toBeVisible();
+      await expect(panel.getByRole("button", { name: "Préférences" })).toBeVisible();
       await expect(panel.getByRole("button", { name: "Règles de la prochaine partie" })).toBeVisible();
       await expect(panel.getByRole("button", { name: "Abandonner et redistribuer" })).toHaveCount(0);
       await expect(panel.getByRole("link")).toHaveCount(0);
@@ -454,9 +454,9 @@ test.describe("@smoke public production readiness", () => {
     await expect(page.getByRole("button", { name: "Mettre la musique en pause" })).toBeVisible();
 
     await page.getByRole("button", { name: "Menu Partie" }).click();
-    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Paramètres" }).click();
-    const dialog = page.getByRole("dialog", { name: "Paramètres" });
-    await dialog.getByRole("button", { name: "SON" }).click();
+    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Préférences" }).click();
+    const dialog = page.getByRole("dialog", { name: "Préférences" });
+    await dialog.getByRole("button", { name: "Son" }).click();
     await expect(dialog.getByRole("checkbox", { name: "Musique" })).toBeChecked();
     await expect(dialog.getByRole("slider", { name: "Volume musique" })).toHaveValue("15");
     await dialog.getByRole("checkbox", { name: "Musique" }).uncheck();
@@ -466,8 +466,8 @@ test.describe("@smoke public production readiness", () => {
     await page.getByRole("button", { name: "Lire la musique" }).click();
     await expect(page.getByRole("button", { name: "Mettre la musique en pause" })).toBeVisible();
     await page.getByRole("button", { name: "Menu Partie" }).click();
-    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Paramètres" }).click();
-    await dialog.getByRole("button", { name: "SON" }).click();
+    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Préférences" }).click();
+    await dialog.getByRole("button", { name: "Son" }).click();
     await expect(dialog.getByRole("checkbox", { name: "Musique" })).toBeChecked();
     await dialog.getByRole("slider", { name: "Volume musique" }).fill("40");
     await expect.poll(() => audio.evaluate((element) => (element as HTMLAudioElement).volume)).toBe(0.4);
@@ -607,11 +607,11 @@ test.describe("@smoke public production readiness", () => {
     await page.goto("/solo");
     await expect(page.getByRole("button", { name: "Menu Partie" })).toBeVisible();
     await page.getByRole("button", { name: "Menu Partie" }).click();
-    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Paramètres" }).click();
-    await expect(page.getByRole("dialog", { name: "Paramètres" })).toBeVisible();
+    await page.getByRole("complementary", { name: "Menu de partie" }).getByRole("button", { name: "Préférences" }).click();
+    await expect(page.getByRole("dialog", { name: "Préférences" })).toBeVisible();
     await expect(page.getByLabel("Vitesse de jeu")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog", { name: "Paramètres" })).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Préférences" })).toBeHidden();
 
     await page.getByRole("button", { name: "Menu Partie" }).click();
     await page.getByRole("button", { name: "Règles de la prochaine partie" }).click();
@@ -705,17 +705,41 @@ test.describe("@smoke public production readiness", () => {
 
     const dialog = page.getByRole("dialog", { name: "Préférences" });
     const surface = dialog.locator(".coinche-dialog");
-    await expect(dialog.locator(".coinche-settings-panel")).toBeVisible();
-    await expect(dialog.locator(".coinche-settings-panel")).toHaveCSS("background-color", "rgb(9, 23, 17)");
-    await expect(dialog.getByRole("button", { name: "JEU", exact: true })).toHaveCSS("background-color", "rgb(41, 54, 45)");
-    await expect(dialog.getByRole("searchbox", { name: "Rechercher un paramètre" })).toHaveCSS("background-color", "rgba(0, 0, 0, 0.2)");
-    await expect(dialog.getByText(/Rythme de la table :/).locator("..")).toHaveCSS("background-color", "rgba(255, 255, 255, 0.043)");
-    await expect(dialog.getByRole("button", { name: "Réinitialiser mes paramètres" })).toBeVisible();
+    await expect(dialog.locator(".club-preferences-panel")).toBeVisible();
+    await expect(dialog.locator(".club-preferences-panel")).toHaveCSS("background-color", "rgb(23, 28, 25)");
+    await expect(dialog.getByRole("button", { name: "Jeu", exact: true })).toHaveCSS("background-color", "rgb(41, 54, 45)");
+    await expect(dialog.getByRole("searchbox", { name: "Rechercher une préférence" })).toHaveCSS("background-color", "rgb(23, 28, 25)");
+    await expect(dialog.getByRole("region", { name: "Jeu", exact: true }).getByText("Rapide", { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Appliquer à la table" })).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: "Réinitialiser mes préférences" })).toBeVisible();
     const initialSize = await surface.evaluate((element) => ({ height: element.clientHeight, width: element.clientWidth }));
-    for (const section of ["AIDES", "CARTES", "AFFICHAGE", "SON", "ACCESSIBILITÉ", "JEU"]) {
+    for (const section of ["Aides", "Cartes", "Affichage", "Son", "Accessibilité", "Jeu"]) {
       await dialog.getByRole("button", { name: section, exact: true }).click();
       await expect.poll(() => surface.evaluate((element) => ({ height: element.clientHeight, width: element.clientWidth }))).toEqual(initialSize);
     }
+
+    const search = dialog.getByRole("searchbox", { name: "Rechercher une préférence" });
+    await search.fill("accessibilite");
+    await expect(dialog.getByRole("region", { name: "Accessibilité" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Jeu", exact: true })).toHaveCount(0);
+    await search.fill("introuvable");
+    await expect(dialog.getByRole("status")).toContainText("Aucune préférence");
+    await search.clear();
+
+    await dialog.getByRole("button", { name: "Cartes", exact: true }).click();
+    const cardSize = dialog.getByLabel("Taille des cartes");
+    await cardSize.selectOption("large");
+    const reset = dialog.getByRole("button", { name: "Réinitialiser mes préférences" });
+    await reset.click();
+    await dialog.getByRole("button", { name: "Annuler", exact: true }).click();
+    await expect(reset).toBeFocused();
+    await expect(cardSize).toHaveValue("large");
+    await reset.click();
+    const confirm = dialog.getByRole("button", { name: "Confirmer", exact: true });
+    await expect(confirm).toBeFocused();
+    await confirm.click();
+    await expect(cardSize).toHaveValue("medium");
+    await expect(dialog.getByText("♣ → ♥ → ♠ → ♦")).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -723,14 +747,14 @@ test.describe("@smoke public production readiness", () => {
 
     await page.setViewportSize({ width: 844, height: 390 });
     await opener.click();
-    await expect(dialog.locator(".coinche-settings-panel")).toBeVisible();
+    await expect(dialog.locator(".club-preferences-panel")).toBeVisible();
     const mobileSize = await surface.evaluate((element) => ({ height: element.clientHeight, width: element.clientWidth }));
-    for (const section of ["CARTES", "AFFICHAGE", "ACCESSIBILITÉ", "JEU"]) {
+    for (const section of ["Cartes", "Affichage", "Accessibilité", "Jeu"]) {
       await dialog.getByRole("button", { name: section, exact: true }).click();
       await expect.poll(() => surface.evaluate((element) => ({ height: element.clientHeight, width: element.clientWidth }))).toEqual(mobileSize);
     }
-    await expect(dialog.getByRole("heading", { name: "Jeu", exact: true }).locator("..").locator("..")).toHaveCSS("overflow-y", "auto");
-    await expect(dialog.getByRole("button", { name: "Réinitialiser mes paramètres" })).toBeVisible();
+    await expect(dialog.locator(".club-preferences-content")).toHaveCSS("overflow-y", "auto");
+    await expect(dialog.getByRole("button", { name: "Réinitialiser mes préférences" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await dialog.getByRole("button", { name: "Fermer les préférences" }).click();
     await expect(dialog).toBeHidden();
@@ -751,13 +775,13 @@ test.describe("@smoke public production readiness", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await page.getByRole("button", { name: "Préférences", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Préférences" });
-    await dialog.getByRole("button", { name: "AFFICHAGE", exact: true }).click();
+    await dialog.getByRole("button", { name: "Affichage", exact: true }).click();
     await expect(dialog.getByText("Apparence", { exact: true })).toHaveCount(0);
     await expect(dialog.getByRole("button", { name: "Clair", exact: true })).toHaveCount(0);
     await expect(dialog.getByRole("button", { name: "Sombre", exact: true })).toHaveCount(0);
-    await expect(dialog.locator(".coinche-settings-panel")).toHaveCSS("background-color", "rgb(244, 242, 235)");
-    await expect(dialog.getByRole("navigation", { name: "Sections des paramètres" })).toHaveCSS("background-color", "rgb(244, 242, 235)");
-    await expect(dialog.getByRole("button", { name: "AFFICHAGE", exact: true })).toHaveCSS("background-color", "rgb(222, 229, 218)");
+    await expect(dialog.locator(".club-preferences-panel")).toHaveCSS("background-color", "rgb(244, 242, 235)");
+    await expect(dialog.locator(".coinche-dialog-header")).toHaveCSS("background-color", "rgb(244, 242, 235)");
+    await expect(dialog.getByRole("button", { name: "Affichage", exact: true })).toHaveCSS("background-color", "rgb(222, 229, 218)");
     await dialog.getByRole("button", { name: "Fermer les préférences" }).click();
 
     for (const path of ["/", "/rules", "/solo", "/multiplayer"]) {

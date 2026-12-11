@@ -3,6 +3,7 @@ import { createInitialGame } from "@/engine/game";
 import type { GameState } from "@/engine/types";
 import type { RoomPlayerRow, RoomRow } from "@/lib/roomTypes";
 import { createRoom, executeIntent, resolveRoomUsername, roomView } from "@/lib/server/multiplayerService";
+import { GAME_SPEED_PRESETS } from "@/lib/preferences/playerPreferences";
 import { parseRoomIntent } from "@/lib/server/roomIntentValidation";
 
 vi.mock("server-only", () => ({}));
@@ -104,6 +105,18 @@ describe("server-authoritative multiplayer identity", () => {
     expect(joined.players[1].display_name).toBe("Marie");
     expect(joined.players[1].display_name).not.toBe("Spoofed");
     expect(joined.players[1]).toMatchObject({ rating: null, rank: null, is_ranked: false });
+  });
+
+  it("persists Rapid on a new room and shares the stored pacing with both seats", async () => {
+    const created = await createRoom({ userId: "host", rules: { presetId: "contree-kffr" } });
+    const fast = { gameSpeed: "fast", autoCollectTricks: true, trickDisplayMs: GAME_SPEED_PRESETS.fast.trickDisplayMs };
+    expect(state.room?.presentation_settings).toEqual(fast);
+    expect(created.room.presentation_settings).toEqual(fast);
+
+    const intent = parseRoomIntent({ type: "join-seat", seatIndex: 1 });
+    const joined = await executeIntent("room-1", "guest", 0, intent);
+    expect(joined.room.presentation_settings).toEqual(fast);
+    expect((await roomView("room-1", "host")).room.presentation_settings).toEqual(fast);
   });
 
   it("does not create a room for an account without a profile", async () => {
