@@ -29,7 +29,9 @@ export async function captureFinalTrick(expect: typeof expectType, page: Page, n
   if (native && mode === "multiplayer") await page.getByRole("button", { name: "Rouvrir la dernière table de cet appareil" }).click();
   if (!native && mode === "solo") await page.getByRole("button", { name: "Commencer la partie", exact: true }).click();
   const cards = page.locator(native ? '[data-testid^="solo-play-"]' : ".coinche-trick-card");
-  const result = page.locator(native ? '[data-testid="solo-round-result"]' : kind === "game" && mode === "multiplayer" ? '[aria-label="Résultat de la partie"]' : '[aria-label="Résultat de la manche"]');
+  const resultSelector = native ? '[data-testid="solo-round-result"]'
+    : kind === "game" ? '[aria-label="Résultat de la partie"]' : '[aria-label="Résultat de la manche"]';
+  const result = page.locator(resultSelector);
   await expect(cards).toHaveCount(3); await expect(result).toHaveCount(0);
   const table = page.locator(native ? '[data-testid="solo-card-table"]' : ".coinche-game-scene");
   const geometry = await table.boundingBox();
@@ -49,7 +51,7 @@ export async function captureFinalTrick(expect: typeof expectType, page: Page, n
       if (result) { timeline.resultAt = performance.now(); return; }
       requestAnimationFrame(sample);
     }; sample();
-  }, { native, resultSelector: native ? '[data-testid="solo-round-result"]' : kind === "game" && mode === "multiplayer" ? '[aria-label="Résultat de la partie"]' : '[aria-label="Résultat de la manche"]' });
+  }, { native, resultSelector });
   const acknowledged = native ? null : page.waitForResponse((response) => response.request().method() === "POST" && response.request().postData()?.includes('"play-card"') === true && response.ok());
   const target = page.locator(native ? '[data-testid="solo-hand"] [role="button"]:not([aria-disabled="true"])' : '.coinche-human-hand button[data-playable="true"]:not([disabled])').first();
   if (native) {
