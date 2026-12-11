@@ -144,7 +144,7 @@ export default function LoginPage() {
 
       {isReady && !session && !confirmationEmail ? <>
         <h1 className="mt-2 text-3xl font-black tracking-tight text-stone-50">{mode === "signin" ? "Connexion" : "Créer un compte"}</h1>
-        <div aria-label="Mode d’authentification" className="mt-5 grid grid-cols-2 gap-2">
+        <div aria-label="Mode d’authentification" className="coinche-login-modes mt-5 grid grid-cols-2 gap-2">
           <button aria-pressed={mode === "signin"} className={appSegmentedItemClass} onClick={() => { setMode("signin"); setNotice(null); }} type="button">Se connecter</button>
           <button aria-pressed={mode === "signup"} className={appSegmentedItemClass} onClick={() => { setMode("signup"); setNotice(null); }} type="button">Créer un compte</button>
         </div>

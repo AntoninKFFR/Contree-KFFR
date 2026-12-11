@@ -251,9 +251,10 @@ export function SocialNotificationTrigger() {
   const { userId, items, open, toggle } = context;
   if (!userId) return null;
   const count = items.length;
-  return <button aria-controls="social-notification-center" aria-describedby={count ? "social-notification-count" : undefined} aria-expanded={open} aria-label="Notifications" className="coinche-chrome-icon social-notification-trigger relative" onClick={toggle} title={count ? `${count} notifications en attente` : "Notifications"} type="button">
+  const pendingLabel = `${count} notification${count === 1 ? "" : "s"} en attente`;
+  return <button aria-controls="social-notification-center" aria-describedby={count ? "social-notification-count" : undefined} aria-expanded={open} aria-label="Notifications" className="coinche-chrome-icon social-notification-trigger relative" onClick={toggle} title={count ? pendingLabel : "Notifications"} type="button">
     <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="18"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-    {count > 0 ? <><span aria-hidden="true" className="social-notification-badge">{notificationBadge(count)}</span><span className="sr-only" id="social-notification-count">{count} notifications en attente</span></> : null}
+    {count > 0 ? <><span aria-hidden="true" className="social-notification-badge">{notificationBadge(count)}</span><span className="sr-only" id="social-notification-count">{pendingLabel}</span></> : null}
   </button>;
 }
 
