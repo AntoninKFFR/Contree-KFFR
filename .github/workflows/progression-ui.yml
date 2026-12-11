@@ -1,21 +1,7 @@
 name: Progression UI
 on:
-  pull_request:
-    paths:
-      # Final Mobile/PWA QA must retain the real server guarantees.
-      - "e2e/mobilePwaFinalQa.spec.ts"
-      - "e2e/helpers/mobilePwaFinalQa.ts"
-      - "scripts/collectMobilePwaQa.mjs"
-      - "app/**"
-      - "components/**"
-      - "lib/progression/**"
-      - "lib/profileCosmetics.ts"
-      - "lib/solo/sessionApi.ts"
-      - "lib/multiplayerApi.ts"
-      - "e2e/progressionUI.spec.ts"
-      - "e2e/profileCollection.spec.ts"
-      - "playwright.config.ts"
-      - ".github/workflows/progression-ui.yml"
+  workflow_call:
+
 jobs:
   public-presentation:
     runs-on: ubuntu-latest
@@ -23,7 +9,7 @@ jobs:
     env:
       # Synthetic browser-only fixtures intercepted by Playwright. No DB credentials.
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: progression-ui-fixture
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-fixture
       E2E_PRODUCTION_SERVER: "1"
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +18,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixture-web-${{ github.sha }}
+      - run: tar -xzf fixture-web.tar.gz
       - run: npx playwright test --project=progression-ui
       - if: always()
         uses: actions/upload-artifact@v4

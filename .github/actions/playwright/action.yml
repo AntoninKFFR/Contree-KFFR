@@ -1,0 +1,19 @@
+name: Playwright browsers
+description: Cache browser binaries and install required system libraries
+inputs:
+  browsers:
+    default: chromium
+  directory:
+    default: .
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ inputs.browsers }}-${{ hashFiles('package-lock.json', 'apps/mobile/package-lock.json') }}
+    - shell: bash
+      working-directory: ${{ inputs.directory }}
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: npx playwright install --with-deps $BROWSERS

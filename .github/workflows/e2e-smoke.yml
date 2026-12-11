@@ -1,12 +1,44 @@
 name: E2E smoke
-
 on:
   pull_request:
   push:
     branches: [main]
-
+  workflow_dispatch:
+  release:
+    types: [prereleased, released]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  public-smoke:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      checks: ${{ steps.select.outputs.checks }}
+      web: ${{ steps.select.outputs.web }}
+      mobile: ${{ steps.select.outputs.mobile }}
+      progression: ${{ steps.select.outputs.progression }}
+      native: ${{ steps.select.outputs.native }}
+      social: ${{ steps.select.outputs.social }}
+      rating: ${{ steps.select.outputs.rating }}
+      training: ${{ steps.select.outputs.training }}
+      duo: ${{ steps.select.outputs.duo }}
+      xp: ${{ steps.select.outputs.xp }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: select
+        run: node scripts/ci/select.mjs
+      - run: node --test scripts/ci/select.test.mjs
+  checks:
+    needs: changes
+    if: needs.changes.outputs.checks == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,14 +51,107 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+  fixture-web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm run build
+      - run: tar --exclude='.next/cache' -czf fixture-web.tar.gz .next public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixture-web-${{ github.sha }}
+          path: fixture-web.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+  smoke-browser:
+    needs: [changes, fixture-web]
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-public-fixture
+      E2E_PRODUCTION_SERVER: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: ./.github/actions/playwright
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixture-web-${{ github.sha }}
+      - run: tar -xzf fixture-web.tar.gz
       - run: npm run test:e2e:smoke
-        env:
-          E2E_PRODUCTION_SERVER: "1"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+  responsive:
+    needs: [changes, fixture-web]
+    if: needs.changes.outputs.mobile == 'true'
+    uses: ./.github/workflows/mobile-responsive.yml
+  progression-ui:
+    needs: [changes, fixture-web]
+    if: needs.changes.outputs.progression == 'true'
+    uses: ./.github/workflows/progression-ui.yml
+  expo:
+    needs: [changes, fixture-web]
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/expo-mobile.yml
+  social-db:
+    needs: [changes]
+    if: needs.changes.outputs.social == 'true'
+    uses: ./.github/workflows/social-db.yml
+  rating-db:
+    needs: [changes]
+    if: needs.changes.outputs.rating == 'true'
+    uses: ./.github/workflows/rating-db.yml
+  training-db:
+    needs: [changes]
+    if: needs.changes.outputs.training == 'true'
+    uses: ./.github/workflows/training-db.yml
+  duo:
+    needs: [changes]
+    if: needs.changes.outputs.duo == 'true'
+    uses: ./.github/workflows/training-duo-e2e.yml
+  xp:
+    needs: [changes]
+    if: needs.changes.outputs.xp == 'true'
+    uses: ./.github/workflows/progression-db.yml
+  public-smoke:
+    if: always()
+    needs: [changes, checks, fixture-web, smoke-browser, responsive, progression-ui, expo, social-db, rating-db, training-db, duo, xp]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all selected validations
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          node - <<'JS'
+          const needs = JSON.parse(process.env.RESULTS);
+          const selected = needs.changes.outputs;
+          const flags = {"checks":"checks","fixture-web":"web","smoke-browser":"web","responsive":"mobile","progression-ui":"progression","expo":"native","social-db":"social","rating-db":"rating","training-db":"training","duo":"duo","xp":"xp"};
+          for (const [job, value] of Object.entries(needs)) {
+            console.log(job + ' · ' + value.result);
+            const required = job === 'changes' || selected[flags[job]] === 'true';
+            if ((required && value.result !== 'success') || (!required && value.result !== 'skipped')) process.exitCode = 1;
+          }
+          JS
