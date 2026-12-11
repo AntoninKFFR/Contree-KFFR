@@ -28,7 +28,10 @@ test.describe("@multiplayer four authenticated browser contexts", () => {
       if (guestLobby.viewerSeatIndex === null) {
         expect((await sendIntent(guest, roomId, guestLobby.room.state_version, { type: "join-seat", seatIndex: 1 })).status).toBe(200);
       }
-      await expectRoom(host, roomId, "guest seated", (view) => view.players[1].kind === "human");
+      const seated = await expectRoom(host, roomId, "guest seated", (view) => view.players[1].kind === "human");
+      // An API read does not update the host's React state used for optimistic concurrency.
+      await expect(host.getByRole("region", { name: "Places autour de la table" })
+        .getByText(seated.players[1].display_name!, { exact: true })).toBeVisible();
 
       for (const page of [host, guest]) await page.getByRole("button", { name: "Préférences", exact: true }).click();
       const hostPrefs = preferences(host);
@@ -43,8 +46,26 @@ test.describe("@multiplayer four authenticated browser contexts", () => {
 
       await speed.selectOption("normal");
       await expect(guestPrefs.getByText("Rapide", { exact: true })).toBeVisible();
+      const mutationResponse = host.waitForResponse((response) => {
+        const request = response.request();
+        return request.method() === "POST"
+          && new URL(response.url()).pathname === `/api/multiplayer/rooms/${roomId}`
+          && request.postDataJSON()?.intent?.type === "update-room-presentation";
+      });
+      let guestNavigations = 0;
+      const trackGuestNavigation = () => { guestNavigations += 1; };
+      guest.on("framenavigated", trackGuestNavigation);
       await apply.click();
+      const response = await mutationResponse;
+      const mutation = await response.json();
+      expect(response.status(), JSON.stringify(mutation)).toBe(200);
+      const expectedVersion = response.request().postDataJSON().expectedVersion;
+      expect(expectedVersion).toBeGreaterThanOrEqual(seated.room.state_version);
+      expect(mutation.data.room.state_version).toBeGreaterThan(expectedVersion);
+      expect(mutation.data.room.presentation_settings.gameSpeed).toBe("normal");
       await expect(guestPrefs.getByText("Normale", { exact: true })).toBeVisible({ timeout: 15_000 });
+      expect(guestNavigations).toBe(0);
+      guest.off("framenavigated", trackGuestNavigation);
       await expect(apply).toBeDisabled();
       await hostPrefs.getByRole("button", { name: "Réinitialiser mes préférences" }).click();
       await hostPrefs.getByRole("button", { name: "Confirmer", exact: true }).click();
