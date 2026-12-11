@@ -3,14 +3,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   clonePlayerPreferences,
-  loadPlayerPreferences,
   PLAYER_PREFERENCES_STORAGE_KEY,
   resetPlayerPreferences,
-  savePlayerPreferences,
   withGameSpeed,
   type PresetGameSpeed,
   type PlayerPreferences,
 } from "@/lib/preferences/playerPreferences";
+import { cloneWebPlayerPreferences, loadWebPlayerPreferences, saveWebPlayerPreferences } from "@/lib/preferences/webPlayerPreferences";
 
 type PreferencesContextValue = {
   preferences: PlayerPreferences;
@@ -20,7 +19,7 @@ type PreferencesContextValue = {
   reset: () => void;
 };
 
-const fallbackPreferences = clonePlayerPreferences();
+const fallbackPreferences = cloneWebPlayerPreferences();
 const PlayerPreferencesContext = createContext<PreferencesContextValue>({
   preferences: fallbackPreferences,
   effectiveReducedMotion: false,
@@ -38,12 +37,12 @@ function browserStorage(): Storage | null {
 }
 
 export function PlayerPreferencesProvider({ children, initialPreferences }: { children?: React.ReactNode; initialPreferences?: PlayerPreferences }) {
-  const [preferences, setPreferencesState] = useState<PlayerPreferences>(() => clonePlayerPreferences(initialPreferences));
+  const [preferences, setPreferencesState] = useState<PlayerPreferences>(() => cloneWebPlayerPreferences(initialPreferences));
   const [hydrated, setHydrated] = useState(false);
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
 
   useEffect(() => {
-    setPreferencesState(loadPlayerPreferences(browserStorage()));
+    setPreferencesState(loadWebPlayerPreferences(browserStorage()));
     setHydrated(true);
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () => setSystemReducedMotion(query.matches);
@@ -51,7 +50,7 @@ export function PlayerPreferencesProvider({ children, initialPreferences }: { ch
     query.addEventListener("change", updateMotion);
     const syncStorage = (event: StorageEvent) => {
       if (event.key === null || event.key === PLAYER_PREFERENCES_STORAGE_KEY) {
-        setPreferencesState(loadPlayerPreferences(browserStorage()));
+        setPreferencesState(loadWebPlayerPreferences(browserStorage()));
       }
     };
     window.addEventListener("storage", syncStorage);
@@ -63,7 +62,7 @@ export function PlayerPreferencesProvider({ children, initialPreferences }: { ch
 
   useEffect(() => {
     if (!hydrated) return;
-    savePlayerPreferences(browserStorage(), preferences);
+    saveWebPlayerPreferences(browserStorage(), preferences);
   }, [hydrated, preferences]);
 
   const effectiveReducedMotion = systemReducedMotion || preferences.visual.reducedMotion || !preferences.visual.animations;
@@ -90,7 +89,8 @@ export function PlayerPreferencesProvider({ children, initialPreferences }: { ch
     setPreferencesState((current) => withGameSpeed(current, speed));
   }, []);
   const reset = useCallback(() => {
-    setPreferencesState(resetPlayerPreferences(browserStorage()));
+    resetPlayerPreferences(browserStorage());
+    setPreferencesState(cloneWebPlayerPreferences());
   }, []);
   const value = useMemo(() => ({ preferences, effectiveReducedMotion, setPreferences, setGameSpeed, reset }), [effectiveReducedMotion, preferences, reset, setGameSpeed, setPreferences]);
 

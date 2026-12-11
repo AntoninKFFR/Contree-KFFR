@@ -6,6 +6,7 @@ import { PlayerPreferencesProvider } from "@/components/settings/PlayerPreferenc
 import type { Card } from "@/engine/types";
 import { sortHandForDisplay } from "@/lib/preferences/handSorting";
 import { clonePlayerPreferences } from "@/lib/preferences/playerPreferences";
+import { cloneWebPlayerPreferences } from "@/lib/preferences/webPlayerPreferences";
 
 const hand: Card[] = [
   { rank: "7", suit: "spades" },
@@ -20,6 +21,18 @@ describe("local hand presentation", () => {
     suit,
     rank: (["7", "8", "9", "10"] as Card["rank"][])[index],
   }));
+
+  it.each([
+    [["diamonds", "spades", "hearts", "clubs"], ["clubs", "hearts", "spades", "diamonds"]],
+    [["spades", "clubs", "hearts"], ["clubs", "hearts", "spades"]],
+    [["diamonds", "spades", "clubs"], ["clubs", "diamonds", "spades"]],
+    [["diamonds", "hearts", "spades"], ["hearts", "spades", "diamonds"]],
+    [["diamonds", "clubs", "hearts"], ["hearts", "clubs", "diamonds"]],
+    [["spades", "clubs"], ["clubs", "spades"]],
+    [["diamonds", "hearts"], ["hearts", "diamonds"]],
+  ] as const)("uses the web default with present groups %j", (present, expected) => {
+    expect(suits(sortHandForDisplay(handFor(...present), cloneWebPlayerPreferences().cards))).toEqual(expected);
+  });
 
   it("sorts by suit then rank while alternating the three present suit colors", () => expect(sortHandForDisplay(hand, clonePlayerPreferences().cards).map((card) => `${card.suit}-${card.rank}`)).toEqual(["clubs-A", "clubs-10", "hearts-J", "spades-7"]));
   it("sorts by rank then suit", () => { const preferences = clonePlayerPreferences(); preferences.cards.sortMode = "rank-suit"; expect(sortHandForDisplay(hand, preferences.cards).map((card) => card.rank)).toEqual(["A", "10", "J", "7"]); });

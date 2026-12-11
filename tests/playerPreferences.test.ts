@@ -13,6 +13,7 @@ import {
   withGameSpeed,
   type PreferenceStorage,
 } from "@/lib/preferences/playerPreferences";
+import { cloneWebPlayerPreferences, loadWebPlayerPreferences, saveWebPlayerPreferences } from "@/lib/preferences/webPlayerPreferences";
 import { getTrickPresentationPolicy } from "@/lib/preferences/presentation";
 import { canPlayPreferenceSound } from "@/lib/preferences/audio";
 
@@ -113,5 +114,38 @@ describe("preference audio gating", () => {
       value.audio.volume = 0.5;
       value.audio.enabled = false;
     }
+  });
+});
+
+describe("web suit-order defaults", () => {
+  it("uses the new web default, without changing shared defaults", () => {
+    const storage = new MemoryStorage();
+    expect(loadWebPlayerPreferences(storage).cards.suitOrder).toEqual(["clubs", "hearts", "spades", "diamonds"]);
+    expect(loadPlayerPreferences(storage).cards.suitOrder).toEqual(["clubs", "diamonds", "spades", "hearts"]);
+    savePlayerPreferences(storage, clonePlayerPreferences());
+    expect(loadWebPlayerPreferences(storage).cards.suitOrder).toEqual(cloneWebPlayerPreferences().cards.suitOrder);
+  });
+
+  it("preserves explicit orders and the manual and rank-first modes", () => {
+    const storage = new MemoryStorage();
+    const preferences = clonePlayerPreferences();
+    preferences.cards.suitOrder = ["spades", "hearts", "clubs", "diamonds"];
+    preferences.cards.autoSortHand = false;
+    savePlayerPreferences(storage, preferences);
+    expect(loadWebPlayerPreferences(storage).cards).toEqual(preferences.cards);
+    const rankFirst = clonePlayerPreferences();
+    rankFirst.cards.sortMode = "rank-suit";
+    savePlayerPreferences(storage, rankFirst);
+    expect(loadWebPlayerPreferences(storage).cards).toEqual(rankFirst.cards);
+  });
+
+  it("retains a choice of the old order after migration, and reset restores the web default", () => {
+    const storage = new MemoryStorage();
+    saveWebPlayerPreferences(storage, loadWebPlayerPreferences(storage));
+    const custom = clonePlayerPreferences();
+    saveWebPlayerPreferences(storage, custom);
+    expect(loadWebPlayerPreferences(storage).cards.suitOrder).toEqual(custom.cards.suitOrder);
+    resetPlayerPreferences(storage);
+    expect(loadWebPlayerPreferences(storage).cards.suitOrder).toEqual(cloneWebPlayerPreferences().cards.suitOrder);
   });
 });

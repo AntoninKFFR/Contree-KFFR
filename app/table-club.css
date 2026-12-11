@@ -241,7 +241,6 @@
 
 .club-table-progress-inline { display: flex; justify-content: space-between; gap: 7px; }
 .coinche-live-score div + .club-table-progress-inline { border-top: 1px solid var(--table-line); margin-top: 3px; padding-top: 2px; }
-.club-table-waiting { position: absolute; z-index: 15; top: 43%; left: 50%; transform: translate(-50%, -50%); padding: 5px 9px; font-size: 11px; }
 
 .club-table-result-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: 12px; }
 .club-table-result-top button { min-width: 44px; min-height: 44px; border-radius: 4px; font-size: 21px; line-height: 1; }

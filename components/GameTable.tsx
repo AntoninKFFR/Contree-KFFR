@@ -457,7 +457,7 @@ export function GameTable({
       <GameHud bottomPlayerId={seats.bottom} state={state}
         showLiveScore={immersiveMobileLandscape && !minimalHud && showLiveScore && preferences.assistance.showLivePoints}
         showProgress={immersiveMobileLandscape && !minimalHud && preferences.assistance.showContractProgress} />
-      {state.phase === "bidding" && !biddingControls && !inactiveMessage ? <p className="club-table-waiting club-table-on-felt" role="status">Enchères en cours</p> : null}
+      {state.phase === "bidding" && !biddingControls && !inactiveMessage ? <p className="sr-only" role="status">Enchères en cours</p> : null}
       {state.phase === "bidding" && biddingControls ? <div className="coinche-scene-bidding absolute left-1/2 z-30 w-[min(700px,calc(100%-2rem))] -translate-x-1/2">{biddingControls}</div> : null}
       {hand ? <div className="coinche-scene-hand absolute inset-x-0 bottom-0 z-20 flex justify-center">{hand}</div> : null}
 
