@@ -132,6 +132,10 @@
 [data-table-auction] .coinche-bidding-primary { font-weight: 650; }
 [data-table-auction] .coinche-bidding-layout fieldset button:not([aria-pressed="true"]) { background: transparent; }
 [data-table-auction] :is([data-suit="diamonds"], [data-suit="hearts"]):not([aria-pressed="true"]) { color: var(--danger); }
+/* The shared selector also appears in training, outside data-table-auction. */
+.coinche-bidding-choice:is([data-suit="diamonds"], [data-suit="hearts"]):not([aria-pressed="true"]) { color: var(--danger); }
+.coinche-bidding-choice:is([data-suit="diamonds"], [data-suit="hearts"])[aria-pressed="true"] { color: #7f1d1d; }
+:root[data-theme="light"] .coinche-bidding-choice:is([data-suit="diamonds"], [data-suit="hearts"])[aria-pressed="true"] { color: #ffd2ce; }
 [data-table-auction] .coinche-bidding-empty { margin-inline: 5px; background: transparent; border: 0; color: var(--text-secondary); }
 
 @media (min-height: 501px) and (min-width: 768px), (min-width: 1120px) {

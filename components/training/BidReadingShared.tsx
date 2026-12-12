@@ -1,3 +1,4 @@
+import { SuitText } from "@/components/training/SuitText";
 import { TrainingCardFace } from "@/components/training/TrainingUI";
 import { formatPublicBidLabel, TRAINING_BID_ROLES } from "@/components/training/bidRoles";
 import { cardId } from "@/engine/cards";
@@ -15,7 +16,7 @@ export function BidReadingPublicAuction({ exercise }: { exercise: PublicAuctionD
         className="training-auction-bid" data-suit={/[♥♦]/.test(formatPublicBidLabel(bid)) ? "red" : undefined}>
         <small>{index + 1} · {TRAINING_BID_ROLES[bid.playerId]}</small>
         <span className="block text-xs">{exercise.playerNames[bid.playerId]}</span>
-        <strong>{formatPublicBidLabel(bid)}</strong>
+        <strong><SuitText>{formatPublicBidLabel(bid)}</SuitText></strong>
         {index === exercise.targetBidIndex ? <span className="training-auction-target">Annonce à lire</span> : null}
         {index < exercise.publicBids.length - 1 ? <span className="training-auction-connector" aria-hidden="true">→</span> : null}
       </li>)}
