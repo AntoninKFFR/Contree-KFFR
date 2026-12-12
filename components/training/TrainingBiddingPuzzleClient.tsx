@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BiddingPanel } from "@/components/BiddingPanel";
 import { BiddingExerciseBoard } from "@/components/training/BiddingExerciseBoard";
+import { SuitText } from "@/components/training/SuitText";
 import { TrainingResultSummary, TrainingSessionHeader } from "@/components/training/TrainingUI";
 import { AppEyebrow, AppPage, AppSurface, appPrimaryActionClass, appSecondaryActionClass } from "@/components/ui/AppShell";
 import {
@@ -109,9 +110,9 @@ export function TrainingBiddingPuzzleClient({ level }: { level: BiddingLevel }) 
           onPass={() => submit({ action: "pass" })} onSurcoinche={() => submit({ action: "surcoinche" })} />
           : <section aria-live="polite" aria-label="Correction de l’annonce" className="training-feedback rounded-xl border border-[var(--border)] bg-[var(--surface-raised)] p-4">
             <p className={`font-black ${grade.correct ? "text-[var(--success)]" : "text-[var(--danger)]"}`}>{grade.correct ? "Bonne réponse !" : "Mauvaise réponse"}</p>
-            <p className="mt-2 text-sm">Ta réponse : <strong>{submitted ? formatBiddingAnswer(submitted) : "—"}</strong></p>
-            <p className="mt-1 text-sm">Selon la doctrine de l’application : <strong>{formatBiddingAnswer(exercise.expected)}</strong></p>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">{explainBiddingTrace(exercise.trace)}</p>
+            <p className="mt-2 text-sm">Ta réponse : <strong><SuitText>{submitted ? formatBiddingAnswer(submitted) : "—"}</SuitText></strong></p>
+            <p className="mt-1 text-sm">Selon la doctrine de l’application : <strong><SuitText>{formatBiddingAnswer(exercise.expected)}</SuitText></strong></p>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]"><SuitText>{explainBiddingTrace(exercise.trace)}</SuitText></p>
             <button ref={nextButtonRef} className={`${appPrimaryActionClass} mt-4 min-h-11`} onClick={next} type="button">{index === BIDDING_SERIES_LENGTH - 1 ? "Voir le résultat" : "Exercice suivant"}</button>
           </section>}
       </div>

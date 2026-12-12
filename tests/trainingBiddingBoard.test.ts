@@ -3,12 +3,22 @@ import React from "react";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { BiddingExerciseBoard } from "@/components/training/BiddingExerciseBoard";
+import { TrainingOwnHand } from "@/components/training/MemoryStudyPhase";
 import { generateBiddingSeries } from "@/engine/training/bidding";
 import { generatorVersion } from "@/engine/training/generator";
 import type { PlayerId } from "@/engine/types";
 
 afterEach(cleanup);
 vi.stubGlobal("React", React);
+
+it("keeps red and black inks on all four white hand cards", () => {
+  render(React.createElement(TrainingOwnHand, { cards: [
+    { rank: "A", suit: "clubs" }, { rank: "A", suit: "hearts" },
+    { rank: "A", suit: "spades" }, { rank: "A", suit: "diamonds" },
+  ] }));
+  for (const suit of ["trèfle", "pique"]) expect(screen.getByLabelText(`As de ${suit}`).className).toContain("text-stone-900");
+  for (const suit of ["cœur", "carreau"]) expect(screen.getByLabelText(`As de ${suit}`).className).toContain("text-red-700");
+});
 
 it("presents each public bidder on the same side as the seat-0 game table", () => {
   const base = generateBiddingSeries({ seed: 7_010_000_000, level: 1, generatorVersion, axisVersion: 1 })[0];

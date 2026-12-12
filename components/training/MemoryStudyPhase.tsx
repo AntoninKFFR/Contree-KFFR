@@ -1,5 +1,6 @@
 import { cardId, SUIT_SYMBOLS } from "@/engine/cards";
 import { cardAccessibleName } from "@/components/training/CardSelection";
+import { SuitText } from "@/components/training/SuitText";
 import type { MemoryExercise } from "@/engine/training/memory";
 import type { Card, PlayedCard, PlayerId, Suit } from "@/engine/types";
 
@@ -12,7 +13,7 @@ export type TrainingObservation = {
 export function TrainingOwnHand({ cards }: { cards: Card[] }) {
   return <div className="rounded-xl border border-[var(--border)] p-3">
     <h2 className="mb-2 text-sm font-black">Ta main</h2>
-    <p className="flex flex-wrap gap-1.5">{cards.map((card) => <span key={cardId(card)} aria-label={cardAccessibleName(card)} className="rounded-md border border-[var(--border)] bg-[#fffef9] px-2 py-1 font-bold text-stone-900">{card.rank}{SUIT_SYMBOLS[card.suit]}</span>)}</p>
+    <p className="flex flex-wrap gap-1.5">{cards.map((card) => <span key={cardId(card)} aria-label={cardAccessibleName(card)} className={`rounded-md border border-[var(--border)] bg-[#fffef9] px-2 py-1 font-bold ${card.suit === "hearts" || card.suit === "diamonds" ? "text-red-700" : "text-stone-900"}`}>{card.rank}{SUIT_SYMBOLS[card.suit]}</span>)}</p>
   </div>;
 }
 
@@ -37,7 +38,7 @@ export function TrainingStudyPhase({ observation, trump, playerNames, instructio
 }) {
   return <section aria-label="Phase d’observation">
     <p className="font-semibold">{instruction}</p>
-    <p className="mt-1 text-sm text-[var(--text-secondary)]">Atout : {SUIT_SYMBOLS[trump]}</p>
+    <p className="mt-1 text-sm text-[var(--text-secondary)]">Atout : <SuitText>{SUIT_SYMBOLS[trump]}</SuitText></p>
     <div className={felt ? "club-training-stage club-memory-stage mt-3" : "contents"}>
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {observation.completedTricks.map((cards, index) => <div key={index} className="rounded-xl border border-[var(--border)] p-2">

@@ -1,3 +1,4 @@
+import { SuitText } from "@/components/training/SuitText";
 import { TrainingOwnHand } from "@/components/training/MemoryStudyPhase";
 import { formatPublicBidLabel, TRAINING_BID_ROLES } from "@/components/training/bidRoles";
 import { formatContractLabel } from "@/engine/contractMode";
@@ -14,10 +15,10 @@ export function BiddingExerciseBoard({ exercise }: { exercise: BiddingExercise }
         : <ol className="mt-3 flex flex-wrap gap-1.5">
           {exercise.publicBids.map((bid, index) => <li key={index} className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface-raised)] px-2 py-1 text-xs">
             <span className="font-bold">{TRAINING_BID_ROLES[bid.playerId]}</span><span className="text-[var(--text-secondary)]"> · {exercise.playerNames[bid.playerId]}</span>
-            <span className="block font-semibold">{formatPublicBidLabel(bid)}</span>
+            <span className="block font-semibold"><SuitText>{formatPublicBidLabel(bid)}</SuitText></span>
           </li>)}
         </ol>}
-      {exercise.currentContract ? <p className="mt-3 text-xs font-semibold">Contrat actuel : {formatContractLabel(exercise.currentContract)}</p> : null}
+      {exercise.currentContract ? <p className="mt-3 text-xs font-semibold">Contrat actuel : <SuitText>{formatContractLabel(exercise.currentContract)}</SuitText></p> : null}
     </section>
   </div>;
 }

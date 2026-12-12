@@ -86,3 +86,28 @@ test("@smoke bidding conventions fit a 390px portrait screen", async ({ page }) 
   await expect(page.getByText("À 160 : J–9–A–10, ou J–9–A plus un As extérieur.")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
+
+for (const theme of ["light", "dark"] as const) test(`@smoke bidding suits keep their colors in ${theme}`, async ({ page }) => {
+  await openBiddingQuestion(page);
+  if (await page.locator("html").getAttribute("data-theme") !== theme) await page.getByRole("switch").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  const cards = page.getByText("Ta main", { exact: true }).locator("..").locator("[aria-label]");
+  await expect(cards).toHaveCount(8);
+  for (const card of await cards.all()) {
+    const red = /cœur|carreau/.test((await card.getAttribute("aria-label"))!);
+    await expect(card).toHaveCSS("color", red ? "rgb(185, 28, 28)" : "rgb(28, 25, 23)");
+    await expect(card).toHaveCSS("background-color", "rgb(255, 254, 249)");
+  }
+  for (const suit of ["clubs", "hearts", "spades", "diamonds"]) {
+    const choice = page.locator(`.coinche-bidding-choice[data-suit="${suit}"]`);
+    await choice.click();
+    await expect(choice).toHaveAttribute("aria-pressed", "true");
+    if (suit === "hearts" || suit === "diamonds") await expect(choice).toHaveCSS("color", theme === "light" ? "rgb(255, 210, 206)" : "rgb(127, 29, 29)");
+  }
+  await page.locator('.coinche-bidding-choice[data-suit="hearts"]').click();
+  await page.getByRole("button", { name: "Valeur 80", exact: true }).click();
+  await page.getByRole("button", { name: "Annoncer", exact: true }).click();
+  const feedback = page.getByRole("region", { name: "Correction de l’annonce" });
+  await expect(feedback).toBeVisible();
+  await expect(feedback.locator('.training-suit-symbol[data-color="red"]').first()).toHaveCSS("color", theme === "light" ? "rgb(161, 62, 57)" : "rgb(228, 162, 157)");
+});

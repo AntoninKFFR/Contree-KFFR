@@ -959,6 +959,11 @@ body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-s
 .training-exercise .training-feedback { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: transparent; padding: 10px 0 0; }
 .training-exercise :is(.coinche-action, .training-number-pad button, input) { border-radius: 5px; }
 .club-training-stage { padding: 13px; border-radius: 6px; color: #f4f2eb; }
+/* Inline suits follow their surface; white card faces keep their own red/black ink. */
+.training-suit-symbol { color: var(--training-suit-black, var(--text-primary)); }
+.training-suit-symbol[data-color="red"] { color: var(--training-suit-red, var(--danger)); }
+.club-training-stage { --training-suit-black: #f4f2eb; --training-suit-red: #ffc2bc; }
+.club-training-stage .training-auction-bid { --training-suit-black: var(--text-primary); --training-suit-red: var(--danger); }
 .club-trick-board { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .club-trick-board .club-training-stage { order: -2; width: 100%; min-height: 176px; margin: 0; align-items: center; grid-template-columns: repeat(4, minmax(0, 65px)); justify-content: center; }
 .club-trick-board > [aria-label^="Atout"], .club-trick-board > [aria-label]:not(ol) { order: -1; margin-top: 2px; }
